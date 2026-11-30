@@ -930,15 +930,24 @@ export const resetEmployeePassword = async (empcode, password) => {
 // SEARCH / LIST EMPLOYEES
 // ==================================================================
 
+// Reads HR_EMP_MASTER, not HR_EMP_MASTER_VIEW: the view has no EMPCODE /
+// HR_ADMIN / TRACK_LOCATION(_HR) columns, inner-joins away anyone missing an
+// allowance/desg/dept/location row, and decodes STATUS to 'Active'/'Other'
+// (so Left 'L' would read as 'O'). Department and designation *names* are
+// looked up here and keep the DEPT_NO / DESG_CD keys the web already reads.
 const EMP_LIST_SELECT = `
   SELECT
       h.EMPCODE, h.NAME, h.FHNAME, h."ATDTCARD#",
-      h.DEPT_NAME DEPT_NO  , h.DESG_DESC DESG_CD, h."MOBILE#", h.EMAIL,
+      (SELECT MAX(d.DEPT_NAME) FROM HR_DEPT d
+        WHERE d.COMPC = h.UNIT_ID AND d.DEPT_NO = h.DEPT_NO) AS DEPT_NO,
+      (SELECT MAX(g.DESG_DESC) FROM HR_DESG g
+        WHERE g.COMPC = h.UNIT_ID AND g.DESG_CD = h.DESG_CD) AS DESG_CD,
+      h."MOBILE#", h.EMAIL,
       substr(h.STATUS,1,1) STATUS, h.HR_ADMIN, h.UNIT_ID,
       TO_CHAR(h.old_empcode) AS CARD_NO,
       h.SEX, h.LOCATION,
       h.TRACK_LOCATION, h.TRACK_LOCATION_HR
-  FROM HR_EMP_MASTER_view h`;
+  FROM HR_EMP_MASTER h`;
 
 export const searchEmployeesHrms = async (query, allowedCompanies = null, allowedBranches = null) => {
   let connection;
