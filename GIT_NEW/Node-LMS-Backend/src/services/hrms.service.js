@@ -214,19 +214,20 @@ const hasInitPaswd = async (connection) => {
 };
 
 /**
- * Refuse a new employee whose mobile or NIC already belongs to someone else.
+ * Refuse a new employee whose mobile already belongs to someone else (login is
+ * by mobile). The NIC is not checked: the same person may be re-hired or exist
+ * in more than one company.
  *
- * Only enforced on create: the existing data already carries 77 shared mobiles
- * and 15 shared NICs (many of them card numbers parked in MOBILE#), so applying
- * this to updates would lock HR out of editing those records entirely.
+ * Only enforced on create: the existing data already carries shared mobiles
+ * (many of them card numbers parked in MOBILE#), so applying this to updates
+ * would lock HR out of editing those records entirely.
  *
- * Both are compared on digits alone — a NIC is stored with and without dashes,
- * and a mobile with and without its leading zero or +92.
+ * Compared on digits alone — a mobile is stored with and without its leading
+ * zero or +92.
  */
 const findDuplicateIdentity = async (connection, data) => {
   const digits = (v) => String(v ?? '').replace(/\D/g, '');
   const mobile = digits(data.mobile);
-  const nic = digits(data.nicno);
   const mobileKey = mobile.length > 10 ? mobile.slice(-10) : mobile;
 
   if (mobileKey.length >= 10) {
@@ -243,19 +244,6 @@ const findDuplicateIdentity = async (connection, data) => {
     }
   }
 
-  if (nic.length >= 13) {
-    const r = await connection.execute(
-      `SELECT EMPCODE, NAME FROM HR_EMP_MASTER
-        WHERE REGEXP_REPLACE(NVL(NICNO, 'x'), '[^0-9]', '') = :k
-        FETCH FIRST 1 ROWS ONLY`,
-      { k: nic },
-      { outFormat: OUT_OBJECT },
-    );
-    const row = r.rows?.[0];
-    if (row) {
-      return `NIC ${data.nicno} is already used by ${String(row.NAME ?? '').trim()} (${row.EMPCODE}).`;
-    }
-  }
   return null;
 };
 
