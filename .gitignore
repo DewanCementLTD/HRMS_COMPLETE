@@ -1,0 +1,67 @@
+# ── Dependencies ─────────────────────────────
+node_modules/
+**/node_modules/
+
+# ── Next.js / web build ──────────────────────
+.next/
+**/.next/
+out/
+**/out/
+
+# ── Python ───────────────────────────────────
+.venv/
+**/.venv/
+venv/
+**/venv/
+venv*/
+**/venv*/
+env/
+**/Lib/site-packages/
+**/Scripts/activate
+__pycache__/
+**/__pycache__/
+*.pyc
+*.pyo
+
+# ── Flutter / Dart (LMS_APP) ─────────────────
+**/build/
+.dart_tool/
+**/.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+**/*.iml
+.gradle/
+**/.gradle/
+
+# ── Editor / OS ──────────────────────────────
+.idea/
+*.swp
+Thumbs.db
+.DS_Store
+
+# ── Submodule .git backups (created during flatten) ──
+_submodule_git_backup/
+
+# Flutter app — maintained separately on dev PC with its own git remote
+/LMS_APP/
+
+# Employee documents (sensitive — stored on disk, never in git)
+LMS-Backend/EMP_DOCS/
+
+LMS-Web.rar
+# ── Large archives — never in git (GitHub 100MB limit) ──
+*.rar
+*.7z
+
+# ── AI watcher runtime logs ──
+LMS-Backend/AI/_watcher_*.txt
+LMS-Backend/AI/pipeline.log
+LMS-Backend/AI/pipeline.log
+
+
+# ── Backend runtime logs ──
+LMS-Backend/logs/
+LMS-Face-Backend/logs/face_identify.log
+
+# ── Report format docs ──
+HR_Report_Format.xlsx
