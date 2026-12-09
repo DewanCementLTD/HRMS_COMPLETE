@@ -20,6 +20,25 @@ import {
   type Hr, type HrRow, type Cycle, type Appraisal, type Lookups, type BellCurve, type Stage, type Grade,
 } from "@/services/appraisalService";
 
+interface Filters { dept: string; desg: string; branch: string; grade: string; lm: string; final: string; promo: string }
+const NO_FILTERS: Filters = { dept: "", desg: "", branch: "", grade: "", lm: "", final: "", promo: "" };
+const uniq = (vals: (string | null | undefined)[]) =>
+  [...new Set(vals.map((v) => (v ?? "").trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+const lmName = (r: HrRow) => (r.line_manager_role === "RPT" ? r.rpt_name ?? "" : ROLE_LABEL[r.line_manager_role] ?? "");
+const finalOf = (r: HrRow) => (["HR", "COMPLETED"].includes(r.stage) ? r.final_rating ?? "" : "");
+
+function FilterSelect({ label, value, onChange, options, all }: {
+  label: string; value: string; onChange: (v: string) => void; options: string[]; all: string;
+}) {
+  return (
+    <div className="space-y-1.5 min-w-0">
+      <label className="block text-sm font-medium text-gray-700">{label}</label>
+      <SearchableSelect value={value} onChange={onChange} placeholder={all}
+        options={options.map((o) => ({ value: o, label: o }))} />
+    </div>
+  );
+}
+
 export function AppraisalsPanel({ h, initialCycle }: { h: Hr; initialCycle: number | null }) {
   const [cycles, setCycles] = useState<Cycle[]>([]);
   const [cycleId, setCycleId] = useState<string>(initialCycle ? String(initialCycle) : "");
@@ -50,13 +69,37 @@ export function AppraisalsPanel({ h, initialCycle }: { h: Hr; initialCycle: numb
   }, [h, cycleId, stage, qText]);
   useEffect(() => { load(); }, [load]);
 
-  const hrRows = useMemo(() => (rows ?? []).filter((r) => r.stage === "HR"), [rows]);
+  // Screen filters over the loaded cycle (options come from the appraisals themselves).
+  const [f, setF] = useState<Filters>(NO_FILTERS);
+  const setFilter = (k: keyof Filters, v: string) => setF((p) => ({ ...p, [k]: v }));
+  const options = useMemo(() => {
+    const all = rows ?? [];
+    return {
+      dept: uniq(all.map((r) => r.dept_name)),
+      desg: uniq(all.map((r) => r.desg_desc)),
+      branch: uniq(all.map((r) => r.branch_name ?? "")),
+      grade: uniq(all.map((r) => r.grade_cd ?? "")),
+      lm: uniq(all.map(lmName)),
+      final: uniq(all.map(finalOf)),
+    };
+  }, [rows]);
+  const shown = useMemo(() => (rows ?? []).filter((r) =>
+    (!f.dept || r.dept_name === f.dept)
+    && (!f.desg || r.desg_desc === f.desg)
+    && (!f.branch || (r.branch_name ?? "") === f.branch)
+    && (!f.grade || (r.grade_cd ?? "") === f.grade)
+    && (!f.lm || lmName(r) === f.lm)
+    && (!f.final || finalOf(r) === f.final)
+    && (!f.promo || (f.promo === "Y") === !!r.promo_recommended)), [rows, f]);
+  const activeFilters = Object.values(f).filter(Boolean).length;
+
+  const hrRows = useMemo(() => shown.filter((r) => r.stage === "HR"), [shown]);
   const cycle = cycles.find((c) => String(c.cycle_id) === cycleId);
 
   if (open) return <HrDetail h={h} id={open} onBack={() => { setOpen(null); load(); }} />;
 
   async function bulk() {
-    const ids = sel.size ? [...sel] : hrRows.map((r) => r.appraisal_id);
+    const ids = sel.size ? [...sel].filter((id) => hrRows.some((r) => r.appraisal_id === id)) : hrRows.map((r) => r.appraisal_id);
     if (!ids.length || !confirm(`Finalise ${ids.length} appraisal(s) at the HR stage without grade changes? Their ratings will be locked.`)) return;
     try {
       const r = await apprHrApi.bulkApprove(h, Number(cycleId), ids);
@@ -90,6 +133,24 @@ export function AppraisalsPanel({ h, initialCycle }: { h: Hr; initialCycle: numb
         {cycle && <Pill>Phase: {PHASE_LABEL[cycle.phase]}</Pill>}
         {hrRows.length > 0 && <Button className="ml-auto" variant="secondary" onClick={bulk}>
           <CheckCheck className="h-4 w-4 mr-1" />Finalise {sel.size ? `${sel.size} selected` : `all ${hrRows.length} at HR`}</Button>}
+        <div className="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7 gap-3">
+          <FilterSelect label="Department" value={f.dept} onChange={(v) => setFilter("dept", v)} options={options.dept} all="All departments" />
+          <FilterSelect label="Designation" value={f.desg} onChange={(v) => setFilter("desg", v)} options={options.desg} all="All designations" />
+          <FilterSelect label="Location" value={f.branch} onChange={(v) => setFilter("branch", v)} options={options.branch} all="All locations" />
+          <FilterSelect label="Grade" value={f.grade} onChange={(v) => setFilter("grade", v)} options={options.grade} all="All grades" />
+          <FilterSelect label="Line manager" value={f.lm} onChange={(v) => setFilter("lm", v)} options={options.lm} all="All line managers" />
+          <FilterSelect label="Final rating" value={f.final} onChange={(v) => setFilter("final", v)} options={options.final} all="All ratings" />
+          <div className="space-y-1.5">
+            <label className="block text-sm font-medium text-gray-700">Promotion</label>
+            <select className="w-full px-3 py-2.5 rounded-xl border border-gray-300 text-sm" value={f.promo} onChange={(e) => setFilter("promo", e.target.value)}>
+              <option value="">All</option><option value="Y">Recommended</option><option value="N">Not recommended</option>
+            </select>
+          </div>
+        </div>
+        <div className="w-full flex items-center gap-3 text-xs text-gray-500">
+          {rows && <span>Showing {shown.length} of {rows.length} appraisal(s)</span>}
+          {activeFilters > 0 && <button type="button" className="text-indigo-600 hover:underline" onClick={() => setF(NO_FILTERS)}>Clear {activeFilters} filter(s)</button>}
+        </div>
       </CardContent></Card>
 
       {bc && bc.total > 0 && (
@@ -97,7 +158,7 @@ export function AppraisalsPanel({ h, initialCycle }: { h: Hr; initialCycle: numb
       )}
 
       <ErrorBox error={error} />
-      {!cycleId ? <Card><Empty>No appraisal cycle yet.</Empty></Card> : !rows ? <Spinner /> : rows.length === 0 ? <Card><Empty>No appraisals match.</Empty></Card> : (
+      {!cycleId ? <Card><Empty>No appraisal cycle yet.</Empty></Card> : !rows ? <Spinner /> : shown.length === 0 ? <Card><Empty>No appraisals match.</Empty></Card> : (
         <Card><CardContent className="py-2 overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="text-xs text-gray-500 uppercase">
@@ -106,7 +167,7 @@ export function AppraisalsPanel({ h, initialCycle }: { h: Hr; initialCycle: numb
                 <th className="text-center px-3 py-2">HOD grade</th><th className="text-center px-3 py-2">Final</th><th className="text-left px-3 py-2">Promotion</th></tr>
             </thead>
             <tbody className="divide-y divide-gray-50">
-              {rows.map((r) => (
+              {shown.map((r) => (
                 <tr key={r.appraisal_id} className="hover:bg-gray-50/60 cursor-pointer" onClick={() => setOpen(r.appraisal_id)}>
                   <td className="px-2 py-2" onClick={(e) => e.stopPropagation()}>
                     {r.stage === "HR" && <input type="checkbox" checked={sel.has(r.appraisal_id)} onChange={(e) => {
@@ -115,7 +176,7 @@ export function AppraisalsPanel({ h, initialCycle }: { h: Hr; initialCycle: numb
                       setSel(n);
                     }} />}
                   </td>
-                  <td className="px-3 py-2"><p className="text-gray-900 font-medium">{r.emp_name}</p><p className="text-xs text-gray-400">{r.empcode} · {r.desg_desc} · {r.dept_name}</p></td>
+                  <td className="px-3 py-2"><p className="text-gray-900 font-medium">{r.emp_name}</p><p className="text-xs text-gray-400">{[r.empcode, r.desg_desc, r.dept_name, r.branch_name].filter(Boolean).join(" · ")}</p></td>
                   <td className="px-3 py-2"><StagePill stage={r.stage} /></td>
                   <td className="px-3 py-2 text-xs text-gray-600">{r.line_manager_role === "RPT" ? r.rpt_name : ROLE_LABEL[r.line_manager_role]}</td>
                   <td className="px-3 py-2 text-right tabular-nums">{scoreText(r.self_score)}</td>

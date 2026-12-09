@@ -1060,11 +1060,18 @@ export const hrList = (compc, f = {}) => read(async (c) => {
     `${HEAD_SELECT} WHERE a.COMPC = :compc${where} ORDER BY y.PERIOD_TO DESC, UPPER(m.NAME)`,
     binds, { outFormat: OUT_ARRAY, fetchArraySize: 1000 },
   );
+  // Branch names of this company (LCODE repeats across companies, so scoped by COMPC).
+  const br = await c.execute(
+    `SELECT TRIM(LCODE), MIN(DESCR) FROM COM_LOCATION WHERE TO_CHAR(COMPC) = TO_CHAR(:compc) GROUP BY TRIM(LCODE)`,
+    { compc }, { outFormat: OUT_ARRAY },
+  );
+  const branchName = new Map((br.rows ?? []).map((x) => [s(x[0]), s(x[1])]));
   return (r.rows ?? []).map(rowToHead).map((h) => {
     const lm = lineManagerRole(h);
     return {
       appraisal_id: h.appraisal_id, cycle: h.cycle, empcode: h.empcode, emp_name: h.emp_name, dept_name: h.dept_name,
-      desg_desc: h.desg_desc, stage: h.stage, stage_label: STAGE_LABEL[h.stage] ?? h.stage,
+      desg_desc: h.desg_desc, dept_no: h.dept_no, desg_cd: h.desg_cd, grade_cd: h.grade_cd,
+      brnch: h.brnch, branch_name: h.brnch == null ? "" : branchName.get(String(h.brnch)) || String(h.brnch), stage: h.stage, stage_label: STAGE_LABEL[h.stage] ?? h.stage,
       rpt_name: h.rpt_name, has_hod1: !!mobileKey(h.hod1_mno), has_hod2: !!mobileKey(h.hod2_mno), line_manager_role: lm,
       self_score: h.self_score, calc_score: h.calc_score, hod_grade: h.hod_grade, hr_adj_grade: h.hr_adj_grade,
       final_score: h.final_score, final_rating: h.final_rating, promo_recommended: h.promo_recommended,

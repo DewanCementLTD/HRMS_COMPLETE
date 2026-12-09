@@ -5,6 +5,7 @@ import { issueEmployeeToken, employeeSessionDays } from './employeeSession.servi
 import { getWorkSchedule } from './workSchedule.service.js';
 import { isActiveStatus, LEFT_EMPLOYEE_MESSAGE } from '../utils/employeeStatus.js';
 import { branchNameSql } from '../utils/branchName.js';
+import { MOBILE_EMP_CODE } from '../config/tenant.js';
 const OBJ = { outFormat: 4002 };
 
 // ---------------------------------------------------------------------------
@@ -476,13 +477,21 @@ export const getProfile = async (card_no) => {
     const sql = `
       SELECT TO_CHAR(h.OLD_EMPCODE) AS "card_no",
        h.OLD_EMPCODE AS "empcode",
-       NVL(TO_CHAR(h.EMPNO), h.OLD_EMPCODE) AS "emp_no",
+       ${MOBILE_EMP_CODE === 'atdtcard'
+    ? `COALESCE(TRIM(h."ATDTCARD#"), TO_CHAR(h.EMPNO), h.OLD_EMPCODE)`
+    : `NVL(TO_CHAR(h.EMPNO), h.OLD_EMPCODE)`} AS "emp_no",
+       TRIM(h."ATDTCARD#") AS "ydc_empcd",
        TO_CHAR(h.DTOFCONFIRM, 'YYYY-MM-DD') AS "confirmation_date",
        h.NAME AS "emp_name",
        -- h.USER_PASWD                               AS "password",
        h.DEPT_NAME AS "department",
        substr(h.sex,1,1) AS "gender",
-       h.DESG_DESC AS "designation",
+       -- The view's designation, else straight from HR_DESG (own company first,
+       -- then by code alone) so a blank view value never reaches the app.
+       COALESCE(TRIM(h.DESG_DESC),
+         (SELECT MAX(TRIM(g.DESG_DESC)) FROM HR_DESG g
+           WHERE TO_CHAR(g.DESG_CD) = TO_CHAR(h.DESG_CD) AND g.COMPC = h.UNIT_ID),
+         (SELECT MAX(TRIM(g.DESG_DESC)) FROM HR_DESG g WHERE TO_CHAR(g.DESG_CD) = TO_CHAR(h.DESG_CD))) AS "designation",
        h.EMAIL AS "email_address",
        h."MOBILE#" AS "mobile_no",
        TO_CHAR(h.DTOFBRTH, 'YYYY-MM-DD') AS "date_of_birth",

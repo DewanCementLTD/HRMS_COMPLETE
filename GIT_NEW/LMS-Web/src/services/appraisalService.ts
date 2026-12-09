@@ -168,6 +168,7 @@ export interface InboxRow {
 }
 export interface HrRow {
   appraisal_id: number; cycle: Cycle; empcode: string; emp_name: string; dept_name: string; desg_desc: string;
+  dept_no?: string; desg_cd?: string; grade_cd?: string; brnch?: number | null; branch_name?: string;
   stage: Stage; stage_label: string; rpt_name: string | null; has_hod1: boolean; has_hod2: boolean; line_manager_role: ReviewRole;
   self_score: number | null; calc_score: number | null; hod_grade: string | null; hr_adj_grade: string | null;
   final_score: number | null; final_rating: string | null; promo_recommended: boolean; emp_ack_at: string | null; updated_at: string | null;

@@ -35,6 +35,13 @@ export const EMP_CODE_STYLE =
 export const PF_CONTRIB_BASIS =
   String(process.env.PF_CONTRIB_BASIS ?? '').trim().toLowerCase() === 'payroll' ? 'payroll' : 'formula';
 
+// Employee code the mobile profile shows (emp_no / employee_code / emp_code):
+// 'empno' (default, sysnovix) = HR_EMP_MASTER.EMPNO; 'atdtcard' (YDC) = the
+// ERP's own employee code kept in ATDTCARD#, falling back to EMPNO. YDC EMPNO
+// holds old machine codes like "214 -133" that mean nothing to the employee.
+export const MOBILE_EMP_CODE =
+  String(process.env.MOBILE_EMP_CODE ?? '').trim().toLowerCase() === 'atdtcard' ? 'atdtcard' : 'empno';
+
 export const uiConfig = () => ({
   hod1_required: HOD1_REQUIRED,
   approver_picker_scope: APPROVER_PICKER_SCOPE,
