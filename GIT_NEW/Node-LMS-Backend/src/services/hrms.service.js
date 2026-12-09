@@ -58,6 +58,17 @@ const numOrNone = (v) => {
   return Number.isFinite(f) ? f : null;
 };
 
+/**
+ * HOD1/HOD2/HOD3 hold the approver's mobile as a NUMBER. Store the 10-digit key
+ * (last 10 digits, non-digits dropped) so "03335185432", "+92 333 5185432" and
+ * "3335185432" all save the same value that leave approval matches on.
+ */
+const hodOrNone = (v) => {
+  if (v === null || v === undefined || String(v).trim() === "") return null;
+  const key = String(v).replace(/\D/g, "").slice(-10);
+  return key ? parseInt(key, 10) : null;
+};
+
 // Lowercase every key of an OBJECT-format row (matches Python's
 // [col[0].lower() for col in cursor.description]).
 /** Probation months (0-24) -> the ERP's PROBATION format ('0006'); null when not given. */
@@ -320,9 +331,9 @@ export const createEmployee = async (input) => {
         marstat: strOrNone(data.marstat),
         grade_cd: strOrNone(data.grade_cd),
         religion: (strOrNone(data.religion) ?? "").slice(0, 4) || null,
-        hod1: numOrNone(data.hod1),
-        hod2: numOrNone(data.hod2),
-        hod3: numOrNone(data.hod3),
+        hod1: hodOrNone(data.hod1),
+        hod2: hodOrNone(data.hod2),
+        hod3: hodOrNone(data.hod3),
         basic: numOrNone(data.basic),
         gross: numOrNone(data.gross),
         shift: strOrNone(data.shift),
@@ -669,7 +680,7 @@ const syncEmployeeHods = async (connection, empcode, data) => {
     if (!(key in data)) continue;
     const val = data[key] === null || data[key] === undefined || String(data[key]).trim() === ""
       ? null
-      : numOrNone(data[key]);
+      : hodOrNone(data[key]);
     cols.push(`${key.toUpperCase()} = :${key}`);
     binds[key] = val;
   }
@@ -753,7 +764,7 @@ export const updateEmployee = async (empcode, input) => {
     } else if (key === "pf_ind") {
       val = String(val).trim().toUpperCase() === "Y" ? "Y" : "N";
     } else if (NUMERIC_STR_FIELDS.has(key)) {
-      val = numOrNone(val);
+      val = key.startsWith("hod") ? hodOrNone(val) : numOrNone(val);
       if (val === null) continue;
     }
     setParts.push(`${col} = :${key}`);

@@ -102,7 +102,10 @@ export interface HodApprovalsResponse {
 // is the mobile number. null only on a tenant whose pickers list every employee
 // (YDC): that person has no usable mobile and cannot be chosen as HOD.
 export interface HodOption {
+  /** 10-digit key (last 10 digits) — what HOD1/HOD2 store. */
   mobile: string | null;
+  /** MOBILE# as stored, for display only. */
+  mobile_display?: string;
   name: string;
   empcode: string;
   unit_id: number | string;

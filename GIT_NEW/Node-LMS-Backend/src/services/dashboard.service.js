@@ -98,7 +98,14 @@ export const getDashboardData = async (card_no) => {
       }
     }
     row.hod_nm = await safeLookup(
-      "SELECT NAME AS V FROM HR_EMP_MASTER WHERE EMPCODE = TO_CHAR(:v)",
+      // HOD1 holds the HOD's mobile (10-digit key; MOBILE# may carry a leading 0),
+      // older rows an EMPCODE — match either.
+      `SELECT MAX(NAME) AS V FROM HR_EMP_MASTER
+        WHERE EMPCODE = TO_CHAR(:v)
+           OR (LENGTH(REGEXP_REPLACE(TO_CHAR(:v), '[^0-9]', '')) >= 10
+               AND SUBSTR(REGEXP_REPLACE(NVL(TO_CHAR("MOBILE#"), 'x'), '[^0-9]', ''), -10)
+                 = SUBSTR(REGEXP_REPLACE(TO_CHAR(:v), '[^0-9]', ''), -10)
+               AND NVL(STATUS, 'A') = 'A')`,
       row.hod, "hod_nm"
     );
 

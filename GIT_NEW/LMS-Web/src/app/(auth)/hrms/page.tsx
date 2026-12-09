@@ -47,6 +47,12 @@ import { updateLocationTracking, getEmployeeCard, resetEmployeePassword, type Em
 import { fetchHodOptions } from "@/services/leaveService";
 import { fetchUiConfig, DEFAULT_UI_CONFIG, type UiConfig } from "@/services/uiConfigService";
 import type { HodOption } from "@/models/leave";
+
+/**
+ * HOD values compare on the last 10 digits: MOBILE# may carry a leading 0, +92,
+ * spaces or a line break, while HOD1/HOD2 (NUMBER) store the bare 10 digits.
+ */
+const hodKey = (v: unknown) => String(v ?? "").replace(/\D/g, "").slice(-10);
 import { LocationPanel } from "./LocationPanel";
 import { SetupPanel } from "./SetupPanel";
 import { DynamicSelect } from "@/components/ui/DynamicSelect";
@@ -1592,8 +1598,9 @@ export default function HRMSPage() {
     const name = where ? `${h.name} — ${where}` : h.name;
     // No usable mobile: shown so HR can see the person exists, but not
     // pickable — leave approval finds a HOD by mobile number.
-    return h.mobile
-      ? { value: h.mobile, label: `${name} (${h.mobile})` }
+    const key = hodKey(h.mobile);
+    return key
+      ? { value: key, label: `${name} (${key})` }
       : { value: `no-mobile:${h.empcode}`, label: `${name} — no mobile number, add one first`, disabled: true };
   });
 
@@ -2050,15 +2057,15 @@ export default function HRMSPage() {
                   the list is limited to the selected company's employees. */}
               <SearchableSelect
                 label={uiConfig.hod1_required ? "HOD 1 (approves leave) *" : "HOD 1 (approves leave)"}
-                value={form.hod1?.toString() || ""}
-                onChange={(v) => updateField("hod1", v || null)}
+                value={hodKey(form.hod1)}
+                onChange={(v) => updateField("hod1", hodKey(v) || null)}
                 placeholder="Search employee…"
                 options={hodOptions}
               />
               <SearchableSelect
                 label="HOD 2 (second approval)"
-                value={form.hod2?.toString() || ""}
-                onChange={(v) => updateField("hod2", v || null)}
+                value={hodKey(form.hod2)}
+                onChange={(v) => updateField("hod2", hodKey(v) || null)}
                 placeholder="Search employee…"
                 options={hodOptions}
               />

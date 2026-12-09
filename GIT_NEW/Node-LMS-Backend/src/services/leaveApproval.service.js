@@ -507,8 +507,12 @@ export const getHodOptionsData = async (compc) => {
       }
       if (seen.has(m)) continue;
       seen.add(m);
+      // The value is the 10-digit key, not MOBILE# as typed: HOD1/HOD2 are NUMBER
+      // columns, so "03335185432" is saved as 3335185432 and an option carrying
+      // the leading 0 would never match the stored value (form shows blank).
       items.push({
-        mobile: norm(mobile),
+        mobile: m,
+        mobile_display: norm(mobile),
         name: norm(name),
         empcode: norm(empcode),
         unit_id: unitId,
