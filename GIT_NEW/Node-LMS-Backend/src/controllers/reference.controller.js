@@ -341,8 +341,9 @@ export const removeBankBranch = async (req, res, next) => {
 export const createQualification = async (req, res, next) => {
   try {
     const { descr } = res.locals.validated.body;
-    // Qualifications are global — stamped with no company (UNIT_ID NULL).
-    handleResult(res, await refService.addQualification(descr, null));
+    // Qualifications are global — HR_QUICK_DTL 'DEGREE' rows (no company).
+    // On edit/delete the :descr route param carries the DEGREE code (PARA_CD).
+    handleResult(res, await refService.addQualification(descr));
   } catch (err) { next(err); }
 };
 

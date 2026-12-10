@@ -44,7 +44,8 @@ export interface Location    { lcode: string; descr: string; sname: string; regi
 export interface EmpStatus   { emp_status: string; descr: string }
 export interface Bank        { bnkcode: string; bnkname: string }
 export interface BankBranch  { brncode: string; brnname: string }
-export interface Qualification { descr: string }
+/** HR_QUICK_DTL 'DEGREE' row: code = PARA_CD (stored in HR_EMP_MASTER.QFICATION), descr = PARA_DESC. */
+export interface Qualification { code: string; descr: string }
 export interface InterviewType { type_id: number; descr: string; compc: number | null; brnch: number | null }
 
 /** A row of LEAVE_TYPES as the setup screen sees it. */

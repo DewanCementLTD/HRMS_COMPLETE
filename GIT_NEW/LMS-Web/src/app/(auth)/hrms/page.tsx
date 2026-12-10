@@ -1868,7 +1868,12 @@ export default function HRMSPage() {
                 value={form.qfication || ""}
                 onChange={(v) => updateField("qfication", v)}
                 placeholder="Search qualification…"
-                options={refQuals.map((q) => ({ value: q.descr, label: q.descr }))}
+                options={[
+                  ...refQuals.map((q) => ({ value: q.code, label: q.descr })),
+                  // Legacy free-text value not in the DEGREE master — keep it visible.
+                  ...(form.qfication && !refQuals.some((q) => q.code === form.qfication)
+                    ? [{ value: form.qfication, label: form.qfication }] : []),
+                ]}
               />
               <Input
                 label="Qualification Detail"

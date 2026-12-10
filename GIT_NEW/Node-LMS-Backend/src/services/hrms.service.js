@@ -155,9 +155,9 @@ export const getNextEmpcode = async () => {
 // Best-effort upsert of the profile Qualification + Detail into a Q_TYPE='PR'
 // row of HR_EMP_QUALIFICATION. Non-fatal on any error (mirrors Python).
 const saveQualificationDetail = async (connection, empcode, data) => {
-  const qual = strOrNone(data.qfication);
+  const qualCode = strOrNone(data.qfication);
   const detail = strOrNone(data.qual_detail);
-  if (qual === null && detail === null) return;
+  if (qualCode === null && detail === null) return;
   try {
     const r = await connection.execute(
       `SELECT OLD_EMPCODE, UNIT_ID FROM HR_EMP_MASTER WHERE EMPCODE = :e`,
@@ -166,6 +166,16 @@ const saveQualificationDetail = async (connection, empcode, data) => {
     );
     const oldEmp = r.rows?.[0]?.[0] ?? null;
     const unitId = r.rows?.[0]?.[1] ?? null;
+    // QFICATION holds the HR_QUICK_DTL 'DEGREE' code; the PR record keeps its name.
+    let qual = qualCode;
+    if (qualCode !== null) {
+      const n = await connection.execute(
+        `SELECT MAX(TRIM(PARA_DESC)) FROM HR_QUICK_DTL WHERE QUICK_CD = 'DEGREE' AND TRIM(PARA_CD) = :c`,
+        { c: qualCode },
+        { outFormat: OUT_ARRAY }
+      );
+      qual = n.rows?.[0]?.[0] ?? qualCode;
+    }
 
     const upd = await connection.execute(
       `UPDATE HR_EMP_QUALIFICATION SET DESCR = :q, INTITUTE = :d
