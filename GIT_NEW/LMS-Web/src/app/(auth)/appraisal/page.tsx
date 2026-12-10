@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Target, TrendingUp, ArrowLeft, Send, RefreshCw, Award, Printer, PenLine } from "lucide-react";
+import { Target, TrendingUp, ArrowLeft, RefreshCw, Award, Printer } from "lucide-react";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Card, CardContent } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
@@ -9,10 +9,10 @@ import { Spinner } from "@/components/ui/Spinner";
 import { useAuth } from "@/context/AuthContext";
 import { Tabs, SignInAgain, ErrorBox, Empty, Pill } from "@/components/training/TrainingUi";
 import {
-  StagePill, StageTracker, ScoreStrip, ObjectivesEditor, SheetTable, SheetHeader, Trail, EvidenceList, TrendChart, DecisionModal,
+  StagePill, StageTracker, ScoreStrip, ObjectivesEditor, SheetTable, SheetHeader, Trail, EvidenceList, TrendChart,
   GradeBadge, printTaskSheet, CompetencyView, printCompetencyForm,
 } from "@/components/appraisal/AppraisalUi";
-import { MidYearForm, YearEndForm, RecommendationsView } from "@/components/appraisal/AppraisalForms";
+import { MidYearForm, YearEndForm, RecommendationsView, CompetencySelfForm } from "@/components/appraisal/AppraisalForms";
 import { MyCaseForm, CaseStatusPill } from "@/components/appraisal/PromotionCase";
 import {
   apprMeApi, CYCLE_TYPE_LABEL, PHASE_LABEL, scoreText, type Appraisal, type MyAppraisalRow, type History, type MyCase,
@@ -92,7 +92,6 @@ function MyList({ card, token, onOpen }: { card: string; token: string; onOpen: 
 function AppraisalDetail({ card, token, id, companyName, onBack }: { card: string; token: string; id: number; companyName?: string; onBack: () => void }) {
   const [a, setA] = useState<Appraisal | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [confirm, setConfirm] = useState<"objectives" | "ack" | null>(null);
 
   const load = useCallback(() => {
     apprMeApi.get(card, token, id).then(setA).catch((e) => setError(e instanceof Error ? e.message : "Failed to load"));
@@ -104,11 +103,12 @@ function AppraisalDetail({ card, token, id, companyName, onBack }: { card: strin
   const done = a.stage === "COMPLETED";
   const lastReturn = [...a.approvals].reverse().find((s) => s.action === "RETURN");
   const returnedToMe = lastReturn && lastReturn.next_stage === a.stage && ["OBJ_SETTING", "MIDYEAR", "YEAREND"].includes(a.stage) ? lastReturn : null;
-  const pastObjectives = !["OBJ_SETTING", "OBJ_REVIEW"].includes(a.stage);
+  const pastObjectives = !["OBJ_SETTING", "OBJ_REVIEW", "OBJ_HOD2"].includes(a.stage);
   const pastMidYear = pastObjectives && !["MIDYEAR", "MID_REVIEW"].includes(a.stage);
-  const myStep = ["OBJ_SETTING", "OBJ_REVIEW", "MIDYEAR", "YEAREND"].includes(a.stage) && a.cycle.status === "ACTIVE";
-  // The self-assessment shows read-only once it is submitted (while it is open, the form below holds it).
-  const showCompetency = pastMidYear && !a.can_yearend && a.competency.items.length > 0 && (!!a.competency.declared_at || a.stage !== "YEAREND");
+  const myStep = ["OBJ_SETTING", "OBJ_REVIEW", "OBJ_HOD2", "MIDYEAR", "YEAREND"].includes(a.stage) && a.cycle.status === "ACTIVE";
+  const reviewerName = a.obj_reviewer_name ?? "your HOD";
+  // The self-assessment shows read-only once it is declared (while it is open, the first-step form holds it).
+  const showCompetency = a.competency.items.length > 0 && !!a.competency.declared_at && !a.can_edit_rows;
 
   return (
     <div className="space-y-4">
@@ -133,7 +133,7 @@ function AppraisalDetail({ card, token, id, companyName, onBack }: { card: strin
           </div>
         )}
         {a.midyear_waiting_phase && <p className="text-sm text-blue-700">Your objectives are approved and locked. HR will open the mid-year review.</p>}
-        {a.yearend_waiting_phase && <p className="text-sm text-blue-700">Your mid-year review is signed and locked. HR will open the year-end review, where you write your year-end progress and fill the competency self-assessment.</p>}
+        {a.yearend_waiting_phase && <p className="text-sm text-blue-700">Your mid-year review is signed and locked. HR will open the year-end review, where you write your year-end progress.</p>}
         {done && <ScoreStrip a={a} internal={false} />}
       </CardContent></Card>
 
@@ -142,13 +142,18 @@ function AppraisalDetail({ card, token, id, companyName, onBack }: { card: strin
           <ObjectivesEditor a={a} editable={!!a.can_edit_rows}
             onSave={(body, gid) => apprMeApi.saveRow(card, token, id, body, gid).then(load)}
             onDelete={(gid) => apprMeApi.deleteRow(card, token, id, gid).then(load)} />
-          {a.can_edit_rows && (
-            <div className="flex justify-end">
-              <Button onClick={() => setConfirm("objectives")} disabled={a.weight_problems.length > 0}>
-                <Send className="h-4 w-4 mr-1" />Submit objectives to {a.line_manager_name ?? "your line manager"}</Button>
-            </div>
-          )}
-          {a.stage === "OBJ_REVIEW" && <p className="text-sm text-gray-500">Waiting for {a.line_manager_name ?? "your line manager"} to approve your objectives. Once approved they are locked.</p>}
+          {a.stage === "OBJ_REVIEW" && <p className="text-sm text-gray-500">Waiting for {reviewerName} to approve your objectives{a.obj_hod2 ? "" : " and rate your competencies"}. Once approved they are locked.</p>}
+          {a.stage === "OBJ_HOD2" && <p className="text-sm text-gray-500">Your objectives are checked. Waiting for {a.hod2_name ?? "HOD 2"} to rate your competencies.</p>}
+        </CardContent></Card>
+      )}
+
+      {a.can_edit_rows && (
+        <Card><CardContent className="py-4 space-y-3">
+          <p className="font-semibold text-ink">{a.competency.items.length ? "Competency self-assessment" : "Submit your objectives"}</p>
+          <CompetencySelfForm key={`${a.stage}-${a.approvals.length}`} a={a} reviewerName={reviewerName}
+            blocked={a.weight_problems.length ? "Fix the objectives first (weightage must total 100%)" : null}
+            onSave={(body) => apprMeApi.saveCompetency(card, token, id, body)}
+            onSubmit={(declared) => apprMeApi.submitObjectives(card, token, id, declared).then(load)} />
         </CardContent></Card>
       )}
 
@@ -163,7 +168,7 @@ function AppraisalDetail({ card, token, id, companyName, onBack }: { card: strin
 
       {a.can_yearend && (
         <Card><CardContent className="py-4 space-y-3">
-          <p className="font-semibold text-ink">Year-end review — your progress and competency self-assessment</p>
+          <p className="font-semibold text-ink">Year-end review — your progress{a.comp_at_yearend ? " and competency self-assessment" : ""}</p>
           {a.mid_comments && <p className="text-sm"><span className="text-gray-500">Line manager&apos;s mid-year comments: </span>{a.mid_comments}</p>}
           <YearEndForm key={a.ye_submitted_at ?? "new"} a={a}
             onSave={(body) => apprMeApi.saveYearEnd(card, token, id, body)}
@@ -177,13 +182,6 @@ function AppraisalDetail({ card, token, id, companyName, onBack }: { card: strin
           <SheetTable rows={a.rows} show={{ progress: true, self: true, agreed: done, yearend: pastMidYear }} />
           {a.mid_comments && <p className="text-sm"><span className="text-gray-500">Line manager&apos;s mid-year comments: </span>{a.mid_comments}</p>}
           {done && <RecommendationsView a={a} showPay={false} />}
-          {a.can_acknowledge && (
-            <div className="flex items-center gap-2 p-3 rounded-lg bg-indigo-50">
-              <span className="text-sm text-indigo-800">Your appraisal is final. Please sign it off (final year-end approval).</span>
-              <Button className="ml-auto" onClick={() => setConfirm("ack")}><PenLine className="h-4 w-4 mr-1" />Sign off</Button>
-            </div>
-          )}
-          {a.emp_ack_at && <p className="text-xs text-gray-500">You signed off on {a.emp_ack_at}{a.emp_ack_comment ? ` — “${a.emp_ack_comment}”` : ""}.</p>}
         </CardContent></Card>
       )}
 
@@ -206,16 +204,6 @@ function AppraisalDetail({ card, token, id, companyName, onBack }: { card: strin
         </CardContent></Card>
       </div>
 
-      {confirm === "objectives" && (
-        <DecisionModal decision="approve" approveText="Submit objectives" onClose={() => setConfirm(null)}
-          note={<p className="text-sm text-gray-600">Your line manager reviews them. After their approval the objectives are permanently locked.</p>}
-          onConfirm={(remarks) => apprMeApi.submitObjectives(card, token, id, remarks || undefined).then(load)} />
-      )}
-      {confirm === "ack" && (
-        <DecisionModal decision="approve" approveText="Sign off" onClose={() => setConfirm(null)}
-          note={<p className="text-sm text-gray-600">You confirm you have seen your final rating. Add a comment if you wish.</p>}
-          onConfirm={(remarks) => apprMeApi.acknowledge(card, token, id, remarks || undefined).then(load)} />
-      )}
     </div>
   );
 }

@@ -16,7 +16,7 @@ import {
 
 // ── Stage ──
 const STAGE_TONE: Record<Stage, "gray" | "blue" | "amber" | "green" | "red" | "indigo"> = {
-  OBJ_SETTING: "gray", OBJ_REVIEW: "amber", MIDYEAR: "blue", MID_REVIEW: "amber", YEAREND: "blue", RPT: "amber", HOD1: "amber", HOD2: "amber",
+  OBJ_SETTING: "gray", OBJ_REVIEW: "amber", OBJ_HOD2: "amber", MIDYEAR: "blue", MID_REVIEW: "amber", YEAREND: "blue", RPT: "amber", HOD1: "amber", HOD2: "amber",
   HR: "indigo", COMPLETED: "green", CANCELLED: "red",
 };
 export const StagePill = ({ stage }: { stage: Stage }) => <Pill tone={STAGE_TONE[stage]}>{STAGE_LABEL[stage] ?? stage}</Pill>;
@@ -25,11 +25,14 @@ export const StagePill = ({ stage }: { stage: Stage }) => <Pill tone={STAGE_TONE
 export function StageTracker({ a }: { a: Appraisal }) {
   const raterName = (r: string) => (r === "RPT" ? a.rpt_name : r === "HOD1" ? a.hod1_name : r === "HOD2" ? a.hod2_name : null);
   const steps: { key: Stage; label: string; who?: string | null; lock?: string }[] = [
-    { key: "OBJ_SETTING", label: "Objectives", who: a.emp_name },
-    { key: "OBJ_REVIEW", label: "Objectives approved", who: a.line_manager_name, lock: "Objectives locked" },
+    { key: "OBJ_SETTING", label: "Objectives & competencies", who: a.emp_name },
+    ...(a.obj_hod2
+      ? [{ key: "OBJ_REVIEW" as Stage, label: "Objectives checked", who: a.obj_reviewer_name },
+        { key: "OBJ_HOD2" as Stage, label: "Competencies rated", who: a.hod2_name, lock: "Objectives locked" }]
+      : [{ key: "OBJ_REVIEW" as Stage, label: "Objectives approved & competencies rated", who: a.obj_reviewer_name, lock: "Objectives locked" }]),
     { key: "MIDYEAR", label: "Mid-year self review", who: a.emp_name },
     { key: "MID_REVIEW", label: "Mid-year sign-off", who: a.line_manager_name, lock: "Half-year locked" },
-    { key: "YEAREND", label: "Year-end self review & competencies", who: a.emp_name },
+    { key: "YEAREND", label: "Year-end self review", who: a.emp_name },
     ...a.chain.map((r) => ({
       key: r as Stage, label: r === "HR" ? "HR review" : `Year-end rating (${ROLE_LABEL[r] ?? r})`, who: raterName(r),
       lock: r === "HR" ? "Rating locked" : undefined,
@@ -123,9 +126,14 @@ export const Behaviours = ({ text }: { text: string }) => {
   return <ul className="list-disc pl-4 text-[11px] text-gray-500 space-y-0.5">{lines.map((l) => <li key={l}>{l}</li>)}</ul>;
 };
 
-/** The competency self-assessment, read-only (the HOD comments show once they exist). */
+/**
+ * The competency self-assessment, read-only. The HOD's rating column (and the
+ * HOD comments) show once the HOD has rated — never to the employee before the
+ * appraisal is completed (the API blanks them).
+ */
 export function CompetencyView({ c }: { c: CompetencyAssessment }) {
   if (!c.items.length) return <Empty>No competencies are set up for this company.</Empty>;
+  const hod = c.items.some((x) => x.hod_rating);
   const text = (k: string, v: string) => (
     <div><p className="text-[11px] text-gray-500">{k}</p><p className="text-sm text-gray-800 whitespace-pre-wrap">{v || "—"}</p></div>
   );
@@ -137,7 +145,9 @@ export function CompetencyView({ c }: { c: CompetencyAssessment }) {
           <thead className="bg-gray-50 text-gray-500 text-[11px] uppercase">
             <tr><th className="px-2 py-2 text-left">S.No</th><th className="px-2 py-2 text-left">Competency</th><th className="px-2 py-2 text-left">Definition</th>
               <th className="px-2 py-2 text-left">Key behaviours</th><th className="px-2 py-2 text-left">Evidence / example (this year)</th>
-              <th className="px-2 py-2 text-center">Rating</th></tr>
+              <th className="px-2 py-2 text-center">{hod ? "Employee rating" : "Rating"}</th>
+              {hod && <th className="px-2 py-2 text-center">HOD rating</th>}
+              {hod && <th className="px-2 py-2 text-left">HOD remarks</th>}</tr>
           </thead>
           <tbody className="divide-y divide-gray-50 align-top">
             {c.items.map((x, i) => (
@@ -148,6 +158,8 @@ export function CompetencyView({ c }: { c: CompetencyAssessment }) {
                 <td className="px-2 py-2"><Behaviours text={x.behaviours} /></td>
                 <td className="px-2 py-2 text-gray-700 whitespace-pre-wrap">{x.evidence || "—"}</td>
                 <td className="px-2 py-2 text-center"><CompBadge r={x.rating} /></td>
+                {hod && <td className="px-2 py-2 text-center"><CompBadge r={x.hod_rating} /></td>}
+                {hod && <td className="px-2 py-2 text-xs text-gray-600 whitespace-pre-wrap">{x.hod_remarks || "—"}</td>}
               </tr>
             ))}
           </tbody>
@@ -627,17 +639,21 @@ export function csvTaskSheet(a: Appraisal, companyName?: string, internal = fals
 /** The competency self-assessment in the layout of the DCL form. */
 function competencyTable(a: Appraisal, companyName?: string): TableExport {
   const c = a.competency;
-  const note = (k: string, v: string) => ["", k, v || "—", "", "", ""];
+  const hod = c.items.some((x) => x.hod_rating);
+  const note = (k: string, v: string) => ["", k, v || "—", "", "", "", ...(hod ? ["", ""] : [])];
   return {
     companyName,
     title: `Competency Self-Assessment — ${a.cycle.name}`,
-    meta: `${a.emp_name} (${a.empno || a.empcode}) · ${a.desg_desc} · ${a.dept_name} · HOD ${a.line_manager_name ?? "HR"} · `
+    meta: `${a.emp_name} (${a.empno || a.empcode}) · ${a.desg_desc} · ${a.dept_name} · HOD ${(a.obj_hod2 ? a.hod2_name : a.obj_reviewer_name) ?? "HR"} · `
       + `review period ${a.cycle.period_from} to ${a.cycle.period_to} · date of assessment ${c.declared_at ?? "—"} · `
       + COMP_RATINGS.map((r) => `${r} = ${COMP_RATING_LABEL[r]}`).join(", "),
     landscape: true,
-    columns: ["S.No", "Competency", "Definition", "Key behaviours (what it looks like)", "Your evidence / example (this year)", { header: "Rating", align: "center" }],
+    columns: ["S.No", "Competency", "Definition", "Key behaviours (what it looks like)", "Your evidence / example (this year)",
+      { header: hod ? "Employee rating" : "Rating", align: "center" },
+      ...(hod ? [{ header: "HOD rating", align: "center" as const }, "HOD remarks"] : [])],
     rows: [
-      ...c.items.map((x, i) => [i + 1, x.name.toUpperCase(), x.definition, x.behaviours.split("\n").filter(Boolean).join(" · "), x.evidence, x.rating ?? ""]),
+      ...c.items.map((x, i) => [i + 1, x.name.toUpperCase(), x.definition, x.behaviours.split("\n").filter(Boolean).join(" · "), x.evidence, x.rating ?? "",
+        ...(hod ? [x.hod_rating ?? "", x.hod_remarks] : [])]),
       note("Employee comments / self-reflection", c.comments),
       note("Technical trainings requested", c.tech_trainings),
       note("Soft skills / leadership trainings requested", c.soft_trainings),

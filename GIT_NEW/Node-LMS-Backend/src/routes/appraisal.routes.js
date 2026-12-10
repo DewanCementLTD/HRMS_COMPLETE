@@ -65,6 +65,8 @@ router.put("/admin/appraisals/:appraisal_id/adjust", validate(S.hrAdjustSchema),
 router.put("/admin/appraisals/:appraisal_id/recommendations", validate(S.hrRecsSchema), H, C.hrRecommendations);
 router.post("/admin/appraisals/:appraisal_id/decision", validate(S.hrDecisionSchema), H, C.hrDecide); // {decision: approve|return, remarks}
 router.put("/admin/appraisals/:appraisal_id/approvers", validate(S.hrReassignSchema), H, C.hrReassign);
+router.post("/admin/appraisals/:appraisal_id/return", validate(S.hrReturnSchema), H, C.hrReturnTo);  // {stage, remarks} — any earlier stage
+router.put("/admin/appraisals/:appraisal_id/competency", validate(S.hrCompetencySchema), H, C.hrCompetency); // HR as first-step reviewer (no HOD)
 router.post("/admin/appraisals/:appraisal_id/cancel", validate(S.hrCancelSchema), H, C.hrCancel);
 
 // ── HR: promotion evaluation (sheets 1–5) ──────────────────────────────────
@@ -99,7 +101,8 @@ router.get("/me/:card_no/appraisals/:appraisal_id", validate(S.myAppraisalSchema
 router.post("/me/:card_no/appraisals/:appraisal_id/rows", validate(S.myRowCreateSchema), E, C.myCreateRow);
 router.put("/me/:card_no/appraisals/:appraisal_id/rows/:goal_id", validate(S.myRowUpdateSchema), E, C.myUpdateRow);
 router.delete("/me/:card_no/appraisals/:appraisal_id/rows/:goal_id", validate(S.myRowDeleteSchema), E, C.myDeleteRow);
-router.post("/me/:card_no/appraisals/:appraisal_id/objectives/submit", validate(S.mySubmitSchema), E, C.mySubmitObjectives);
+router.post("/me/:card_no/appraisals/:appraisal_id/objectives/submit", validate(S.myObjSubmitSchema), E, C.mySubmitObjectives); // {declared: true}
+router.put("/me/:card_no/appraisals/:appraisal_id/competency", validate(S.myCompetencySchema), E, C.mySaveCompetency);   // competency self-assessment (first step)
 router.put("/me/:card_no/appraisals/:appraisal_id/midyear", validate(S.myMidYearSchema), E, C.mySaveMidYear);
 router.post("/me/:card_no/appraisals/:appraisal_id/midyear/submit", validate(S.mySubmitSchema), E, C.mySubmitMidYear);
 router.put("/me/:card_no/appraisals/:appraisal_id/yearend", validate(S.myYearEndSchema), E, C.mySaveYearEnd);          // year-end progress + competency self-assessment
@@ -121,6 +124,7 @@ router.get("/review/:card_no/appraisals/:appraisal_id/evidence/:att_id", validat
 router.post("/review/:card_no/appraisals/:appraisal_id/rows", validate(S.reviewRowCreateSchema), E, C.reviewCreateRow);
 router.put("/review/:card_no/appraisals/:appraisal_id/rows/:goal_id", validate(S.reviewRowUpdateSchema), E, C.reviewUpdateRow);
 router.delete("/review/:card_no/appraisals/:appraisal_id/rows/:goal_id", validate(S.reviewRowDeleteSchema), E, C.reviewDeleteRow);
+router.put("/review/:card_no/appraisals/:appraisal_id/competency", validate(S.reviewCompetencySchema), E, C.reviewCompetency); // HOD competency ratings (first step)
 router.put("/review/:card_no/appraisals/:appraisal_id/ratings", validate(S.reviewRatingsSchema), E, C.reviewRatings);
 router.put("/review/:card_no/appraisals/:appraisal_id/recommendations", validate(S.reviewRecsSchema), E, C.reviewRecommendations);
 router.post("/review/:card_no/appraisals/:appraisal_id/decision", validate(S.reviewDecisionSchema), E, C.reviewDecide);
