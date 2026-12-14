@@ -76,7 +76,7 @@ export const removeBankBranchSchema = z.object({
 
 export const addQualificationSchema = z.object({
   body: z.object({
-    descr: z.string().min(1)
+    descr: z.string().trim().min(1).max(30, "Qualification can be at most 30 characters")
   })
 }).merge(baseQuery);
 
@@ -185,7 +185,7 @@ export const removeDesignationSchema = z.object({
   query: editQuery,
 });
 export const editQualificationSchema = editSchema(
-  { descr: z.string().min(1) }, { descr: z.string().min(1, "Description is required") });
+  { descr: z.string().min(1) }, { descr: z.string().trim().min(1, "Description is required").max(30, "Qualification can be at most 30 characters") });
 export const editBankSchema = editSchema(
   { bnkcode: z.string().min(1) }, { bnkname: z.string().min(1, "Bank name is required") });
 export const editBankBranchSchema = editSchema(

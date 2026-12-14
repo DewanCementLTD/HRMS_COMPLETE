@@ -12,7 +12,7 @@ import {
   StagePill, StageTracker, ScoreStrip, ObjectivesEditor, SheetTable, SheetHeader, Trail, EvidenceList, DecisionModal, GradeBadge, printTaskSheet,
   CompetencyView, MidRemarksEditor, midRemarksBody, printCompetencyForm,
 } from "@/components/appraisal/AppraisalUi";
-import { AgreedRatingsForm, RecommendationsForm, RecommendationsView } from "@/components/appraisal/AppraisalForms";
+import { AgreedRatingsForm, RecommendationsForm, RecommendationsView, CompetencyHodForm } from "@/components/appraisal/AppraisalForms";
 import { PromotionCaseView, CaseStatusPill } from "@/components/appraisal/PromotionCase";
 import {
   apprReviewApi, ROLE_LABEL, PHASE_LABEL, scoreText, pctText,
@@ -140,13 +140,14 @@ function ReviewDetail({ card, token, id, companyName, onBack }: { card: string; 
 
   if (error) return <ErrorBox error={error} />;
   if (!a) return <Spinner />;
-  const objectives = ["OBJ_SETTING", "OBJ_REVIEW"].includes(a.stage);
+  const objectives = ["OBJ_SETTING", "OBJ_REVIEW", "OBJ_HOD2"].includes(a.stage);
+  const toHod2 = a.stage !== "OBJ_HOD2" && a.obj_hod2;
   const mid = a.stage === "MID_REVIEW";
   const yearEnd = !!a.can_rate;
   // Before the year-end rating there is nothing agreed to show.
   const preRating = ["MIDYEAR", "MID_REVIEW", "YEAREND"].includes(a.stage);
-  const showCompetency = !yearEnd && !objectives && !["MIDYEAR", "MID_REVIEW"].includes(a.stage) && !!a.competency.declared_at;
-  const approveText = objectives ? "Approve & lock objectives" : mid ? "Sign mid-year review" : "Approve & forward";
+  const showCompetency = !yearEnd && !objectives && !!a.competency.declared_at;
+  const approveText = objectives ? (toHod2 ? "Approve objectives → HOD 2" : "Approve & lock objectives") : mid ? "Sign mid-year review" : "Approve & forward";
 
   return (
     <div className="space-y-4">
@@ -177,8 +178,23 @@ function ReviewDetail({ card, token, id, companyName, onBack }: { card: string; 
           {a.stage === "OBJ_SETTING" && a.can_approve_objectives && (
             <p className="text-xs text-gray-500 mt-2">The employee is still drafting. You can set the objectives together and approve them directly.</p>
           )}
+          {a.stage === "OBJ_SETTING" && a.competency.items.length > 0 && (
+            <p className="text-xs text-gray-500 mt-2">The employee is still drafting the objectives and the competency self-assessment.</p>
+          )}
         </CardContent></Card>
-      ) : yearEnd ? (
+      ) : null}
+
+      {objectives && a.stage !== "OBJ_SETTING" && a.competency.items.length > 0 && (
+        <Card><CardContent className="py-4 space-y-3">
+          <p className="font-semibold text-ink">Competency self-assessment{a.can_rate_competency ? " — your rating" : ""}</p>
+          {a.can_rate_competency
+            ? <CompetencyHodForm key={a.stage} a={a} onSave={(body) => apprReviewApi.competency(card, token, id, body).then(load)} />
+            : <CompetencyView c={a.competency} />}
+          {a.act_role && toHod2 && <p className="text-xs text-gray-500">{a.hod2_name ?? "HOD 2"} rates the competencies after you approve the objectives.</p>}
+        </CardContent></Card>
+      )}
+
+      {objectives ? null : yearEnd ? (
         <Card><CardContent className="py-4 space-y-3">
           <p className="font-semibold text-ink">Year-end — agreed rating per accountability</p>
           {a.mid_comments && <p className="text-sm"><span className="text-gray-500">Mid-year comments: </span>{a.mid_comments}</p>}
@@ -222,7 +238,8 @@ function ReviewDetail({ card, token, id, companyName, onBack }: { card: string; 
       {a.act_role && (a.can_approve_objectives || a.can_sign_midyear || a.can_rate) && (
         <div className="sticky bottom-3 flex flex-wrap justify-end gap-2 rounded-xl bg-white/90 backdrop-blur border border-gray-100 shadow-sm p-3">
           <span className="text-xs text-gray-500 mr-auto self-center">
-            {objectives ? "Approving locks the objectives permanently." : mid ? "Signing locks the half-year review; the employee's year-end review comes next." :
+            {objectives ? (toHod2 ? "Approving sends it to HOD 2 for the competency rating. Return sends it back to the employee."
+              : "Rate the competencies, then approve — this locks the objectives permanently. Return sends it back to the employee.") : mid ? "Signing locks the half-year review; the employee's year-end review comes next." :
               "Save your ratings first. Approving sends it to the next level; Return sends it one step back."}
           </span>
           {a.can_return && <Button variant="secondary" onClick={() => setDecide("return")}><CornerUpLeft className="h-4 w-4 mr-1" />Return</Button>}

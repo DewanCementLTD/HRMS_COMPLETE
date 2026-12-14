@@ -26,7 +26,10 @@ export function EmployeeCard({
   isExpanded?: boolean;
   onToggle?: () => void;
 }) {
-  const c = levelColor(depth);
+  // A guest officer (another company/branch/department) is drawn grey and
+  // dashed with a badge saying where they sit; they are not counted.
+  const guest = Boolean(node.external);
+  const c = guest ? "#64748b" : levelColor(depth);
   const reports = node.children.length;
 
   return (
@@ -34,7 +37,7 @@ export function EmployeeCard({
       className={`relative inline-block text-left align-top transition-opacity ${dimmed ? "opacity-30 grayscale" : ""}`}
       style={{ width: CARD_W, height: CARD_H, ...EXACT }}
     >
-      <div className="absolute top-2 bottom-2 left-10 right-0 rounded-l-md rounded-r-2xl bg-white border border-gray-200 shadow-sm overflow-hidden">
+      <div className={`absolute top-2 bottom-2 left-10 right-0 rounded-l-md rounded-r-2xl shadow-sm overflow-hidden ${guest ? "bg-slate-50 border-[1.5px] border-dashed border-slate-400" : "bg-white border border-gray-200"}`}>
         <div className="h-[26px] flex items-center pl-12 pr-9 text-white" style={{ background: c }}>
           <span className="truncate text-[12px] font-bold uppercase tracking-wide" title={node.name}>
             {node.name || "—"}
@@ -44,10 +47,21 @@ export function EmployeeCard({
           <div className="truncate text-[10.5px] font-bold uppercase tracking-wide" style={{ color: c }} title={node.designation ?? ""}>
             {node.designation || "—"}
           </div>
-          <div className="mt-1 flex items-center gap-1.5 text-[10px] text-gray-500 min-w-0">
-            <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: deptColor?.dot ?? "#cbd5e1" }} />
-            <span className="truncate" title={node.department ?? ""}>{node.department || "No department"}</span>
-          </div>
+          {guest ? (
+            <div className="mt-1 flex items-center min-w-0">
+              <span
+                className="truncate rounded-full bg-amber-100 text-amber-800 px-1.5 py-px text-[9.5px] font-semibold"
+                title={`Reporting officer from ${node.guest_label ?? "outside this view"} — not counted here`}
+              >
+                ↗ {node.guest_label || "Outside this view"}
+              </span>
+            </div>
+          ) : (
+            <div className="mt-1 flex items-center gap-1.5 text-[10px] text-gray-500 min-w-0">
+              <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: deptColor?.dot ?? "#cbd5e1" }} />
+              <span className="truncate" title={node.department ?? ""}>{node.department || "No department"}</span>
+            </div>
+          )}
           <div className="mt-0.5 text-[9.5px] font-mono text-gray-400">{node.empcode}</div>
         </div>
       </div>

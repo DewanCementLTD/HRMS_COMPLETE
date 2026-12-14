@@ -116,6 +116,7 @@ export function useHRMSController() {
           e.empcode?.toLowerCase().includes(q) ||
           e.mobile?.toLowerCase().includes(q) ||
           e.atdtcard?.toLowerCase().includes(q) ||
+          e.ydc_empcd?.toLowerCase().includes(q) ||
           e.email?.toLowerCase().includes(q)
       )
     );

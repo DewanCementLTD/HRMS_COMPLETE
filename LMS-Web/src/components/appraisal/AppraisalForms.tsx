@@ -5,10 +5,11 @@ import { Save, Send, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { ErrorBox, Pill } from "@/components/training/TrainingUi";
-import { GradePicker, GradeBadge, ScaleLegend, CompPicker, CompGuide, Behaviours, CompetencyView } from "./AppraisalUi";
+import { GradePicker, GradeBadge, ScaleLegend, CompPicker, CompGuide, CompBadge, Behaviours, CompetencyView } from "./AppraisalUi";
 import { money, type Course } from "@/services/trainingService";
 import {
   GRADE_POINTS, SHOW_KPI, type Appraisal, type Designation, type RecsBody, type Grade, type CompRating, type YearEndBody,
+  type CompetencyBody, type CompetencyHodBody,
 } from "@/services/appraisalService";
 
 
@@ -86,33 +87,224 @@ export function MidYearForm({ a, onSave, onSubmit }: {
 }
 
 // ---------------------------------------------------------------------------
-// Year end (employee): year-end progress per accountability + the competency
-// self-assessment (rating HD / D / ND, evidence, comments, trainings, declaration)
+// Competency self-assessment (employee): rating HD / D / ND + evidence per
+// competency, comments, requested trainings, declaration. Filled in the first
+// step with the objectives (older appraisals: at year end).
 // ---------------------------------------------------------------------------
 
 const area = "w-full px-3 py-2 rounded-lg border border-gray-200 text-sm";
+
+type CompState = Record<number, { rating: CompRating | null; evidence: string }>;
+type CompNotes = { comments: string; tech_trainings: string; soft_trainings: string };
+const initComps = (a: Appraisal): CompState =>
+  Object.fromEntries(a.competency.items.map((x) => [x.competency_id, { rating: x.rating, evidence: x.evidence ?? "" }]));
+const initNotes = (a: Appraisal): CompNotes =>
+  ({ comments: a.competency.comments ?? "", tech_trainings: a.competency.tech_trainings ?? "", soft_trainings: a.competency.soft_trainings ?? "" });
+const compBody = (a: Appraisal, comps: CompState, notes: CompNotes): CompetencyBody => ({
+  competencies: a.competency.items.map((x) => ({ competency_id: x.competency_id, rating: comps[x.competency_id]?.rating ?? null, evidence: comps[x.competency_id]?.evidence ?? "" })),
+  ...notes,
+});
+
+/** The competency table, comment boxes and declaration (controlled). */
+function CompetencyFields({ a, comps, setComps, notes, setNotes, declared, setDeclared }: {
+  a: Appraisal; comps: CompState; setComps: (v: CompState) => void; notes: CompNotes; setNotes: (v: CompNotes) => void;
+  declared: boolean; setDeclared: (v: boolean) => void;
+}) {
+  return (
+    <div className="space-y-2">
+      <p className="text-xs text-gray-500">For each competency give a real example and rate yourself.</p>
+      <CompGuide />
+      <div className="rounded-xl border border-gray-100 divide-y divide-gray-50">
+        {a.competency.items.map((x, i) => (
+          <div key={x.competency_id} className="p-3 grid gap-2 lg:grid-cols-[minmax(13rem,1fr)_minmax(12rem,1fr)_1.3fr_auto] lg:items-start">
+            <div>
+              <p className="text-sm font-semibold text-gray-900 uppercase"><span className="text-gray-400 mr-1 font-normal">{i + 1}.</span>{x.name}</p>
+              <p className="text-xs text-gray-600">{x.definition}</p>
+            </div>
+            <Behaviours text={x.behaviours} />
+            <textarea rows={3} className={area} maxLength={1000} placeholder="Your evidence / example (this year)"
+              value={comps[x.competency_id]?.evidence ?? ""}
+              onChange={(e) => setComps({ ...comps, [x.competency_id]: { ...comps[x.competency_id], evidence: e.target.value } })} />
+            <div className="space-y-1">
+              <p className="text-[11px] text-gray-500">Rating</p>
+              <CompPicker value={comps[x.competency_id]?.rating ?? null}
+                onChange={(r) => setComps({ ...comps, [x.competency_id]: { ...comps[x.competency_id], rating: r } })} />
+            </div>
+          </div>
+        ))}
+      </div>
+      <div className="grid gap-3 md:grid-cols-3">
+        <div className="space-y-1"><label className="block text-sm font-medium text-gray-700">Employee comments / self-reflection</label>
+          <textarea rows={4} className={area} maxLength={2000} value={notes.comments} onChange={(e) => setNotes({ ...notes, comments: e.target.value })} /></div>
+        <div className="space-y-1"><label className="block text-sm font-medium text-gray-700">Technical trainings I am requesting</label>
+          <textarea rows={4} className={area} maxLength={1000} value={notes.tech_trainings} onChange={(e) => setNotes({ ...notes, tech_trainings: e.target.value })} /></div>
+        <div className="space-y-1"><label className="block text-sm font-medium text-gray-700">Soft skills / leadership trainings I am requesting</label>
+          <textarea rows={4} className={area} maxLength={1000} value={notes.soft_trainings} onChange={(e) => setNotes({ ...notes, soft_trainings: e.target.value })} /></div>
+      </div>
+      <label className="flex items-start gap-2 text-sm text-gray-800 rounded-lg bg-indigo-50 p-3">
+        <input type="checkbox" className="mt-0.5" checked={declared} onChange={(e) => setDeclared(e.target.checked)} />
+        <span><b>Employee declaration.</b> I confirm that the ratings and examples above are my own honest self-assessment for this review period.</span>
+      </label>
+    </div>
+  );
+}
+
+/**
+ * First step (employee): the competency self-assessment, submitted together with
+ * the objectives above it. `blocked` = why the objectives cannot go yet.
+ */
+export function CompetencySelfForm({ a, blocked, reviewerName, onSave, onSubmit }: {
+  a: Appraisal; blocked?: string | null; reviewerName: string;
+  onSave: (body: CompetencyBody) => Promise<unknown>; onSubmit: (declared: boolean) => Promise<unknown>;
+}) {
+  const [comps, setComps] = useState<CompState>(() => initComps(a));
+  const [notes, setNotes] = useState<CompNotes>(() => initNotes(a));
+  const [declared, setDeclared] = useState(false);
+  const [busy, setBusy] = useState<"save" | "submit" | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [saved, setSaved] = useState(false);
+  const hasComps = a.competency.items.length > 0;
+  const unrated = a.competency.items.filter((x) => !comps[x.competency_id]?.rating).length;
+  const ready = !blocked && unrated === 0 && (!hasComps || declared);
+
+  async function run(kind: "save" | "submit") {
+    setBusy(kind);
+    setError(null);
+    setSaved(false);
+    try {
+      if (hasComps) await onSave(compBody(a, comps, notes));
+      if (kind === "submit") {
+        if (!confirm(`Submit your objectives${hasComps ? " and competency self-assessment" : ""} to ${reviewerName}? They cannot be changed afterwards unless they are returned to you.`)) { setSaved(true); return; }
+        await onSubmit(declared);
+      } else setSaved(true);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Failed");
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  return (
+    <div className="space-y-3">
+      {hasComps && <CompetencyFields a={a} comps={comps} setComps={setComps} notes={notes} setNotes={setNotes} declared={declared} setDeclared={setDeclared} />}
+      <ErrorBox error={error} />
+      <div className="flex flex-wrap items-center gap-2">
+        {blocked && <Pill tone="amber">{blocked}</Pill>}
+        {unrated > 0 && <Pill tone="amber">{unrated} competency rating(s) still to give</Pill>}
+        {hasComps && !blocked && unrated === 0 && !declared && <Pill tone="amber">Tick the declaration to submit</Pill>}
+        {saved && <span className="text-xs text-emerald-600">Draft saved</span>}
+        <div className="ml-auto flex gap-2">
+          {hasComps && <Button variant="secondary" onClick={() => run("save")} loading={busy === "save"} disabled={!!busy}><Save className="h-4 w-4 mr-1" />Save draft</Button>}
+          <Button onClick={() => run("submit")} loading={busy === "submit"} disabled={!!busy || !ready}><Send className="h-4 w-4 mr-1" />Submit to {reviewerName}</Button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** First step (HOD2, or the only HOD / HR): HD / D / ND per competency next to the employee's own rating. */
+export function CompetencyHodForm({ a, onSave }: { a: Appraisal; onSave: (body: CompetencyHodBody) => Promise<unknown> }) {
+  const c = a.competency;
+  const [rows, setRows] = useState<Record<number, { hod_rating: CompRating | null; hod_remarks: string }>>(
+    () => Object.fromEntries(c.items.map((x) => [x.competency_id, { hod_rating: x.hod_rating, hod_remarks: x.hod_remarks ?? "" }])));
+  const [hodComments, setHodComments] = useState(c.hod_comments ?? "");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [saved, setSaved] = useState(false);
+  const missing = c.items.filter((x) => !rows[x.competency_id]?.hod_rating).length;
+
+  async function save() {
+    setBusy(true);
+    setError(null);
+    setSaved(false);
+    try {
+      await onSave({
+        competencies: c.items.map((x) => ({ competency_id: x.competency_id, ...rows[x.competency_id] })),
+        comp_hod_comments: hodComments,
+      });
+      setSaved(true);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Failed");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="space-y-3">
+      <CompGuide />
+      <div className="overflow-x-auto rounded-xl border border-gray-100">
+        <table className="w-full text-sm">
+          <thead className="bg-gray-50 text-gray-500 text-[11px] uppercase">
+            <tr><th className="px-2 py-2 text-left">S.No</th><th className="px-2 py-2 text-left">Competency</th><th className="px-2 py-2 text-left">Definition</th>
+              <th className="px-2 py-2 text-left">Key behaviours</th><th className="px-2 py-2 text-left">Evidence / example (this year)</th>
+              <th className="px-2 py-2 text-center">Employee rating</th><th className="px-2 py-2 text-left">HOD rating</th></tr>
+          </thead>
+          <tbody className="divide-y divide-gray-50 align-top">
+            {c.items.map((x, i) => (
+              <tr key={x.competency_id}>
+                <td className="px-2 py-2 text-gray-400">{i + 1}</td>
+                <td className="px-2 py-2 font-medium text-gray-900 uppercase text-xs">{x.name}</td>
+                <td className="px-2 py-2 text-xs text-gray-600">{x.definition}</td>
+                <td className="px-2 py-2"><Behaviours text={x.behaviours} /></td>
+                <td className="px-2 py-2 text-gray-700 whitespace-pre-wrap">{x.evidence || "—"}</td>
+                <td className="px-2 py-2 text-center"><CompBadge r={x.rating} /></td>
+                <td className="px-2 py-2 space-y-1.5 min-w-44">
+                  <CompPicker value={rows[x.competency_id]?.hod_rating ?? null}
+                    onChange={(r) => setRows({ ...rows, [x.competency_id]: { ...rows[x.competency_id], hod_rating: r } })} />
+                  <input className="w-full px-2 py-1 rounded-lg border border-gray-200 text-xs" placeholder="Remarks (optional)" maxLength={1000}
+                    value={rows[x.competency_id]?.hod_remarks ?? ""}
+                    onChange={(e) => setRows({ ...rows, [x.competency_id]: { ...rows[x.competency_id], hod_remarks: e.target.value } })} />
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div className="grid gap-3 sm:grid-cols-3 text-sm">
+        <div><p className="text-[11px] text-gray-500">Employee comments / self-reflection</p><p className="whitespace-pre-wrap">{c.comments || "—"}</p></div>
+        <div><p className="text-[11px] text-gray-500">Technical trainings requested</p><p className="whitespace-pre-wrap">{c.tech_trainings || "—"}</p></div>
+        <div><p className="text-[11px] text-gray-500">Soft skills / leadership trainings requested</p><p className="whitespace-pre-wrap">{c.soft_trainings || "—"}</p></div>
+      </div>
+      <p className="text-xs text-gray-500">{c.declared_at ? `Declared by the employee on ${c.declared_at}.` : "Not declared by the employee yet."}</p>
+      <div className="space-y-1">
+        <label className="block text-sm font-medium text-gray-700">Head of department (HOD) review — your comments</label>
+        <textarea rows={3} className={area} maxLength={2000} value={hodComments} onChange={(e) => setHodComments(e.target.value)} />
+      </div>
+      <ErrorBox error={error} />
+      <div className="flex flex-wrap items-center gap-2">
+        {missing > 0 ? <Pill tone="amber">{missing} not rated</Pill> : <Pill tone="green">All rated</Pill>}
+        {saved && <span className="text-xs text-emerald-600">Competency ratings saved</span>}
+        <Button className="ml-auto" onClick={save} loading={busy}><Save className="h-4 w-4 mr-1" />Save competency ratings</Button>
+      </div>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Year end (employee): year-end progress per accountability (+ the competency
+// self-assessment only for appraisals that skipped it in the first step)
+// ---------------------------------------------------------------------------
 
 export function YearEndForm({ a, onSave, onSubmit }: {
   a: Appraisal; onSave: (body: YearEndBody) => Promise<unknown>; onSubmit: (declared: boolean) => Promise<unknown>;
 }) {
   const c = a.competency;
   const [progress, setProgress] = useState<Record<number, string>>(() => Object.fromEntries(a.rows.map((r) => [r.emp_goal_id, r.yearend_progress ?? ""])));
-  const [comps, setComps] = useState<Record<number, { rating: CompRating | null; evidence: string }>>(
-    () => Object.fromEntries(c.items.map((x) => [x.competency_id, { rating: x.rating, evidence: x.evidence ?? "" }])));
-  const [notes, setNotes] = useState({ comments: c.comments ?? "", tech_trainings: c.tech_trainings ?? "", soft_trainings: c.soft_trainings ?? "" });
+  const [comps, setComps] = useState<CompState>(() => initComps(a));
+  const [notes, setNotes] = useState<CompNotes>(() => initNotes(a));
   const [declared, setDeclared] = useState(false);
   const [busy, setBusy] = useState<"save" | "submit" | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
 
   const noProgress = a.rows.filter((r) => !(progress[r.emp_goal_id] ?? "").trim()).length;
-  const unrated = c.items.filter((x) => !comps[x.competency_id]?.rating).length;
-  const hasComps = c.items.length > 0;
+  const hasComps = c.items.length > 0 && !!a.comp_at_yearend;
+  const unrated = hasComps ? c.items.filter((x) => !comps[x.competency_id]?.rating).length : 0;
   const ready = noProgress === 0 && unrated === 0 && (!hasComps || declared);
   const body = (): YearEndBody => ({
     rows: a.rows.map((r) => ({ emp_goal_id: r.emp_goal_id, yearend_progress: progress[r.emp_goal_id] ?? "" })),
-    competencies: c.items.map((x) => ({ competency_id: x.competency_id, rating: comps[x.competency_id]?.rating ?? null, evidence: comps[x.competency_id]?.evidence ?? "" })),
-    ...notes,
+    ...(hasComps ? compBody(a, comps, notes) : {}),
   });
 
   async function run(kind: "save" | "submit") {
@@ -122,7 +314,7 @@ export function YearEndForm({ a, onSave, onSubmit }: {
     try {
       await onSave(body());
       if (kind === "submit") {
-        if (!confirm("Submit your year-end review and competency self-assessment to your HOD? It cannot be changed afterwards unless they return it.")) { setSaved(true); return; }
+        if (!confirm(`Submit your year-end review${hasComps ? " and competency self-assessment" : ""} to your HOD? It cannot be changed afterwards unless they return it.`)) { setSaved(true); return; }
         await onSubmit(declared);
       } else setSaved(true);
     } catch (e) {
@@ -156,39 +348,7 @@ export function YearEndForm({ a, onSave, onSubmit }: {
       {hasComps && (
         <div className="space-y-2">
           <p className="font-semibold text-ink">2. Competency self-assessment</p>
-          <p className="text-xs text-gray-500">For each competency give a real example from this year and rate yourself.</p>
-          <CompGuide />
-          <div className="rounded-xl border border-gray-100 divide-y divide-gray-50">
-            {c.items.map((x, i) => (
-              <div key={x.competency_id} className="p-3 grid gap-2 lg:grid-cols-[minmax(13rem,1fr)_minmax(12rem,1fr)_1.3fr_auto] lg:items-start">
-                <div>
-                  <p className="text-sm font-semibold text-gray-900 uppercase"><span className="text-gray-400 mr-1 font-normal">{i + 1}.</span>{x.name}</p>
-                  <p className="text-xs text-gray-600">{x.definition}</p>
-                </div>
-                <Behaviours text={x.behaviours} />
-                <textarea rows={3} className={area} maxLength={1000} placeholder="Your evidence / example (this year)"
-                  value={comps[x.competency_id]?.evidence ?? ""}
-                  onChange={(e) => setComps({ ...comps, [x.competency_id]: { ...comps[x.competency_id], evidence: e.target.value } })} />
-                <div className="space-y-1">
-                  <p className="text-[11px] text-gray-500">Rating</p>
-                  <CompPicker value={comps[x.competency_id]?.rating ?? null}
-                    onChange={(r) => setComps({ ...comps, [x.competency_id]: { ...comps[x.competency_id], rating: r } })} />
-                </div>
-              </div>
-            ))}
-          </div>
-          <div className="grid gap-3 md:grid-cols-3">
-            <div className="space-y-1"><label className="block text-sm font-medium text-gray-700">Employee comments / self-reflection</label>
-              <textarea rows={4} className={area} maxLength={2000} value={notes.comments} onChange={(e) => setNotes({ ...notes, comments: e.target.value })} /></div>
-            <div className="space-y-1"><label className="block text-sm font-medium text-gray-700">Technical trainings I am requesting</label>
-              <textarea rows={4} className={area} maxLength={1000} value={notes.tech_trainings} onChange={(e) => setNotes({ ...notes, tech_trainings: e.target.value })} /></div>
-            <div className="space-y-1"><label className="block text-sm font-medium text-gray-700">Soft skills / leadership trainings I am requesting</label>
-              <textarea rows={4} className={area} maxLength={1000} value={notes.soft_trainings} onChange={(e) => setNotes({ ...notes, soft_trainings: e.target.value })} /></div>
-          </div>
-          <label className="flex items-start gap-2 text-sm text-gray-800 rounded-lg bg-indigo-50 p-3">
-            <input type="checkbox" className="mt-0.5" checked={declared} onChange={(e) => setDeclared(e.target.checked)} />
-            <span><b>Employee declaration.</b> I confirm that the ratings and examples above are my own honest self-assessment for this review period.</span>
-          </label>
+          <CompetencyFields a={a} comps={comps} setComps={setComps} notes={notes} setNotes={setNotes} declared={declared} setDeclared={setDeclared} />
         </div>
       )}
 
@@ -217,6 +377,8 @@ export function AgreedRatingsForm({ a, onSave }: {
   onSave: (rows: { emp_goal_id: number; agreed_rating: Grade | null; reviewer_remarks?: string }[], compHodComments?: string) => Promise<unknown>;
 }) {
   const hasComps = a.competency.items.length > 0;
+  // HOD comments on the competencies are given in the first step; only older appraisals take them here.
+  const legacyComps = hasComps && !a.competency.items.some((x) => x.hod_rating);
   const [hodComments, setHodComments] = useState(a.competency.hod_comments ?? "");
   // HOD 2 starts from HOD 1's agreed ratings.
   const [rows, setRows] = useState(() => Object.fromEntries(a.rows.map((r) => [r.emp_goal_id, {
@@ -233,7 +395,7 @@ export function AgreedRatingsForm({ a, onSave }: {
     setError(null);
     setSaved(false);
     try {
-      await onSave(Object.entries(rows).map(([id, v]) => ({ emp_goal_id: Number(id), ...v })), hasComps ? hodComments : undefined);
+      await onSave(Object.entries(rows).map(([id, v]) => ({ emp_goal_id: Number(id), ...v })), legacyComps ? hodComments : undefined);
       setSaved(true);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Failed");
@@ -270,11 +432,13 @@ export function AgreedRatingsForm({ a, onSave }: {
       {hasComps && (
         <div className="space-y-3 pt-2">
           <p className="font-semibold text-ink">Competency self-assessment</p>
-          <CompetencyView c={{ ...a.competency, hod_comments: "", hod_at: null }} />
-          <div className="space-y-1">
-            <label className="block text-sm font-medium text-gray-700">Head of department (HOD) review — your comments</label>
-            <textarea rows={3} className={area} maxLength={2000} value={hodComments} onChange={(e) => setHodComments(e.target.value)} />
-          </div>
+          <CompetencyView c={legacyComps ? { ...a.competency, hod_comments: "", hod_at: null } : a.competency} />
+          {legacyComps && (
+            <div className="space-y-1">
+              <label className="block text-sm font-medium text-gray-700">Head of department (HOD) review — your comments</label>
+              <textarea rows={3} className={area} maxLength={2000} value={hodComments} onChange={(e) => setHodComments(e.target.value)} />
+            </div>
+          )}
         </div>
       )}
       <ErrorBox error={error} />

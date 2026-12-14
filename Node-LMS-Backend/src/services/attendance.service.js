@@ -16,6 +16,7 @@ import { getDirectConnection } from '../config/database.js';
 import { cardInt } from '../utils/conversionHelpers.js';
 import { saveAttendanceOriginPoint } from './location.service.js';
 import { deriveRosterDay } from '../utils/rosterStatus.js';
+import { isOutdoorDutyType } from '../utils/leaveTypeKind.js';
 import { isActiveStatus, LEFT_EMPLOYEE_MESSAGE } from '../utils/employeeStatus.js';
 import { getLatestSessionWindow } from './sessionWindow.service.js';
 
@@ -122,6 +123,11 @@ const shapeRosterRow = (rec) => {
   rec.is_rest = d.is_rest;
   rec.leave_type = d.leave_type;
   rec.leave_desc = d.leave_desc;
+  // The day is covered by an Out Door / On Duty "leave" (LEAVE_TYPES 8, OD):
+  // worked away from the office, so the app can show it apart from real leave.
+  // is_leave stays true on those days, as it always has.
+  rec.is_outdoor_duty = Boolean(d.is_leave) &&
+    (isOutdoorDutyType(d.leave_type) || isOutdoorDutyType(d.leave_desc));
   rec.roster_remarks = d.roster_remarks;
   rec.leave_remarks = d.leave_remarks;
   rec.remarks = d.remarks;

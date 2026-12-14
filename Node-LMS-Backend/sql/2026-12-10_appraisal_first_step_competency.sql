@@ -1,0 +1,31 @@
+-- 2026-12-10 — Appraisal: competency self-assessment moves to the first step.
+--
+--   * The employee fills the competencies (HD / D / ND + evidence) with the objectives.
+--   * HOD 1 checks the objectives (stage OBJ_REVIEW). When the employee also has a
+--     HOD 2, it then goes to HOD 2 (new stage OBJ_HOD2), who rates the competencies.
+--     Without a HOD 2, HOD 1 rates them at OBJ_REVIEW.
+--   * HOD_RATING / HOD_REMARKS hold the HOD's rating per competency.
+--
+-- Run once per schema (sysnovix HRMS, YDC HRMS_YDC). Safe to re-run: errors for
+-- "column already exists" (ORA-01430) / "constraint does not exist" (ORA-02443) are skipped.
+
+BEGIN
+  EXECUTE IMMEDIATE 'ALTER TABLE HR_APPR_COMPETENCY ADD (HOD_RATING VARCHAR2(2), HOD_REMARKS VARCHAR2(1000))';
+EXCEPTION WHEN OTHERS THEN IF SQLCODE <> -1430 THEN RAISE; END IF;
+END;
+/
+
+BEGIN
+  EXECUTE IMMEDIATE 'ALTER TABLE HR_APPRAISAL_MASTER DROP CONSTRAINT HR_APPRAISAL_MASTER_STAGE_CK';
+EXCEPTION WHEN OTHERS THEN IF SQLCODE <> -2443 THEN RAISE; END IF;
+END;
+/
+
+ALTER TABLE HR_APPRAISAL_MASTER ADD CONSTRAINT HR_APPRAISAL_MASTER_STAGE_CK
+  CHECK (STAGE IN ('OBJ_SETTING','OBJ_REVIEW','OBJ_HOD2','MIDYEAR','MID_REVIEW','YEAREND','RPT','HOD1','HOD2','HR','COMPLETED','CANCELLED'));
+
+-- ROLLBACK (only if no appraisal is at OBJ_HOD2):
+--   ALTER TABLE HR_APPRAISAL_MASTER DROP CONSTRAINT HR_APPRAISAL_MASTER_STAGE_CK;
+--   ALTER TABLE HR_APPRAISAL_MASTER ADD CONSTRAINT HR_APPRAISAL_MASTER_STAGE_CK
+--     CHECK (STAGE IN ('OBJ_SETTING','OBJ_REVIEW','MIDYEAR','MID_REVIEW','YEAREND','RPT','HOD1','HOD2','HR','COMPLETED','CANCELLED'));
+--   ALTER TABLE HR_APPR_COMPETENCY DROP (HOD_RATING, HOD_REMARKS);

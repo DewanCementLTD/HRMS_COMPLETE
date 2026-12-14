@@ -836,18 +836,18 @@ export function SetupPanel({ adminCardNo }: { adminCardNo: string }) {
     />
   );
 
-  // ── Qualifications (global) ──────────────────────────────
+  // ── Qualifications (global, HR_QUICK_DTL 'DEGREE') ──────────
   const qualTable = (
     <MasterTable
-      columns={["Qualification"]}
-      rows={quals.map((q) => [q.descr])}
+      columns={["Code", "Qualification"]}
+      rows={quals.map((q) => [q.code, q.descr])}
       loading={loading}
       onRefresh={() => load("qualifications")}
-      addFields={[{ key: "descr", label: "Qualification", placeholder: "e.g. BSc Computer Science" }]}
+      addFields={[{ key: "descr", label: "Qualification", placeholder: "e.g. BACHELOR OF SCIENCE" }]}
       onAdd={async (v) => { await addQualification(adminCardNo, v.descr, compc); }}
-      editColumn={0}
-      onEdit={async (i, v) => { await updateQualification(adminCardNo, quals[i].descr, v, compc); }}
-      onDelete={async (i) => { await deleteQualification(adminCardNo, quals[i].descr, compc); }}
+      editColumn={1}
+      onEdit={async (i, v) => { await updateQualification(adminCardNo, quals[i].code, v, compc); }}
+      onDelete={async (i) => { await deleteQualification(adminCardNo, quals[i].code, compc); }}
     />
   );
 

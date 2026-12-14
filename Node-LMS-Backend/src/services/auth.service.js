@@ -6,6 +6,7 @@ import { getWorkSchedule } from './workSchedule.service.js';
 import { isActiveStatus, LEFT_EMPLOYEE_MESSAGE } from '../utils/employeeStatus.js';
 import { branchNameSql } from '../utils/branchName.js';
 import { MOBILE_EMP_CODE } from '../config/tenant.js';
+import { photoAbsFromStoredPath, profilePictureUrl } from './documents.service.js';
 const OBJ = { outFormat: 4002 };
 
 // ---------------------------------------------------------------------------
@@ -464,12 +465,6 @@ const cleanValue = (v) => {
   return /^(null|n\/a|na|nil|none)$/i.test(s) ? null : s;
 };
 
-/**
- * Absolute base the app resolves relative asset paths against. The photo URL is
- * emitted absolute so it works no matter how the client joins the two.
- */
-const PUBLIC_API_BASE_URL = (process.env.PUBLIC_API_BASE_URL || 'https://hrms.sysnovix.com/api').replace(/\/+$/, '');
-
 export const getProfile = async (card_no) => {
   let connection;
   try {
@@ -505,7 +500,14 @@ export const getProfile = async (card_no) => {
        h.LOC_NAME AS "location",
        -- HR_EMP_MASTER_VIEW has no PATH column; the photo path lives on the table.
        (SELECT MAX(m.PATH) FROM HR_EMP_MASTER m
-         WHERE m.OLD_EMPCODE = h.OLD_EMPCODE AND m.UNIT_ID = h.UNIT_ID) AS "photo_path"
+         WHERE m.OLD_EMPCODE = h.OLD_EMPCODE AND m.UNIT_ID = h.UNIT_ID) AS "photo_path",
+       -- CNIC expiry. HR_EMP_MASTER.NIC_DATE is the only populated source: the
+       -- EMPLOYEE view hard-codes NIC_EXP_DATE as NULL, and NIC_DATE is an expiry
+       -- (a fifth of the values are future dates, 2050 for lifetime cards).
+       -- Years before 1950 are mistyped entries (e.g. year 0019), not dates.
+       (SELECT TO_CHAR(MAX(m.NIC_DATE), 'YYYY-MM-DD') FROM HR_EMP_MASTER m
+         WHERE m.OLD_EMPCODE = h.OLD_EMPCODE AND m.UNIT_ID = h.UNIT_ID
+           AND m.NIC_DATE >= DATE '1950-01-01') AS "nic_exp_date"
   FROM HR_EMP_MASTER_view h
  WHERE TO_CHAR(h.OLD_EMPCODE) = :card_no
     OR h."ATDTCARD#" = :card_no
@@ -517,7 +519,7 @@ export const getProfile = async (card_no) => {
     if (!row) return null;
 
     const resolvedCard = row.card_no || card_no;
-    const hasPhoto = Boolean(cleanValue(row.photo_path));
+    const photoAbs = photoAbsFromStoredPath(cleanValue(row.photo_path));
     delete row.photo_path;
 
     const profileData = {};
@@ -549,12 +551,11 @@ export const getProfile = async (card_no) => {
       profileData.work_schedule = null;
     }
 
-    // Same photo HRMS web shows (HR_EMP_MASTER.PATH). Absolute, and only when a
-    // file is actually recorded — an URL that always 404s would make the app
-    // show a broken image instead of its initials placeholder.
-    profileData.profile_picture_url = hasPhoto
-      ? `${PUBLIC_API_BASE_URL}/auth/profile-picture/${encodeURIComponent(resolvedCard)}`
-      : null;
+    // Same photo HRMS web shows (HR_EMP_MASTER.PATH). Absolute, and only when
+    // the file is really on disk — an URL that always 404s would make the app
+    // show a broken image instead of its initials placeholder. ?v=<file mtime>
+    // changes on every upload, so the app's image cache refreshes.
+    profileData.profile_picture_url = profilePictureUrl(resolvedCard, photoAbs);
 
     return profileData;
   } finally {

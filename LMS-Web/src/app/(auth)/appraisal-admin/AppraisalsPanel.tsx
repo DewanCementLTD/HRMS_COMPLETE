@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ArrowLeft, Check, CornerUpLeft, Search, SlidersHorizontal, UserCog, Ban, CheckCheck, Printer, Lock, Download } from "lucide-react";
+import { ArrowLeft, Check, CornerUpLeft, Search, SlidersHorizontal, UserCog, Ban, CheckCheck, Printer, Lock, Download, Undo2 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
@@ -13,7 +13,7 @@ import {
   StagePill, StageTracker, ScoreStrip, ObjectivesEditor, SheetTable, SheetHeader, Trail, EvidenceList, DecisionModal, BellCurveChart,
   GradeBadge, GradePicker, printTaskSheet, CompetencyView, MidRemarksEditor, midRemarksBody, printCompetencyForm, csvTaskSheet, csvCompetencyForm,
 } from "@/components/appraisal/AppraisalUi";
-import { RecommendationsForm, RecommendationsView } from "@/components/appraisal/AppraisalForms";
+import { RecommendationsForm, RecommendationsView, CompetencyHodForm } from "@/components/appraisal/AppraisalForms";
 import type { EmployeeLite } from "@/services/trainingService";
 import {
   apprHrApi, STAGE_LABEL, PHASE_LABEL, ROLE_LABEL, scoreText,
@@ -204,6 +204,7 @@ function HrDetail({ h, id, onBack }: { h: Hr; id: number; onBack: () => void }) 
   const [adjust, setAdjust] = useState(false);
   const [reassign, setReassign] = useState(false);
   const [cancel, setCancel] = useState(false);
+  const [returnTo, setReturnTo] = useState(false);
   const [midRemarks, setMidRemarks] = useState<Record<number, string>>({});
 
   const load = useCallback(() => {
@@ -215,12 +216,13 @@ function HrDetail({ h, id, onBack }: { h: Hr; id: number; onBack: () => void }) 
   if (error) return <ErrorBox error={error} />;
   if (!a) return <Spinner />;
   const atHr = !!a.can_hr_act;
-  const objectives = ["OBJ_SETTING", "OBJ_REVIEW"].includes(a.stage);
+  const objectives = ["OBJ_SETTING", "OBJ_REVIEW", "OBJ_HOD2"].includes(a.stage);
   const open = !["COMPLETED", "CANCELLED"].includes(a.stage);
   const hrAsLm = a.can_hr_objectives || a.can_hr_midyear;
   const preMid = ["MIDYEAR", "MID_REVIEW"].includes(a.stage);
   const preRating = preMid || a.stage === "YEAREND";
-  const showCompetency = !objectives && !preMid && a.competency.items.length > 0 && (!!a.competency.declared_at || a.stage !== "YEAREND");
+  // HR sees the employee's and the HOD's competency ratings as soon as the employee has declared.
+  const showCompetency = a.competency.items.length > 0 && (!!a.competency.declared_at || !!a.can_hr_competency);
   const approveText = objectives ? "Approve & lock objectives" : a.stage === "MID_REVIEW" ? "Sign mid-year review" : "Finalise & lock rating";
 
   return (
@@ -229,7 +231,6 @@ function HrDetail({ h, id, onBack }: { h: Hr; id: number; onBack: () => void }) 
         <Button variant="ghost" size="sm" onClick={onBack}><ArrowLeft className="h-4 w-4 mr-1" />Back</Button>
         <p className="font-semibold text-ink">{a.emp_name}</p>
         <StagePill stage={a.stage} />
-        {a.emp_ack_at && <Pill tone="green">Employee signed off</Pill>}
         <div className="ml-auto flex gap-2">
           <ExportMenu label="Print"
             onCsv={() => csvTaskSheet(a, user?.selected_company?.name, true)}
@@ -237,6 +238,7 @@ function HrDetail({ h, id, onBack }: { h: Hr; id: number; onBack: () => void }) 
           {showCompetency && <ExportMenu label="Competency form"
             onCsv={() => csvCompetencyForm(a, user?.selected_company?.name)}
             onPdf={() => printCompetencyForm(a, user?.selected_company?.name)} />}
+          {!!a.hr_return_stages?.length && <Button size="sm" variant="secondary" onClick={() => setReturnTo(true)}><Undo2 className="h-4 w-4 mr-1" />Return to stage</Button>}
           {open && <Button size="sm" variant="secondary" onClick={() => setReassign(true)}><UserCog className="h-4 w-4 mr-1" />Approvers</Button>}
           {open && <Button size="sm" variant="danger" onClick={() => setCancel(true)}><Ban className="h-4 w-4 mr-1" />Cancel</Button>}
         </div>
@@ -260,15 +262,17 @@ function HrDetail({ h, id, onBack }: { h: Hr; id: number; onBack: () => void }) 
             <SheetTable rows={a.rows} show={{ progress: true, self: true, agreed: !preRating, yearend: !preMid }} />
             {a.mid_comments && <p className="text-sm"><span className="text-gray-500">Mid-year comments: </span>{a.mid_comments}</p>}
             {a.can_hr_midyear && <MidRemarksEditor a={a} value={midRemarks} onChange={setMidRemarks} />}
-            {a.stage === "YEAREND" && <p className="text-sm text-gray-500">Waiting for the employee&apos;s year-end progress and competency self-assessment.</p>}
+            {a.stage === "YEAREND" && <p className="text-sm text-gray-500">Waiting for the employee&apos;s year-end progress.</p>}
           </>
         )}
       </CardContent></Card>
 
       {showCompetency && (
         <Card><CardContent className="py-4 space-y-3">
-          <p className="font-semibold text-ink">Competency self-assessment</p>
-          <CompetencyView c={a.competency} />
+          <p className="font-semibold text-ink">Competency self-assessment{a.competency.items.some((x) => x.hod_rating) ? " — employee & HOD ratings" : ""}</p>
+          {a.can_hr_competency
+            ? <CompetencyHodForm key={a.stage} a={a} onSave={(body) => apprHrApi.competency(h, id, body).then(load)} />
+            : <CompetencyView c={a.competency} />}
         </CardContent></Card>
       )}
 
@@ -293,7 +297,7 @@ function HrDetail({ h, id, onBack }: { h: Hr; id: number; onBack: () => void }) 
       {(atHr || hrAsLm) && (
         <div className="sticky bottom-3 flex flex-wrap justify-end gap-2 rounded-xl bg-white/90 backdrop-blur border border-gray-100 shadow-sm p-3">
           <span className="text-xs text-gray-500 mr-auto self-center">
-            {hrAsLm ? "No reporting officer / HOD is set — HR acts as the line manager." :
+            {hrAsLm ? (objectives ? "No HOD is set — HR checks the objectives and rates the competencies." : "No reporting officer / HOD is set — HR acts as the line manager.") :
               "Finalising locks the rating, writes the performance history and opens a promotion evaluation if one was recommended."}
           </span>
           {(atHr || a.stage === "OBJ_REVIEW" || a.stage === "MID_REVIEW") && <Button variant="secondary" onClick={() => setDecide("return")}><CornerUpLeft className="h-4 w-4 mr-1" />Return</Button>}
@@ -305,6 +309,10 @@ function HrDetail({ h, id, onBack }: { h: Hr; id: number; onBack: () => void }) 
         onConfirm={(remarks) => apprHrApi.decide(h, id, decide, remarks || undefined, a.can_hr_midyear ? midRemarksBody(a, midRemarks) : undefined).then(load)} />}
       {adjust && <AdjustModal a={a} onClose={() => setAdjust(false)} onSave={(grade, reason) => apprHrApi.adjust(h, id, grade, reason).then(load)} />}
       {reassign && <ReassignModal h={h} a={a} onClose={() => setReassign(false)} onSaved={() => { setReassign(false); load(); }} />}
+      {returnTo && (
+        <ReturnToModal a={a} onClose={() => setReturnTo(false)}
+          onSave={(stage, remarks) => apprHrApi.returnTo(h, id, stage, remarks).then(() => { setReturnTo(false); load(); })} />
+      )}
       {cancel && (
         <DecisionModal decision="return" onClose={() => setCancel(false)}
           note={<p className="text-sm text-red-600">Cancelling closes this appraisal for good. Give the reason below.</p>}
@@ -332,6 +340,44 @@ function ExportMenu({ label, onCsv, onPdf }: { label: string; onCsv: () => void;
         </>
       )}
     </div>
+  );
+}
+
+/** HR: send this one appraisal back to any earlier stage of its flow. */
+function ReturnToModal({ a, onClose, onSave }: { a: Appraisal; onClose: () => void; onSave: (stage: Stage, remarks: string) => Promise<unknown> }) {
+  const stages = a.hr_return_stages ?? [];
+  const [stage, setStage] = useState<Stage | "">(stages[stages.length - 1]?.stage ?? "");
+  const [remarks, setRemarks] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  async function save() {
+    if (!stage) return;
+    setSaving(true);
+    setErr(null);
+    try {
+      await onSave(stage, remarks.trim());
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : "Failed");
+    } finally {
+      setSaving(false);
+    }
+  }
+  return (
+    <Modal size="sm" title="Return to an earlier stage" subtitle={`${a.emp_name} — now at: ${STAGE_LABEL[a.stage] ?? a.stage}`} onClose={onClose}
+      footer={<div className="flex justify-end gap-2"><Button variant="secondary" onClick={onClose}>Cancel</Button>
+        <Button onClick={save} loading={saving} disabled={!stage || !remarks.trim()}><Undo2 className="h-4 w-4 mr-1" />Return</Button></div>}>
+      <div className="space-y-3">
+        <ErrorBox error={err} />
+        <div className="space-y-1.5">
+          <label className="block text-sm font-medium text-gray-700">Send back to</label>
+          <select className="w-full px-3 py-2.5 rounded-xl border border-gray-300 text-sm" value={stage} onChange={(e) => setStage(e.target.value as Stage)}>
+            {stages.map((x) => <option key={x.stage} value={x.stage}>{x.label}</option>)}
+          </select>
+        </div>
+        <TextArea label="Reason (required — shown to the person it goes back to)" value={remarks} onChange={setRemarks} />
+        <p className="text-xs text-gray-500">Only this employee&apos;s appraisal moves. Returning to the objectives or the mid-year step reopens what was locked there.</p>
+      </div>
+    </Modal>
   );
 }
 
@@ -417,7 +463,7 @@ function ReassignModal({ h, a, onClose, onSaved }: { h: Hr; a: Appraisal; onClos
             )}
           </div>
         ))}
-        <p className="text-xs text-gray-500">The line manager (objectives, mid-year) is the reporting officer, else HOD, else HR. The year-end rating is given by the HOD (or the reporting officer when there is no HOD), then HOD 2, then HR. HODs sign in by the mobile number on their employee record.</p>
+        <p className="text-xs text-gray-500">The objectives are checked by the HOD (else HOD 2, else HR); with both HODs, HOD 2 then rates the competencies. The mid-year line manager is the reporting officer, else HOD, else HR. The year-end rating is given by the HOD (or the reporting officer when there is no HOD), then HOD 2, then HR. HODs sign in by the mobile number on their employee record.</p>
       </div>
     </Modal>
   );

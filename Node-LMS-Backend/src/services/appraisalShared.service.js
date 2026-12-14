@@ -29,10 +29,13 @@ export { bandFor, DEFAULT_SCALE, DEFAULT_PROMO_BANDS, GRADES, GRADE_POINTS } fro
 /** Business-rule failure; the global handler answers it as {detail} with err.status. */
 export { TrainingError as AppraisalError };
 
-export const STAGES = ["OBJ_SETTING", "OBJ_REVIEW", "MIDYEAR", "MID_REVIEW", "YEAREND", "RPT", "HOD1", "HOD2", "HR", "COMPLETED", "CANCELLED"];
+export const STAGES = ["OBJ_SETTING", "OBJ_REVIEW", "OBJ_HOD2", "MIDYEAR", "MID_REVIEW", "YEAREND", "RPT", "HOD1", "HOD2", "HR", "COMPLETED", "CANCELLED"];
+/** Stages of the first step (objectives + competency self-assessment). */
+export const OBJ_STAGES = ["OBJ_SETTING", "OBJ_REVIEW", "OBJ_HOD2"];
 export const STAGE_LABEL = {
-  OBJ_SETTING: "Objective setting", OBJ_REVIEW: "Objectives — line manager approval", MIDYEAR: "Mid-year self review",
-  MID_REVIEW: "Mid-year — line manager review", YEAREND: "Year-end self review & competency self-assessment", RPT: "Year-end rating (reporting officer)", HOD1: "Year-end rating (HOD)",
+  OBJ_SETTING: "Objectives & competency self-assessment", OBJ_REVIEW: "Objectives — HOD approval", OBJ_HOD2: "Competency rating (HOD 2)",
+  MIDYEAR: "Mid-year self review",
+  MID_REVIEW: "Mid-year — line manager review", YEAREND: "Year-end self review", RPT: "Year-end rating (reporting officer)", HOD1: "Year-end rating (HOD)",
   HOD2: "Year-end review (HOD 2)", HR: "HR review", COMPLETED: "Completed", CANCELLED: "Cancelled",
 };
 // Cycle phases opened by HR: mid-year actions need MIDYEAR or later, year-end actions need YEAREND.
@@ -148,9 +151,19 @@ export const chainOf = (appr) => yearEndChain({
   hasRpt: !!appr.rpt_empcode, hasHod1: !!mobileKey(appr.hod1_mno), hasHod2: !!mobileKey(appr.hod2_mno),
 });
 
-/** Who the line manager is (objectives and mid-year): RPT, else HOD1, else HOD2, else HR. */
+/** Who the line manager is (mid-year): RPT, else HOD1, else HOD2, else HR. */
 export const lineManagerRole = (appr) =>
   (appr.rpt_empcode ? "RPT" : mobileKey(appr.hod1_mno) ? "HOD1" : mobileKey(appr.hod2_mno) ? "HOD2" : "HR");
+
+/**
+ * First step (objectives + competencies) — never the reporting officer:
+ * OBJ_REVIEW is HOD1's (else HOD2's, else HR's); with both HODs it then goes to
+ * HOD2 at OBJ_HOD2. The competencies are rated at the last of those stages.
+ */
+export const hasBothHods = (appr) => !!mobileKey(appr.hod1_mno) && !!mobileKey(appr.hod2_mno);
+export const objReviewerRole = (appr) => (mobileKey(appr.hod1_mno) ? "HOD1" : mobileKey(appr.hod2_mno) ? "HOD2" : "HR");
+export const objRoleAt = (appr, stage) => (stage === "OBJ_HOD2" ? "HOD2" : objReviewerRole(appr));
+export const compRatingStage = (appr) => (hasBothHods(appr) ? "OBJ_HOD2" : "OBJ_REVIEW");
 
 /** Roles the signed-in person holds on an appraisal (RPT / HOD1 / HOD2 / MGMT = CEO). */
 export const rolesOn = (appr, me, mgmt) => {

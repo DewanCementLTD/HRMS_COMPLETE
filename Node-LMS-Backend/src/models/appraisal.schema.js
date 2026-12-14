@@ -149,6 +149,17 @@ export const hrBulkApproveSchema = hrBody(z.object({ ids: z.array(id).max(2000).
 export const hrReassignSchema = hrBody(z.object({
   rpt_empcode: optText(30), hod1_empcode: optText(30), hod2_empcode: optText(30),
 }), { appraisal_id: id });
+// HR sends one appraisal back to any earlier stage of its flow.
+export const hrReturnSchema = hrBody(z.object({
+  stage: z.enum(["OBJ_SETTING", "OBJ_REVIEW", "OBJ_HOD2", "MIDYEAR", "MID_REVIEW", "YEAREND", "RPT", "HOD1", "HOD2"]),
+  remarks: z.string().trim().min(1, "Give a reason").max(1000),
+}), { appraisal_id: id });
+// HOD rating per competency (first step) + overall HOD comments; comments left out = unchanged.
+const compHodBody = z.object({
+  competencies: z.array(z.object({ competency_id: id, hod_rating: compRating, hod_remarks: optText(1000) })).max(30),
+  comp_hod_comments: optText(2000),
+});
+export const hrCompetencySchema = hrBody(compHodBody, { appraisal_id: id });
 export const hrCancelSchema = hrBody(z.object({ remarks: z.string().trim().min(1, "Give a reason").max(1000) }), { appraisal_id: id });
 
 const recsBody = z.object({
@@ -248,6 +259,14 @@ export const myRowCreateSchema = emp({ appraisal_id: id }, rowBody);
 export const myRowUpdateSchema = emp({ appraisal_id: id, goal_id: id }, rowBody);
 export const myRowDeleteSchema = emp({ appraisal_id: id, goal_id: id });
 export const mySubmitSchema = emp({ appraisal_id: id }, remarksBody);
+// First step: objectives are submitted with the declared competency self-assessment.
+export const myObjSubmitSchema = emp({ appraisal_id: id }, z.object({
+  remarks: optText(1000), declared: z.boolean().optional(),
+}).optional().default({}));
+export const myCompetencySchema = emp({ appraisal_id: id }, z.object({
+  competencies: z.array(z.object({ competency_id: id, rating: compRating, evidence: optText(1000) })).max(30).optional(),
+  comments: optText(2000), tech_trainings: optText(1000), soft_trainings: optText(1000),
+}));
 export const myMidYearSchema = emp({ appraisal_id: id }, z.object({
   rows: z.array(z.object({ emp_goal_id: id, midyear_progress: optText(2000), self_rating: optGrade })).max(20),
 }));
@@ -284,6 +303,7 @@ export const reviewRatingsSchema = emp({ appraisal_id: id }, z.object({
   // "HOD Comments" of the competency self-assessment; left out = unchanged.
   comp_hod_comments: optText(2000),
 }));
+export const reviewCompetencySchema = emp({ appraisal_id: id }, compHodBody);
 export const reviewRecsSchema = emp({ appraisal_id: id }, recsBody);
 export const reviewDecisionSchema = emp({ appraisal_id: id }, decisionBody);
 export const reviewEvidenceSchema = emp({ appraisal_id: id, att_id: id });

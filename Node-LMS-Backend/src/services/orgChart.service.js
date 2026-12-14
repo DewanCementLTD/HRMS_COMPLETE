@@ -7,7 +7,7 @@
  */
 
 import { getDirectConnection } from "../config/database.js";
-import { empDirectFilter } from "../utils/hrmsFilters.js";
+import { empDirectFilter, andVisibleDept } from "../utils/hrmsFilters.js";
 import { branchNameSql } from "../utils/branchName.js";
 
 const OUT_OBJECT = 4002; // oracledb.OUT_FORMAT_OBJECT
@@ -39,6 +39,39 @@ const mapRow = (raw) => {
   return r;
 };
 
+/**
+ * Reporting officers who sit outside the loaded set (another company, branch
+ * or department) would break the line and turn their reports into roots. They
+ * are added as read-only "guest" rows: only active ones, never from a hidden
+ * department, flagged external and cut off from their own manager so they
+ * head the line of the people who report to them here.
+ */
+const withExternalManagers = async (connection, rows) => {
+  const inView = new Set(rows.map((r) => r.empcode));
+  const missing = [...new Set(rows.map((r) => r.rpt_officer).filter((m) => m && !inView.has(m)))];
+  if (!missing.length) return rows;
+
+  const guests = [];
+  for (let i = 0; i < missing.length; i += 500) {
+    const chunk = missing.slice(i, i + 500);
+    const params = {};
+    const ph = chunk.map((c, j) => { params[`m${j}`] = c; return `:m${j}`; }).join(", ");
+    const hide = andVisibleDept("h");
+    const res = await connection.execute(
+      ORG_CHART_SELECT + ` WHERE TRIM(h.EMPCODE) IN (${ph}) AND (h.STATUS = 'A' OR h.STATUS IS NULL)${hide}`,
+      params,
+      { outFormat: OUT_OBJECT }
+    );
+    for (const raw of res.rows ?? []) {
+      const g = mapRow(raw);
+      if (inView.has(g.empcode)) continue;
+      inView.add(g.empcode);
+      guests.push({ ...g, rpt_officer: null, external: true });
+    }
+  }
+  return [...rows, ...guests];
+};
+
 /** All active employees across the caller's allowed companies/branches. */
 export const getOrgChartCompanyView = async (allowedCompanies = null, allowedBranches = null) => {
   let connection;
@@ -52,7 +85,7 @@ export const getOrgChartCompanyView = async (allowedCompanies = null, allowedBra
       ` WHERE (h.STATUS = 'A' OR h.STATUS IS NULL)${filterSql} ORDER BY h.NAME`;
 
     const result = await connection.execute(sql, params, { outFormat: OUT_OBJECT });
-    return (result.rows ?? []).map(mapRow);
+    return withExternalManagers(connection, (result.rows ?? []).map(mapRow));
   } finally {
     await connection?.close();
   }
@@ -88,7 +121,7 @@ export const getOrgChartBranchView = async (empcode) => {
           AND LTRIM(TRIM(h.DEPT_NO),'0') = LTRIM(:d,'0') ORDER BY h.NAME`;
 
     const result = await connection.execute(sql, params, { outFormat: OUT_OBJECT });
-    return (result.rows ?? []).map(mapRow);
+    return withExternalManagers(connection, (result.rows ?? []).map(mapRow));
   } finally {
     await connection?.close();
   }

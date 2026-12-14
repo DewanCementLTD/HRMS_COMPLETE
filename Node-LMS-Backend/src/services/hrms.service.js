@@ -91,6 +91,10 @@ const renameCardCols = (rec) => {
   delete rec["atdtcard#"];
   rec.mobile = rec["mobile#"] ?? null;
   delete rec["mobile#"];
+  if ("eoabi#" in rec) {
+    rec.eobi_no = rec["eoabi#"] ?? null;
+    delete rec["eoabi#"];
+  }
 
   // Employment status leaves this API as one of the two values the system has:
   // 'A' or 'L'. The legacy 'D' and 'I' codes are still written by the ERP's own
@@ -155,9 +159,9 @@ export const getNextEmpcode = async () => {
 // Best-effort upsert of the profile Qualification + Detail into a Q_TYPE='PR'
 // row of HR_EMP_QUALIFICATION. Non-fatal on any error (mirrors Python).
 const saveQualificationDetail = async (connection, empcode, data) => {
-  const qual = strOrNone(data.qfication);
+  const qualCode = strOrNone(data.qfication);
   const detail = strOrNone(data.qual_detail);
-  if (qual === null && detail === null) return;
+  if (qualCode === null && detail === null) return;
   try {
     const r = await connection.execute(
       `SELECT OLD_EMPCODE, UNIT_ID FROM HR_EMP_MASTER WHERE EMPCODE = :e`,
@@ -166,6 +170,16 @@ const saveQualificationDetail = async (connection, empcode, data) => {
     );
     const oldEmp = r.rows?.[0]?.[0] ?? null;
     const unitId = r.rows?.[0]?.[1] ?? null;
+    // QFICATION holds the HR_QUICK_DTL 'DEGREE' code; the PR record keeps its name.
+    let qual = qualCode;
+    if (qualCode !== null) {
+      const n = await connection.execute(
+        `SELECT MAX(TRIM(PARA_DESC)) FROM HR_QUICK_DTL WHERE QUICK_CD = 'DEGREE' AND TRIM(PARA_CD) = :c`,
+        { c: qualCode },
+        { outFormat: OUT_ARRAY }
+      );
+      qual = n.rows?.[0]?.[0] ?? qualCode;
+    }
 
     const upd = await connection.execute(
       `UPDATE HR_EMP_QUALIFICATION SET DESCR = :q, INTITUTE = :d
@@ -212,6 +226,32 @@ const hasInitPaswd = async (connection) => {
   }
   return initPaswdColumn;
 };
+
+/**
+ * YDC_EMPCD holds the employee code HR knows people by (R-41, N-83 …). Only
+ * the YDC schema has the column, so every read checks for it once and falls
+ * back to NULL elsewhere (sysnovix).
+ */
+let ydcEmpcdColumn = null;
+const hasYdcEmpcd = async (connection) => {
+  if (ydcEmpcdColumn !== null) return ydcEmpcdColumn;
+  try {
+    const r = await connection.execute(
+      `SELECT COUNT(*) FROM USER_TAB_COLS
+        WHERE TABLE_NAME = 'HR_EMP_MASTER' AND COLUMN_NAME = 'YDC_EMPCD'`,
+      {},
+      { outFormat: OUT_ARRAY },
+    );
+    ydcEmpcdColumn = Number(r.rows?.[0]?.[0] ?? 0) > 0;
+  } catch {
+    ydcEmpcdColumn = false;
+  }
+  return ydcEmpcdColumn;
+};
+
+/** "<alias>.YDC_EMPCD AS YDC_EMPCD" where the column exists, else NULL. */
+const ydcEmpcdSql = async (connection, alias) =>
+  (await hasYdcEmpcd(connection)) ? `TRIM(${alias}.YDC_EMPCD) AS YDC_EMPCD` : "CAST(NULL AS VARCHAR2(100)) AS YDC_EMPCD";
 
 /**
  * Refuse a new employee whose mobile already belongs to someone else (login is
@@ -405,6 +445,7 @@ export const getEmployeeByEmpcode = async (empcode) => {
           TO_CHAR(m.DTOFCONFIRM, 'YYYY-MM-DD') AS DTOFCONFIRM,
           m.PROBATION,
           m.PF_IND, TO_CHAR(m.PF_MEM_DT, 'YYYY-MM-DD') AS PF_MEM_DT,
+          m."EOABI#", ${await ydcEmpcdSql(connection, "m")},
           (SELECT MAX(s.GROSS) FROM HR_EMP_MASTER_SAL s
              WHERE s.OLD_EMPCODE = m.OLD_EMPCODE AND s.UNIT_ID = m.UNIT_ID
                AND s.PERIOD# = (SELECT MAX(s2.PERIOD#) FROM HR_EMP_MASTER_SAL s2
@@ -934,9 +975,9 @@ export const resetEmployeePassword = async (empcode, password) => {
 // allowance/desg/dept/location row, and decodes STATUS to 'Active'/'Other'
 // (so Left 'L' would read as 'O'). Department and designation *names* are
 // looked up here and keep the DEPT_NO / DESG_CD keys the web already reads.
-const EMP_LIST_SELECT = `
+const empListSelect = async (connection) => `
   SELECT
-      h.EMPCODE, h.NAME, h.FHNAME, h."ATDTCARD#",
+      h.EMPCODE, h.NAME, h.FHNAME, h."ATDTCARD#", ${await ydcEmpcdSql(connection, "h")},
       (SELECT MAX(d.DEPT_NAME) FROM HR_DEPT d
         WHERE d.COMPC = h.UNIT_ID AND d.DEPT_NO = h.DEPT_NO) AS DEPT_NO,
       (SELECT MAX(g.DESG_DESC) FROM HR_DESG g
@@ -956,12 +997,14 @@ export const searchEmployeesHrms = async (query, allowedCompanies = null, allowe
     const { sql: filterSql } = empDirectFilter(allowedCompanies, allowedBranches, params);
 
     const result = await connection.execute(
-      EMP_LIST_SELECT +
+      (await empListSelect(connection)) +
         `
         WHERE (UPPER(h.NAME) LIKE :q
            OR h.EMPCODE LIKE :q
            OR h."ATDTCARD#" LIKE :q
-           OR h."MOBILE#" LIKE :q)` +
+           OR h."MOBILE#" LIKE :q` +
+        ((await hasYdcEmpcd(connection)) ? ` OR UPPER(h.YDC_EMPCD) LIKE :q` : "") +
+        `)` +
         filterSql +
         `
         ORDER BY h.NAME
@@ -991,14 +1034,14 @@ export const listEmployeesHrms = async (status = null, allowedCompanies = null, 
     if (status === "L" || status === "I") {
       const ph = LEFT_CODES.map((_, i) => `:st${i}`).join(", ");
       LEFT_CODES.forEach((code, i) => { params[`st${i}`] = code; });
-      sql = EMP_LIST_SELECT + ` WHERE substr(h.STATUS,1,1) IN (${ph})${filterSql} ORDER BY h.NAME`;
+      sql = (await empListSelect(connection)) + ` WHERE substr(h.STATUS,1,1) IN (${ph})${filterSql} ORDER BY h.NAME`;
     } else if (status === "A") {
       // A missing status has always been read as active by the dashboards.
-      sql = EMP_LIST_SELECT + ` WHERE (substr(h.STATUS,1,1) = 'A' OR substr(h.STATUS,1,1) IS NULL)${filterSql} ORDER BY h.NAME`;
+      sql = (await empListSelect(connection)) + ` WHERE (substr(h.STATUS,1,1) = 'A' OR substr(h.STATUS,1,1) IS NULL)${filterSql} ORDER BY h.NAME`;
     } else if (parts.length) {
-      sql = EMP_LIST_SELECT + ` WHERE ${parts.join(" AND ")} ORDER BY h.NAME`;
+      sql = (await empListSelect(connection)) + ` WHERE ${parts.join(" AND ")} ORDER BY h.NAME`;
     } else {
-      sql = EMP_LIST_SELECT + ` ORDER BY h.NAME`;
+      sql = (await empListSelect(connection)) + ` ORDER BY h.NAME`;
     }
 
     const result = await connection.execute(sql, params, { outFormat: OUT_OBJECT, fetchArraySize: 1000, prefetchRows: 1000 });

@@ -10,7 +10,7 @@ export type { Hr };
 export { downloadPdf as downloadFile };
 
 // ── Types ──
-export type Stage = "OBJ_SETTING" | "OBJ_REVIEW" | "MIDYEAR" | "MID_REVIEW" | "YEAREND" | "RPT" | "HOD1" | "HOD2" | "HR" | "COMPLETED" | "CANCELLED";
+export type Stage = "OBJ_SETTING" | "OBJ_REVIEW" | "OBJ_HOD2" | "MIDYEAR" | "MID_REVIEW" | "YEAREND" | "RPT" | "HOD1" | "HOD2" | "HR" | "COMPLETED" | "CANCELLED";
 /** Rating of the competency self-assessment form. */
 export type CompRating = "HD" | "D" | "ND";
 export type ReviewRole = "RPT" | "HOD1" | "HOD2" | "HR";
@@ -31,8 +31,8 @@ export const GRADE_MEANING: Record<Grade, string> = {
 export const COMP_RATINGS: CompRating[] = ["HD", "D", "ND"];
 export const COMP_RATING_LABEL: Record<CompRating, string> = { HD: "Highly Demonstrated", D: "Demonstrated", ND: "Not Demonstrated" };
 export const STAGE_LABEL: Record<Stage, string> = {
-  OBJ_SETTING: "Objective setting", OBJ_REVIEW: "Objectives — line manager approval", MIDYEAR: "Mid-year self review",
-  MID_REVIEW: "Mid-year — line manager review", YEAREND: "Year-end self review & competency self-assessment",
+  OBJ_SETTING: "Objectives & competency self-assessment", OBJ_REVIEW: "Objectives — HOD approval", OBJ_HOD2: "Competency rating (HOD 2)",
+  MIDYEAR: "Mid-year self review", MID_REVIEW: "Mid-year — line manager review", YEAREND: "Year-end self review",
   RPT: "Year-end rating (reporting officer)", HOD1: "Year-end rating (HOD)",
   HOD2: "Year-end review (HOD 2)", HR: "HR review", COMPLETED: "Completed", CANCELLED: "Cancelled",
 };
@@ -96,9 +96,18 @@ export interface SheetRow {
   /** HOD remarks: at the mid-year review (mid_remarks) and with the year-end agreed rating (reviewer_remarks). */
   mid_remarks: string; reviewer_remarks: string; seq: number;
 }
-/** One competency of the yearly self-assessment (behaviours: one per line). */
+/** One competency of the self-assessment (behaviours: one per line); hod_*: the HOD's rating in the first step. */
 export interface CompetencyItem {
   competency_id: number; name: string; definition: string; behaviours: string; rating: CompRating | null; evidence: string;
+  hod_rating: CompRating | null; hod_remarks: string;
+}
+export interface CompetencyBody {
+  competencies?: { competency_id: number; rating: CompRating | null; evidence: string }[];
+  comments?: string; tech_trainings?: string; soft_trainings?: string;
+}
+export interface CompetencyHodBody {
+  competencies: { competency_id: number; hod_rating: CompRating | null; hod_remarks?: string }[];
+  comp_hod_comments?: string;
 }
 export interface CompetencyAssessment {
   items: CompetencyItem[]; comments: string; tech_trainings: string; soft_trainings: string; declared_at: string | null;
@@ -139,6 +148,8 @@ export interface Appraisal {
   join_date: string | null;
   rpt_empcode: string | null; rpt_name: string | null; hod1_name: string | null; hod2_name: string | null; has_hod1: boolean; has_hod2: boolean;
   chain: ReviewRole[]; line_manager_role: ReviewRole; line_manager_name: string | null;
+  /** First step: HOD1 (else HOD2, else HR) checks the objectives; with both HODs, HOD2 then rates the competencies. */
+  obj_reviewer_role: ReviewRole; obj_reviewer_name: string | null; obj_hod2: boolean; comp_rating_stage: "OBJ_REVIEW" | "OBJ_HOD2";
   stage: Stage; stage_label: string;
   obj_locked_at: string | null; mid_locked_at: string | null; mid_comments: string; self_submitted_at: string | null;
   ye_submitted_at: string | null; competency: CompetencyAssessment;
@@ -151,7 +162,8 @@ export interface Appraisal {
   approvals: ApprovalStep[]; attachments: Attachment[]; promotion_case: CaseSummary | null;
   // permissions (depend on who is looking)
   can_edit_rows?: boolean; can_midyear?: boolean; midyear_waiting_phase?: boolean; can_acknowledge?: boolean;
-  can_yearend?: boolean; yearend_waiting_phase?: boolean;
+  can_yearend?: boolean; yearend_waiting_phase?: boolean; comp_at_yearend?: boolean; can_rate_competency?: boolean;
+  can_hr_competency?: boolean; hr_return_stages?: { stage: Stage; label: string }[];
   my_roles?: string[]; act_role?: ReviewRole | null; waiting_phase?: boolean;
   can_approve_objectives?: boolean; can_sign_midyear?: boolean; can_rate?: boolean; can_return?: boolean;
   can_hr_objectives?: boolean; can_hr_midyear?: boolean; can_hr_act?: boolean;
@@ -347,6 +359,8 @@ export const apprHrApi = {
   reassign: (h: Hr, aid: number, body: { rpt_empcode?: string | null; hod1_empcode?: string | null; hod2_empcode?: string | null }) =>
     send<{ stage: Stage }>(h, "PUT", `/appraisals/${aid}/approvers`, body),
   cancel: (h: Hr, aid: number, remarks: string) => send(h, "POST", `/appraisals/${aid}/cancel`, { remarks }),
+  returnTo: (h: Hr, aid: number, stage: Stage, remarks: string) => send<{ stage: Stage }>(h, "POST", `/appraisals/${aid}/return`, { stage, remarks }),
+  competency: (h: Hr, aid: number, body: CompetencyHodBody) => send(h, "PUT", `/appraisals/${aid}/competency`, body),
   evidencePath: (h: Hr, aid: number, attId: number) => withSession(`/api${A}/appraisals/${aid}/evidence/${attId}?${q(h)}`),
 
   cases: (h: Hr, f: { cycle_id?: number | string; status?: string }) => get<{ items: CaseRow[] }>(h, "/promotion-cases", f),
@@ -399,8 +413,10 @@ export const apprMeApi = {
     }),
   deleteRow: (card: string, token: string, aid: number, id: number) =>
     apiRequest(`${M(card)}/appraisals/${aid}/rows/${id}`, { method: "DELETE", body: {}, headers: auth(token) }),
-  submitObjectives: (card: string, token: string, aid: number, remarks?: string) =>
-    apiRequest<{ stage: Stage }>(`${M(card)}/appraisals/${aid}/objectives/submit`, { method: "POST", body: { remarks }, headers: auth(token) }),
+  submitObjectives: (card: string, token: string, aid: number, declared: boolean, remarks?: string) =>
+    apiRequest<{ stage: Stage }>(`${M(card)}/appraisals/${aid}/objectives/submit`, { method: "POST", body: { remarks, declared }, headers: auth(token) }),
+  saveCompetency: (card: string, token: string, aid: number, body: CompetencyBody) =>
+    apiRequest(`${M(card)}/appraisals/${aid}/competency`, { method: "PUT", body, headers: auth(token) }),
   saveMidYear: (card: string, token: string, aid: number, rows: { emp_goal_id: number; midyear_progress: string; self_rating: Grade | null }[]) =>
     apiRequest(`${M(card)}/appraisals/${aid}/midyear`, { method: "PUT", body: { rows }, headers: auth(token) }),
   submitMidYear: (card: string, token: string, aid: number, remarks?: string) =>
@@ -456,6 +472,8 @@ export const apprReviewApi = {
     apiRequest<{ calc_score: number | null; final_rating: string | null }>(`${R(card)}/appraisals/${aid}/ratings`, {
       method: "PUT", body: { rows, comp_hod_comments: compHodComments }, headers: auth(token),
     }),
+  competency: (card: string, token: string, aid: number, body: CompetencyHodBody) =>
+    apiRequest(`${R(card)}/appraisals/${aid}/competency`, { method: "PUT", body, headers: auth(token) }),
   recommendations: (card: string, token: string, aid: number, body: RecsBody) =>
     apiRequest(`${R(card)}/appraisals/${aid}/recommendations`, { method: "PUT", body, headers: auth(token) }),
   decide: (card: string, token: string, aid: number, decision: "approve" | "return", remarks?: string, rowRemarks?: RowRemark[]) =>

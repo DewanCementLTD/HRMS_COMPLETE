@@ -1,9 +1,10 @@
 // End-to-end smoke test of the Performance Appraisal module (DCL process) against
 // the real database. Runs one full cycle through the service layer:
-//   setup → cycle → launch → objectives (return + approve, locked) → mid-year phase →
+//   setup → cycle → launch → objectives + competency self-assessment (HOD1 returns,
+//   rates the competencies, approves → locked) → mid-year phase →
 //   self review → line manager sign-off (HY locked) → year-end phase → HOD agreed
 //   ratings + promotion / increment / training → HR grade normalisation + finalise
-//   → employee acknowledgement → promotion sheets 1–5 → HOD + CEO decision →
+//   (+ HR return to an earlier stage) → promotion sheets 1–5 → HOD + CEO decision →
 //   apply increment + promotion → summary sheet / reports
 // then restores the employee's pay / designation and the company's competency
 // master exactly, and deletes every row it created (even when a step fails).
@@ -143,7 +144,7 @@ async function main() {
   const aid = (await flow.myAppraisals(emp)).find((x) => x.cycle.cycle_id === cyc.cycle_id)?.appraisal_id;
   const a2 = (await flow.myAppraisals(emp2)).find((x) => x.cycle.cycle_id === cyc.cycle_id)?.appraisal_id;
   let my = await flow.myAppraisal(emp, aid);
-  check('employee sees the task sheet with the corporate row', my.stage === 'OBJ_SETTING' && my.rows.length === 1 && my.line_manager_role === 'RPT');
+  check('employee sees the task sheet with the corporate row', my.stage === 'OBJ_SETTING' && my.rows.length === 1 && my.line_manager_role === 'RPT' && my.obj_reviewer_role === 'HOD1');
 
   // ── Objectives ──
   check('a row over 40% is refused', await rejects(() => flow.saveMyRow(emp, aid, null, { task: 'x', weightage: 45 })));
@@ -153,17 +154,36 @@ async function main() {
   });
   check('submitting with 60% total is refused', await rejects(() => flow.submitMyObjectives(emp, aid)));
   await flow.saveMyRow(emp, aid, null, { accountability: 'Cost', task: 'Reduce power cost', kpi: 'kWh / t', weightage: 40 });
-  await flow.submitMyObjectives(emp, aid, 'objectives ready');
-  check('HOD cannot approve objectives (line manager is the reporting officer)', await rejects(() => flow.reviewDecide(hod, aid, { decision: 'approve' })));
-  check('return needs a reason', await rejects(() => flow.reviewDecide(rpt, aid, { decision: 'return' })));
-  await flow.reviewDecide(rpt, aid, { decision: 'return', remarks: 'make output measurable' });
+  check('submitting without the competency self-assessment is refused', await rejects(() => flow.submitMyObjectives(emp, aid, { declared: true })));
+  const compBody = {
+    competencies: my.competency.items.map((x) => ({ competency_id: x.competency_id, rating: 'HD', evidence: 'example' })),
+    comments: 'ready', tech_trainings: 'Kiln operation', soft_trainings: 'Leadership',
+  };
+  check('the competency self-assessment lists the 10 competencies with key behaviours',
+    my.competency.items.length === 10 && my.competency.items.every((x) => x.behaviours));
+  await flow.saveMyCompetency(emp, aid, compBody);
+  check('submitting without the declaration is refused', await rejects(() => flow.submitMyObjectives(emp, aid, {})));
+  await flow.submitMyObjectives(emp, aid, { remarks: 'objectives ready', declared: true });
+  check('competencies declared with the objectives', !!(await flow.myAppraisal(emp, aid)).competency.declared_at);
+  check('reporting officer cannot approve the first step (HOD1 does)', await rejects(() => flow.reviewDecide(rpt, aid, { decision: 'approve' })));
+  check('return needs a reason', await rejects(() => flow.reviewDecide(hod, aid, { decision: 'return' })));
+  await flow.reviewDecide(hod, aid, { decision: 'return', remarks: 'make output measurable' });
   check('returned to the employee', (await flow.myAppraisal(emp, aid)).stage === 'OBJ_SETTING');
   await flow.saveMyRow(emp, aid, r1.emp_goal_id, {
     accountability: 'Production', task: 'Increase clinker output', kpi: 'Tonnes / day', success_criteria: '5,500 TPD by 31 Dec', weightage: 40,
   });
-  await flow.submitMyObjectives(emp, aid);
-  const ok1 = await flow.reviewDecide(rpt, aid, { decision: 'approve', remarks: 'agreed' });
-  check('line manager approved → mid-year', ok1.stage === 'MIDYEAR', ok1.stage);
+  await flow.submitMyObjectives(emp, aid, { declared: true });
+  let rvo = await flow.reviewGet(hod, aid);
+  check('HOD1 (no HOD2) checks the objectives and rates the competencies', rvo.can_approve_objectives && rvo.can_rate_competency && rvo.competency.items.every((x) => x.rating === 'HD'));
+  check('approving without competency ratings is refused', await rejects(() => flow.reviewDecide(hod, aid, { decision: 'approve' })));
+  await flow.reviewSaveCompetency(hod, aid, {
+    competencies: rvo.competency.items.map((x, i) => ({ competency_id: x.competency_id, hod_rating: i % 2 ? 'D' : 'HD', hod_remarks: 'SMOKE' })),
+    comp_hod_comments: 'SMOKE HOD comments',
+  });
+  check('employee does not see the HOD competency ratings yet', (await flow.myAppraisal(emp, aid)).competency.items.every((x) => x.hod_rating === null));
+  check('HR sees the employee and HOD competency ratings', (await flow.hrGet(compc, aid)).competency.items.every((x) => x.rating === 'HD' && x.hod_rating));
+  const ok1 = await flow.reviewDecide(hod, aid, { decision: 'approve', remarks: 'agreed' });
+  check('HOD1 approved → mid-year', ok1.stage === 'MIDYEAR', ok1.stage);
   check('objectives are permanently locked', await rejects(() => flow.saveMyRow(emp, aid, r1.emp_goal_id, { task: 'changed', weightage: 40 })));
   check('HR cannot edit locked objectives either', await rejects(() => flow.hrSaveRow(compc, ACTOR, aid, r1.emp_goal_id, { task: 'changed', weightage: 40 })));
 
@@ -186,15 +206,22 @@ async function main() {
   check('the half-year review is locked', await rejects(() => flow.saveMyMidYear(emp, aid, midBody)));
   my = await flow.myAppraisal(emp, aid);
   check('employee sees the line manager remark per row', my.rows.every((x) => x.mid_remarks === 'SMOKE mid remark'));
+  // HR individual return to any earlier stage.
+  const hrv0 = await flow.hrGet(compc, aid);
+  check('HR can return to every earlier stage', ['OBJ_SETTING', 'OBJ_REVIEW', 'MIDYEAR', 'MID_REVIEW'].every((st) => hrv0.hr_return_stages.some((x) => x.stage === st)) && !hrv0.hr_return_stages.some((x) => x.stage === 'HR'));
+  check('HR return to a later stage is refused', await rejects(() => flow.hrReturnTo(compc, ACTOR, aid, { stage: 'HOD1', remarks: 'x' })));
+  check('HR return needs a reason', await rejects(() => flow.hrReturnTo(compc, ACTOR, aid, { stage: 'MID_REVIEW', remarks: '' })));
+  const hb = await flow.hrReturnTo(compc, ACTOR, aid, { stage: 'MID_REVIEW', remarks: 'SMOKE redo the sign-off' });
+  check('HR returned it to the mid-year sign-off (half-year reopened)', hb.stage === 'MID_REVIEW' && !(await flow.hrGet(compc, aid)).mid_locked_at);
+  const sign2 = await flow.reviewDecide(rpt, aid, { decision: 'approve', remarks: 'on track again' });
+  check('line manager signed again → year-end step', sign2.stage === 'YEAREND', sign2.stage);
+  my = await flow.myAppraisal(emp, aid);
 
   // ── Year end: employee ──
   const yeBody = {
     rows: my.rows.map((x, i) => ({ emp_goal_id: x.emp_goal_id, yearend_progress: `year-end ${i}` })),
-    competencies: my.competency.items.map((x) => ({ competency_id: x.competency_id, rating: 'HD', evidence: 'example' })),
-    comments: 'ready', tech_trainings: 'Kiln operation', soft_trainings: 'Leadership',
   };
-  check('the competency self-assessment lists the 10 competencies with key behaviours',
-    my.competency.items.length === 10 && my.competency.items.every((x) => x.behaviours));
+  check('competencies are not asked again at year end', my.comp_at_yearend === false);
   check('year-end is closed until HR opens the phase', await rejects(() => flow.saveMyYearEnd(emp, aid, yeBody)));
 
   // ── Year end ──
@@ -204,12 +231,11 @@ async function main() {
   check('HOD cannot rate before the employee submits the year-end step', await rejects(() => flow.reviewSaveRatings(hod, aid, agreed)));
   check('submitting without year-end progress is refused', await rejects(() => flow.submitMyYearEnd(emp, aid, { declared: true })));
   await flow.saveMyYearEnd(emp, aid, yeBody);
-  check('submitting without the declaration is refused', await rejects(() => flow.submitMyYearEnd(emp, aid, {})));
-  const ye = await flow.submitMyYearEnd(emp, aid, { declared: true });
+  const ye = await flow.submitMyYearEnd(emp, aid, {});
   check('year-end step submitted → HOD', ye.stage === 'HOD1', ye.stage);
   const back = await flow.reviewDecide(hod, aid, { decision: 'return', remarks: 'add numbers' });
   check('the HOD can return it to the employee', back.stage === 'YEAREND', back.stage);
-  await flow.submitMyYearEnd(emp, aid, { declared: true });
+  await flow.submitMyYearEnd(emp, aid, {});
   rv = await flow.reviewGet(hod, aid);
   check('HOD sees the year-end progress and the self-assessment',
     rv.rows.every((x) => x.yearend_progress) && rv.competency.items.every((x) => x.rating === 'HD') && !!rv.competency.declared_at);
@@ -242,8 +268,7 @@ async function main() {
   my = await flow.myAppraisal(emp, aid);
   check('employee now sees grade B and the agreed ratings', my.final_rating === 'B' && my.rows.every((x) => x.agreed_rating));
   check('employee never sees pay recommendations or the HOD grade', my.increment === undefined && my.promotion === undefined && my.hod_grade === undefined);
-  await flow.acknowledge(emp, aid, 'Agreed');
-  check('employee acknowledged (final sign-off)', !!(await flow.myAppraisal(emp, aid)).emp_ack_at);
+  check('no employee sign-off step after completion', my.can_acknowledge === false && !(await flow.myAppraisals(emp)).find((x) => x.appraisal_id === aid).my_turn);
   const treq = await q(`SELECT STATUS, SOURCE FROM HR_TRAINING_REQUEST WHERE APPRAISAL_ID = :a`, { a: aid });
   check('recommended course became a training request for HR', treq.length === 1 && treq[0][0] === 'PENDING_HR');
   const hist = await flow.myHistory(emp);
@@ -316,6 +341,32 @@ async function main() {
   await flow.hrReassign(compc, ACTOR, a2, { rpt_empcode: null, hod1_empcode: hod, hod2_empcode: null });
   const v2 = await flow.hrGet(compc, a2);
   check('no reporting officer → HOD is the line manager and the year-end rater', v2.line_manager_role === 'HOD1' && v2.chain.join('>') === 'HOD1>HR', v2.chain.join('>'));
+
+  // ── Second employee with HOD1 + HOD2: HOD1 checks objectives, HOD2 rates the competencies ──
+  await flow.hrReassign(compc, ACTOR, a2, { hod2_empcode: rpt });
+  const e2 = await flow.myAppraisal(emp2, a2);
+  check('both HODs → first step goes HOD1 then HOD2', e2.obj_reviewer_role === 'HOD1' && e2.obj_hod2 && e2.comp_rating_stage === 'OBJ_HOD2');
+  await flow.saveMyRow(emp2, a2, null, { task: 'SMOKE task A', weightage: 40 });
+  await flow.saveMyRow(emp2, a2, null, { task: 'SMOKE task B', weightage: 40 });
+  await flow.saveMyCompetency(emp2, a2, { competencies: e2.competency.items.map((x) => ({ competency_id: x.competency_id, rating: 'D', evidence: 'e' })) });
+  await flow.submitMyObjectives(emp2, a2, { declared: true });
+  check('HOD2 cannot act before HOD1 approves', await rejects(() => flow.reviewDecide(rpt, a2, { decision: 'approve' })));
+  check('HOD1 does not rate the competencies when there is a HOD2', await rejects(() => flow.reviewSaveCompetency(hod, a2, { competencies: [] })));
+  const toH2 = await flow.reviewDecide(hod, a2, { decision: 'approve' });
+  check('HOD1 approved the objectives → HOD2', toH2.stage === 'OBJ_HOD2', toH2.stage);
+  const h2back = await flow.reviewDecide(rpt, a2, { decision: 'return', remarks: 'SMOKE redo' });
+  check('HOD2 return goes straight to the employee', h2back.stage === 'OBJ_SETTING', h2back.stage);
+  await flow.submitMyObjectives(emp2, a2, { declared: true });
+  await flow.reviewDecide(hod, a2, { decision: 'approve' });
+  const v2h = await flow.reviewGet(rpt, a2);
+  check('HOD2 rates the competencies', v2h.can_rate_competency && v2h.act_role === 'HOD2');
+  check('HOD2 cannot approve without rating', await rejects(() => flow.reviewDecide(rpt, a2, { decision: 'approve' })));
+  await flow.reviewSaveCompetency(rpt, a2, { competencies: v2h.competency.items.map((x) => ({ competency_id: x.competency_id, hod_rating: 'HD' })) });
+  const h2ok = await flow.reviewDecide(rpt, a2, { decision: 'approve' });
+  check('HOD2 approved → mid-year, objectives locked', h2ok.stage === 'MIDYEAR' && !!(await flow.hrGet(compc, a2)).obj_locked_at, h2ok.stage);
+  check('HR can return it to HOD2', (await flow.hrGet(compc, a2)).hr_return_stages.some((x) => x.stage === 'OBJ_HOD2'));
+  const r2back = await flow.hrReturnTo(compc, ACTOR, a2, { stage: 'OBJ_HOD2', remarks: 'SMOKE re-rate' });
+  check('HR returned it to HOD2 (objectives unlocked)', r2back.stage === 'OBJ_HOD2' && !(await flow.hrGet(compc, a2)).obj_locked_at);
   await flow.hrCancel(compc, ACTOR, a2, 'SMOKE cleanup');
 
   // ── Summary sheet, dashboard, reports ──

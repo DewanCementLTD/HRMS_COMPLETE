@@ -111,6 +111,8 @@ export const hrAdjust = hr(({ compc, actor, params, body }) => flow.hrAdjust(com
 export const hrRecommendations = hr(({ compc, actor, params, body }) => flow.hrSaveRecommendations(compc, actor, params.appraisal_id, body));
 export const hrDecide = hr(({ compc, actor, params, body }) => flow.hrDecide(compc, actor, params.appraisal_id, body));
 export const hrReassign = hr(({ compc, actor, params, body }) => flow.hrReassign(compc, actor, params.appraisal_id, body));
+export const hrReturnTo = hr(({ compc, actor, params, body }) => flow.hrReturnTo(compc, actor, params.appraisal_id, body));
+export const hrCompetency = hr(({ compc, actor, params, body }) => flow.hrSaveCompetency(compc, actor, params.appraisal_id, body));
 export const hrCancel = hr(({ compc, actor, params, body }) => flow.hrCancel(compc, actor, params.appraisal_id, body.remarks));
 
 // ── HR: promotion evaluation ───────────────────────────────────────────────
@@ -146,7 +148,8 @@ export const myGet = me(({ empcode, params }) => flow.myAppraisal(empcode, param
 export const myCreateRow = me(({ empcode, params, body }) => flow.saveMyRow(empcode, params.appraisal_id, null, body));
 export const myUpdateRow = me(({ empcode, params, body }) => flow.saveMyRow(empcode, params.appraisal_id, params.goal_id, body));
 export const myDeleteRow = me(({ empcode, params }) => flow.deleteMyRow(empcode, params.appraisal_id, params.goal_id));
-export const mySubmitObjectives = me(({ empcode, params, body }) => flow.submitMyObjectives(empcode, params.appraisal_id, body?.remarks));
+export const mySubmitObjectives = me(({ empcode, params, body }) => flow.submitMyObjectives(empcode, params.appraisal_id, body ?? {}));
+export const mySaveCompetency = me(({ empcode, params, body }) => flow.saveMyCompetency(empcode, params.appraisal_id, body));
 export const mySaveMidYear = me(({ empcode, params, body }) => flow.saveMyMidYear(empcode, params.appraisal_id, body));
 export const mySubmitMidYear = me(({ empcode, params, body }) => flow.submitMyMidYear(empcode, params.appraisal_id, body?.remarks));
 export const mySaveYearEnd = me(({ empcode, params, body }) => flow.saveMyYearEnd(empcode, params.appraisal_id, body));
@@ -180,6 +183,7 @@ export const reviewGet = me(({ empcode, params }) => flow.reviewGet(empcode, par
 export const reviewCreateRow = me(({ empcode, params, body }) => flow.reviewSaveRow(empcode, params.appraisal_id, null, body));
 export const reviewUpdateRow = me(({ empcode, params, body }) => flow.reviewSaveRow(empcode, params.appraisal_id, params.goal_id, body));
 export const reviewDeleteRow = me(({ empcode, params }) => flow.reviewDeleteRow(empcode, params.appraisal_id, params.goal_id));
+export const reviewCompetency = me(({ empcode, params, body }) => flow.reviewSaveCompetency(empcode, params.appraisal_id, body));
 export const reviewRatings = me(({ empcode, params, body }) => flow.reviewSaveRatings(empcode, params.appraisal_id, body));
 export const reviewRecommendations = me(({ empcode, params, body }) => flow.reviewSaveRecommendations(empcode, params.appraisal_id, body));
 export const reviewDecide = me(({ empcode, params, body }) => flow.reviewDecide(empcode, params.appraisal_id, body));

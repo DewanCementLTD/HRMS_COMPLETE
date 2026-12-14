@@ -18,6 +18,7 @@ import reportsRoutes from './reports.routes.js';
 import trainingRoutes from './training.routes.js';
 import appraisalRoutes from './appraisal.routes.js';
 import superAdminRoutes from './superAdmin.routes.js';
+import uploadRoutes from './upload.routes.js';
 
 const router = Router();
 
@@ -68,5 +69,6 @@ router.use('/reports', reqLogger('reports'), reportsRoutes);
 router.use('/training', reqLogger('training'), trainingRoutes);
 router.use('/appraisal', reqLogger('appraisal'), appraisalRoutes);
 router.use('/admin', reqLogger('admin'), superAdminRoutes);
+router.use('/upload', reqLogger('upload'), uploadRoutes);
 
 export default router;

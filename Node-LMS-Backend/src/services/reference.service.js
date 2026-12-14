@@ -203,32 +203,24 @@ export const getBankBranches = async (bnkcode = null) => {
   }
 };
 
-export const getQualifications = async (compc = null) => {
+// Qualifications master = HR_QUICK_DTL rows with QUICK_CD = 'DEGREE'.
+// PARA_CD is the code stored in HR_EMP_MASTER.QFICATION and PARA_DESC its name
+// — the same lookup the Oracle views use for QFICATION_NM. Global (UNIT_ID is
+// not used). Items: { code, descr }.
+const QUAL_QUICK_CD = "DEGREE";
+
+export const getQualifications = async () => {
   let conn;
   try {
     conn = await getDirectConnection();
-    const c = coerce(compc);
-    let rows = [];
-    if (c !== null && c !== undefined) {
-      try {
-        const res = await conn.execute(
-          "SELECT DISTINCT TRIM(DESCR) FROM HR_EMP_QUALIFICATION WHERE DESCR IS NOT NULL AND TRIM(DESCR) IS NOT NULL AND (UNIT_ID = :u OR UNIT_ID IS NULL) ORDER BY 1",
-          { u: c },
-          { outFormat: OUT_FORMAT_ARRAY }
-        );
-        rows = res.rows || [];
-        return rows.filter((r) => String(r[0] ?? "").trim()).map((r) => ({ descr: String(r[0] ?? "").trim() }));
-      } catch (e) {
-        // Fallback
-      }
-    }
     const res = await conn.execute(
-      "SELECT DISTINCT TRIM(DESCR) FROM HR_EMP_QUALIFICATION WHERE DESCR IS NOT NULL AND TRIM(DESCR) IS NOT NULL ORDER BY 1",
-      {},
+      `SELECT TRIM(PARA_CD), TRIM(PARA_DESC) FROM HR_QUICK_DTL
+        WHERE QUICK_CD = :qc AND TRIM(PARA_CD) IS NOT NULL AND TRIM(PARA_DESC) IS NOT NULL
+        ORDER BY UPPER(TRIM(PARA_DESC)), TRIM(PARA_CD)`,
+      { qc: QUAL_QUICK_CD },
       { outFormat: OUT_FORMAT_ARRAY }
     );
-    rows = res.rows || [];
-    return rows.filter((r) => String(r[0] ?? "").trim()).map((r) => ({ descr: String(r[0] ?? "").trim() }));
+    return (res.rows || []).map((r) => ({ code: String(r[0]).trim(), descr: String(r[1]).trim() }));
   } finally {
     if (conn) await conn.close();
   }
@@ -1194,22 +1186,35 @@ export const deleteBankBranch = async (bnkcode, brncode, compc = null) => {
   }
 };
 
-export const addQualification = async (descr, compc = null) => {
+// Adds a DEGREE row with the next numeric PARA_CD. Creates the HR_QUICK_CTL
+// header first when a tenant doesn't have it yet.
+export const addQualification = async (descr) => {
   let conn;
   try {
     conn = await getDirectConnection();
     const d = String(descr).trim();
-    await insertProgressive(conn, [
-      {
-        sql: "INSERT INTO HR_EMP_QUALIFICATION (DESCR, Q_TYPE, UNIT_ID) VALUES (:d, 'OPT', :u)",
-        params: { d, u: coerce(compc) },
-      },
-      {
-        sql: "INSERT INTO HR_EMP_QUALIFICATION (DESCR, Q_TYPE) VALUES (:d, 'OPT')",
-        params: { d },
-      },
-    ]);
-    return { status: "success", descr: d };
+    const dup = await conn.execute(
+      "SELECT COUNT(*) FROM HR_QUICK_DTL WHERE QUICK_CD = :qc AND UPPER(TRIM(PARA_DESC)) = UPPER(:d)",
+      { qc: QUAL_QUICK_CD, d }, { outFormat: OUT_FORMAT_ARRAY }
+    );
+    if (Number(dup.rows[0][0]) > 0) return { status: "error", message: "This qualification already exists." };
+    await conn.execute(
+      `MERGE INTO HR_QUICK_CTL c USING DUAL ON (c.QUICK_CD = :qc)
+       WHEN NOT MATCHED THEN INSERT (QUICK_CD, QUICK_DESC, USR_DATE_UPD) VALUES (:qc, 'DEGREE COURSES', SYSDATE)`,
+      { qc: QUAL_QUICK_CD }
+    );
+    const nx = await conn.execute(
+      `SELECT NVL(MAX(CASE WHEN REGEXP_LIKE(TRIM(PARA_CD), '^[0-9]+$') THEN TO_NUMBER(TRIM(PARA_CD)) END), 0) + 1
+       FROM HR_QUICK_DTL WHERE QUICK_CD = :qc`,
+      { qc: QUAL_QUICK_CD }, { outFormat: OUT_FORMAT_ARRAY }
+    );
+    const code = String(nx.rows[0][0]);
+    await conn.execute(
+      "INSERT INTO HR_QUICK_DTL (QUICK_CD, PARA_CD, PARA_DESC, USR_DATE_UPD) VALUES (:qc, :c, :d, SYSDATE)",
+      { qc: QUAL_QUICK_CD, c: code, d }
+    );
+    await conn.commit();
+    return { status: "success", code, descr: d };
   } catch (e) {
     if (conn) await conn.rollback();
     return { status: "error", message: e.message };
@@ -1218,27 +1223,25 @@ export const addQualification = async (descr, compc = null) => {
   }
 };
 
-// HR_EMP_QUALIFICATION holds both the option rows (EMPCODE NULL — the preset
-// list and anything added here) and employees' own qualification records, and
-// the list is the DISTINCT of both. Only option rows are deleted; employees'
-// records are never removed from here.
-export const deleteQualification = async (descr, compc = null) => {
+// Deletes a DEGREE row by its code — refused while any employee's
+// HR_EMP_MASTER.QFICATION still carries that code.
+export const deleteQualification = async (code) => {
   let conn;
   try {
     conn = await getDirectConnection();
-    const d = String(descr).trim();
+    const c = String(code).trim();
     const used = await conn.execute(
-      "SELECT COUNT(DISTINCT EMPCODE) FROM HR_EMP_QUALIFICATION WHERE TRIM(DESCR) = :d AND EMPCODE IS NOT NULL",
-      { d },
+      "SELECT COUNT(*) FROM HR_EMP_MASTER WHERE TRIM(QFICATION) = :c",
+      { c },
       { outFormat: OUT_FORMAT_ARRAY }
     );
     const n = Number(used.rows[0][0]);
     if (n > 0) {
-      return { status: "error", message: `This qualification is recorded on ${n} employee(s) — edit it instead, or change it on those employees first.` };
+      return { status: "error", message: `This qualification is set on ${n} employee(s) — edit it instead, or change it on those employees first.` };
     }
     const res = await conn.execute(
-      "DELETE FROM HR_EMP_QUALIFICATION WHERE TRIM(DESCR) = :d AND EMPCODE IS NULL",
-      { d },
+      "DELETE FROM HR_QUICK_DTL WHERE QUICK_CD = :qc AND TRIM(PARA_CD) = :c",
+      { qc: QUAL_QUICK_CD, c },
       { autoCommit: true }
     );
     if (res.rowsAffected === 0) return { status: "error", message: "Qualification not found." };
@@ -1423,13 +1426,12 @@ export const updateEmpStatus = async (empStatus, descr, compc = null) =>
     "Employee status not found."
   );
 
-// Renames every row carrying the value — option rows and employees' records —
-// since the list is the DISTINCT of both; renaming only some would leave the
-// old spelling listed next to the new one.
-export const updateQualification = async (oldDescr, descr, compc = null) =>
+// Renames a DEGREE row by its code. Employees store the code, so they pick up
+// the new name automatically.
+export const updateQualification = async (code, descr) =>
   scopedUpdate(
-    "UPDATE HR_EMP_QUALIFICATION SET DESCR = :d WHERE TRIM(DESCR) = :o",
-    { d: String(descr).trim(), o: String(oldDescr).trim() },
+    "UPDATE HR_QUICK_DTL SET PARA_DESC = :d, USR_DATE_UPD = SYSDATE WHERE QUICK_CD = :qc AND TRIM(PARA_CD) = :c",
+    { d: String(descr).trim(), qc: QUAL_QUICK_CD, c: String(code).trim() },
     "Qualification not found."
   );
 

@@ -2,22 +2,27 @@
  * Appraisal workflow — the DCL "Employee Task Setting & Performance Appraisal"
  * process (flow chart "Appraisal & Promotion Evaluation"):
  *
- *   OBJ_SETTING  employee drafts up to 8 accountabilities (weightage 5–40%, total 100%);
- *                the line manager may also edit and approve directly
- *   OBJ_REVIEW   line manager approves → objectives PERMANENTLY LOCKED, or returns them
+ *   OBJ_SETTING  employee drafts up to 8 accountabilities (weightage 5–40%, total 100%) and
+ *                fills the competency self-assessment (HD / D / ND, evidence, comments,
+ *                trainings, declaration); submits both together
+ *   OBJ_REVIEW   HOD1 (else HOD2, else HR — never the reporting officer) checks the
+ *                objectives; approves, or returns to the employee. Without a HOD2 they
+ *                also rate the competencies here
+ *   OBJ_HOD2     (only when both HODs are set) HOD2 rates the competencies; approves, or
+ *                returns straight to the employee. The last approval → objectives LOCKED
  *   MIDYEAR      (cycle phase ≥ MIDYEAR) employee: mid-year progress + self rating A+…D per row
  *   MID_REVIEW   line manager remarks per row, comments and signs → HALF-YEAR REVIEW LOCKED, or returns
- *   YEAREND      (cycle phase YEAREND) employee: year-end progress per row + the competency
- *                self-assessment (HD / D / ND, evidence, comments, trainings, declaration)
- *   RPT|HOD1     agreed rating per row, HOD comments on the competencies, promotion
- *                recommendation, optional increment / trainings; may return to the employee
+ *   YEAREND      (cycle phase YEAREND) employee: year-end progress per row (the competency
+ *                self-assessment only if it was not done in the first step — older appraisals)
+ *   RPT|HOD1     agreed rating per row, promotion recommendation, optional increment /
+ *                trainings; may return to the employee
  *   HOD2         (if set) may change the ratings; approve, or return to the first rater
- *   HR           bell curve, optional grade override (with reason); finalise → RATING LOCKED
+ *   HR           bell curve, optional grade override (with reason); finalise → RATING LOCKED.
+ *                HR may also return any appraisal to any earlier stage (hrReturnTo)
  *   COMPLETED    performance history, development plan, training requests, and a
- *                promotion evaluation case when promotion was recommended;
- *                the employee then acknowledges (final sign-off)
+ *                promotion evaluation case when promotion was recommended
  *
- * Line manager = reporting officer (RPT_OFFICER), else HOD1, else HOD2, else HR.
+ * Line manager (mid-year) = reporting officer (RPT_OFFICER), else HOD1, else HOD2, else HR.
  * Every entry point re-checks the caller against the approver snapshot taken at
  * launch, the stage, the cycle status and the cycle phase.
  */
@@ -29,7 +34,7 @@ import { logger } from "../utils/logger.js";
 import {
   OUT_ARRAY, s, num, numOrNull, r2, ymd, ymdhm, mobileKey, mobileKeySql, AppraisalError, nextId, nameOf, writeLog, read, withTx,
   EMP_DEPT_SQL, EMP_DESG_SQL, loadPerson, chainOf, lineManagerRole, rolesOn, loadScale,
-  STAGE_LABEL, phaseAtLeast, GRADE_POINTS,
+  STAGE_LABEL, phaseAtLeast, GRADE_POINTS, OBJ_STAGES, hasBothHods, objReviewerRole, objRoleAt, compRatingStage,
 } from "./appraisalShared.service.js";
 import { recomputeScores } from "./appraisalScore.service.js";
 import { nextStageOf, prevStageOf, weightProblems, rowScore, gradeOfPoints, SHEET_RULES, COMP_RATINGS } from "./appraisalRules.js";
@@ -122,23 +127,25 @@ const loadRows = async (c, id) => {
 /**
  * Competency lines of the self-assessment. They are copied from the company's
  * active competencies the first time the employee saves; until then the
- * company's list is shown unrated.
+ * company's list is shown unrated. hod_rating / hod_remarks: the HOD's rating
+ * given in the first step (OBJ_REVIEW or OBJ_HOD2).
  */
 const loadCompetencyItems = async (c, head) => {
   let r = await c.execute(
-    `SELECT COMPETENCY_ID, NAME, DEFINITION, BEHAVIOURS, SELF_RATING, EVIDENCE
+    `SELECT COMPETENCY_ID, NAME, DEFINITION, BEHAVIOURS, SELF_RATING, EVIDENCE, HOD_RATING, HOD_REMARKS
        FROM HR_APPR_COMPETENCY WHERE APPRAISAL_ID = :id ORDER BY SEQ, COMPETENCY_ID`,
     { id: head.appraisal_id }, { outFormat: OUT_ARRAY },
   );
   if (!r.rows?.length && !["COMPLETED", "CANCELLED"].includes(head.stage)) {
     r = await c.execute(
-      `SELECT COMPETENCY_ID, NAME, DESCRIPTION, BEHAVIOURS, NULL, NULL
+      `SELECT COMPETENCY_ID, NAME, DESCRIPTION, BEHAVIOURS, NULL, NULL, NULL, NULL
          FROM HR_COMPETENCY_MASTER WHERE COMPC = :compc AND IS_ACTIVE = 'Y' ORDER BY SEQ, UPPER(NAME)`,
       { compc: head.compc }, { outFormat: OUT_ARRAY },
     );
   }
   return (r.rows ?? []).map((x) => ({
     competency_id: num(x[0]), name: s(x[1]), definition: s(x[2]), behaviours: s(x[3]), rating: s(x[4]) || null, evidence: s(x[5]),
+    hod_rating: s(x[6]) || null, hod_remarks: s(x[7]),
   }));
 };
 
@@ -234,10 +241,15 @@ const loadFull = async (c, id) => {
   const hod2_name = await nameByMobile(c, head.hod2_mno);
   const promotion_case = await caseSummaryFor(c, id);
   const lm = lineManagerRole(head);
+  const nameOfRole = (r) => (r === "RPT" ? head.rpt_name : r === "HOD1" ? hod1_name : r === "HOD2" ? hod2_name : "HR");
+  const objRole = objReviewerRole(head);
   return {
     ...head, hod1_name, hod2_name, chain: chainOf(head),
     line_manager_role: lm,
-    line_manager_name: lm === "RPT" ? head.rpt_name : lm === "HOD1" ? hod1_name : lm === "HOD2" ? hod2_name : "HR",
+    line_manager_name: nameOfRole(lm),
+    // First step: who checks the objectives, and at which stage the competencies are rated.
+    obj_reviewer_role: objRole, obj_reviewer_name: nameOfRole(objRole),
+    obj_hod2: hasBothHods(head), comp_rating_stage: compRatingStage(head),
     stage_label: STAGE_LABEL[head.stage] ?? head.stage,
     rows, weight_total: r2(rows.reduce((t, g) => t + g.weightage, 0)), weight_problems: weightProblems(rows),
     rules: SHEET_RULES, competency, ...recs, dev_plan, ...trail, promotion_case,
@@ -259,7 +271,10 @@ const employeeView = (full) => {
     final_score: done ? full.final_score : null,
     final_rating: done ? full.final_rating : null,
     rows: full.rows.map((g) => (done ? g : { ...g, agreed_rating: null, score: null, reviewer_remarks: "" })),
-    competency: done ? full.competency : { ...full.competency, hod_comments: "", hod_name: null, hod_at: null },
+    competency: done ? full.competency : {
+      ...full.competency, hod_comments: "", hod_name: null, hod_at: null,
+      items: full.competency.items.map((x) => ({ ...x, hod_rating: null, hod_remarks: "" })),
+    },
     dev_plan: done ? full.dev_plan : [],
     approvals: full.approvals.map((a) => ({ ...a, score: null, remarks: a.action === "RETURN" || a.stage === "MID_REVIEW" || done ? a.remarks : "" })),
   };
@@ -495,20 +510,105 @@ const deleteRow = async (c, head, goalId) => {
   return { deleted: true };
 };
 
-/** Line manager / HR approves the objectives: validate, lock for good, open the mid-year step. */
+/** Active competencies the appraisal has (copied lines, else the company's list). */
+const competencyCount = async (c, head) => (await loadCompetencyItems(c, head)).length;
+
+/**
+ * First-step approval. HOD1 at OBJ_REVIEW with a HOD2 on file → OBJ_HOD2 (HOD2
+ * rates the competencies). Otherwise this is the last first-step approval: the
+ * competencies must be rated, the objectives lock and the mid-year step opens.
+ * Approving straight from OBJ_SETTING (setting the objectives together) is only
+ * possible when the company has no competencies for the employee to self-assess.
+ */
 const approveObjectives = async (c, head, who, remarks) => {
   await assertSheetValid(c, head);
+  const comps = await competencyCount(c, head);
+  if (head.stage === "OBJ_SETTING" && comps) {
+    throw new AppraisalError("The employee must first submit the objectives with the competency self-assessment");
+  }
+  if (head.stage !== "OBJ_HOD2" && hasBothHods(head)) {
+    await record(c, head, { ...who, action: "APPROVE", next: "OBJ_HOD2", remarks });
+    await moveTo(c, head, "OBJ_HOD2", who.actor);
+    return { appraisal_id: head.appraisal_id, stage: "OBJ_HOD2" };
+  }
+  if (comps) {
+    const r = await c.execute(
+      `SELECT COUNT(*) FROM HR_APPR_COMPETENCY WHERE APPRAISAL_ID = :id AND HOD_RATING IS NULL`,
+      { id: head.appraisal_id }, { outFormat: OUT_ARRAY },
+    );
+    const missing = num(r.rows[0][0]);
+    if (missing) throw new AppraisalError(`Rate every competency first (${missing} not rated)`);
+  }
   await record(c, head, { ...who, action: "APPROVE", next: "MIDYEAR", remarks });
   await moveTo(c, head, "MIDYEAR", who.actor, ", OBJ_LOCKED_AT = SYSDATE");
   return { appraisal_id: head.appraisal_id, stage: "MIDYEAR" };
 };
 
+/** HOD1 (OBJ_REVIEW) or HOD2 (OBJ_HOD2) returns the first step — always straight to the employee. */
 const returnObjectives = async (c, head, who, remarks) => {
-  if (head.stage !== "OBJ_REVIEW") throw new AppraisalError("The objectives have not been submitted");
+  if (!["OBJ_REVIEW", "OBJ_HOD2"].includes(head.stage)) throw new AppraisalError("The objectives have not been submitted");
   if (!s(remarks)) throw new AppraisalError("Please say what should change in the objectives");
   await record(c, head, { ...who, action: "RETURN", next: "OBJ_SETTING", remarks });
   await moveTo(c, head, "OBJ_SETTING", who.actor);
   return { appraisal_id: head.appraisal_id, stage: "OBJ_SETTING" };
+};
+
+/** The HOD's rating (HD / D / ND) and remark per competency, plus the overall HOD comments. */
+const saveCompetencyHod = async (c, head, body, actor) => {
+  await ensureCompetencyRows(c, head);
+  for (const x of body.competencies ?? []) {
+    await c.execute(
+      `UPDATE HR_APPR_COMPETENCY SET HOD_RATING = :r, HOD_REMARKS = :rm WHERE APPRAISAL_ID = :id AND COMPETENCY_ID = :cid`,
+      { r: COMP_RATING(x.hod_rating), rm: s(x.hod_remarks).slice(0, 1000) || null, id: head.appraisal_id, cid: num(x.competency_id) },
+    );
+  }
+  if (body.comp_hod_comments !== undefined) {
+    await c.execute(
+      `UPDATE HR_APPRAISAL_MASTER SET COMP_HOD_COMMENTS = :cm, COMP_HOD_BY = :actor, COMP_HOD_AT = SYSDATE WHERE APPRAISAL_ID = :id`,
+      { cm: s(body.comp_hod_comments).slice(0, 2000) || null, actor: s(actor).slice(0, 30), id: head.appraisal_id },
+    );
+  } else {
+    await c.execute(
+      `UPDATE HR_APPRAISAL_MASTER SET COMP_HOD_BY = :actor, COMP_HOD_AT = SYSDATE WHERE APPRAISAL_ID = :id`,
+      { actor: s(actor).slice(0, 30), id: head.appraisal_id },
+    );
+  }
+  return { saved: true };
+};
+
+/** Employee's own competency lines, comments and requested trainings (only the parts sent). */
+const saveCompetencySelf = async (c, head, body) => {
+  const id = head.appraisal_id;
+  if (body.competencies) {
+    await ensureCompetencyRows(c, head);
+    for (const x of body.competencies) {
+      await c.execute(
+        `UPDATE HR_APPR_COMPETENCY SET SELF_RATING = :r, EVIDENCE = :ev WHERE APPRAISAL_ID = :id AND COMPETENCY_ID = :cid`,
+        { r: COMP_RATING(x.rating), ev: s(x.evidence).slice(0, 1000) || null, id, cid: num(x.competency_id) },
+      );
+    }
+  }
+  const text = (key, col, max) => (body[key] === undefined ? null : [col, s(body[key]).slice(0, max) || null]);
+  const sets = [text("comments", "COMP_COMMENTS", 2000), text("tech_trainings", "COMP_TECH_TRAININGS", 1000), text("soft_trainings", "COMP_SOFT_TRAININGS", 1000)]
+    .filter(Boolean);
+  if (sets.length) {
+    await c.execute(
+      `UPDATE HR_APPRAISAL_MASTER SET ${sets.map(([col], i) => `${col} = :v${i}`).join(", ")} WHERE APPRAISAL_ID = :id`,
+      { ...Object.fromEntries(sets.map(([, val], i) => [`v${i}`, val])), id },
+    );
+  }
+};
+
+/** Every competency self-rated and the declaration ticked; returns how many competencies there are. */
+const assertCompetencySelfDone = async (c, head, declared) => {
+  await ensureCompetencyRows(c, head);
+  const comps = await loadCompetencyItems(c, head);
+  if (comps.length) {
+    const unrated = comps.filter((x) => !x.rating).length;
+    if (unrated) throw new AppraisalError(`Rate every competency first (${unrated} missing)`);
+    if (!declared) throw new AppraisalError("Please confirm the declaration of your competency self-assessment");
+  }
+  return comps.length;
 };
 
 /** The line manager's remark per accountability ("HOD remarks"), given with the mid-year decision. */
@@ -556,8 +656,7 @@ export const myAppraisals = (empcode) => read(async (c) => {
     appraisal_id: h.appraisal_id, cycle: h.cycle, stage: h.stage, stage_label: STAGE_LABEL[h.stage] ?? h.stage,
     my_turn: h.cycle.status === "ACTIVE" && (h.stage === "OBJ_SETTING"
       || (h.stage === "MIDYEAR" && phaseAtLeast(h.cycle.phase, "MIDYEAR"))
-      || (h.stage === "YEAREND" && phaseAtLeast(h.cycle.phase, "YEAREND"))
-      || (h.stage === "COMPLETED" && !h.emp_ack_at)),
+      || (h.stage === "YEAREND" && phaseAtLeast(h.cycle.phase, "YEAREND"))),
     final_score: h.stage === "COMPLETED" ? h.final_score : null,
     final_rating: h.stage === "COMPLETED" ? h.final_rating : null,
   }));
@@ -574,7 +673,11 @@ export const myAppraisal = (empcode, id) => read(async (c) => {
     midyear_waiting_phase: full.stage === "MIDYEAR" && !phaseAtLeast(full.cycle.phase, "MIDYEAR"),
     can_yearend: active && full.stage === "YEAREND" && phaseAtLeast(full.cycle.phase, "YEAREND"),
     yearend_waiting_phase: full.stage === "YEAREND" && !phaseAtLeast(full.cycle.phase, "YEAREND"),
-    can_acknowledge: full.stage === "COMPLETED" && !full.emp_ack_at,
+    // Competencies are self-assessed with the objectives; older appraisals that
+    // passed the first step without them still fill them at year end.
+    comp_at_yearend: !full.competency.declared_at && !OBJ_STAGES.includes(full.stage),
+    // No separate sign-off: the employee's declaration in the first step stands.
+    can_acknowledge: false,
   };
 });
 
@@ -598,12 +701,22 @@ export const deleteMyRow = (empcode, id, goalId) => withTx(async (c) => {
   return deleteRow(c, head, goalId);
 });
 
-export const submitMyObjectives = (empcode, id, remarks) => withTx(async (c) => {
+/** First step, employee: competency self-assessment (rating + evidence, comments, trainings). */
+export const saveMyCompetency = (empcode, id, body) => withTx(async (c) => {
+  const head = await ownHead(c, empcode, id, { lock: true });
+  assertEmpStage(head, "OBJ_SETTING");
+  await saveCompetencySelf(c, head, body);
+  return { saved: true };
+});
+
+/** First step, employee: objectives + declared competency self-assessment → HOD1 (else HOD2, else HR). */
+export const submitMyObjectives = (empcode, id, { remarks, declared } = {}) => withTx(async (c) => {
   const head = await ownHead(c, empcode, id, { lock: true });
   assertEmpStage(head, "OBJ_SETTING");
   await assertSheetValid(c, head);
+  const comps = await assertCompetencySelfDone(c, head, declared);
   await record(c, head, { role: "EMP", actor: empcode, actorName: head.emp_name, action: "SUBMIT", next: "OBJ_REVIEW", remarks });
-  await moveTo(c, head, "OBJ_REVIEW", empcode);
+  await moveTo(c, head, "OBJ_REVIEW", empcode, comps ? ", COMP_DECLARED_AT = SYSDATE" : "");
   return { appraisal_id: id, stage: "OBJ_REVIEW" };
 });
 
@@ -642,9 +755,9 @@ const COMP_RATING = (v) => {
 };
 
 /**
- * Year end, employee: year-end progress per accountability and the competency
- * self-assessment (rating + evidence per competency, comments, trainings).
- * Only the parts that are sent are saved.
+ * Year end, employee: year-end progress per accountability. The competency
+ * self-assessment is taken here only for appraisals that passed the first step
+ * without it (declared_at empty). Only the parts that are sent are saved.
  */
 export const saveMyYearEnd = (empcode, id, body) => withTx(async (c) => {
   const head = await ownHead(c, empcode, id, { lock: true });
@@ -656,44 +769,21 @@ export const saveMyYearEnd = (empcode, id, body) => withTx(async (c) => {
       { ye: s(g.yearend_progress).slice(0, 2000) || null, g: num(g.emp_goal_id), id },
     );
   }
-  if (body.competencies) {
-    await ensureCompetencyRows(c, head);
-    for (const x of body.competencies) {
-      await c.execute(
-        `UPDATE HR_APPR_COMPETENCY SET SELF_RATING = :r, EVIDENCE = :ev WHERE APPRAISAL_ID = :id AND COMPETENCY_ID = :cid`,
-        { r: COMP_RATING(x.rating), ev: s(x.evidence).slice(0, 1000) || null, id, cid: num(x.competency_id) },
-      );
-    }
-  }
-  const text = (key, col, max) => (body[key] === undefined ? null : [col, s(body[key]).slice(0, max) || null]);
-  const sets = [text("comments", "COMP_COMMENTS", 2000), text("tech_trainings", "COMP_TECH_TRAININGS", 1000), text("soft_trainings", "COMP_SOFT_TRAININGS", 1000)]
-    .filter(Boolean);
-  if (sets.length) {
-    await c.execute(
-      `UPDATE HR_APPRAISAL_MASTER SET ${sets.map(([col], i) => `${col} = :v${i}`).join(", ")} WHERE APPRAISAL_ID = :id`,
-      { ...Object.fromEntries(sets.map(([, val], i) => [`v${i}`, val])), id },
-    );
-  }
+  if (!head.comp_meta.declared_at) await saveCompetencySelf(c, head, body);
   return { saved: true };
 });
 
-/** Year end, employee: declare and send to the first year-end rater. */
+/** Year end, employee: send to the first year-end rater (declaring the competencies if still open). */
 export const submitMyYearEnd = (empcode, id, { remarks, declared } = {}) => withTx(async (c) => {
   const head = await ownHead(c, empcode, id, { lock: true });
   assertEmpStage(head, "YEAREND");
   assertPhase(head, "YEAREND");
   const noProgress = (await loadRows(c, id)).filter((g) => !g.yearend_progress).length;
   if (noProgress) throw new AppraisalError(`Write your year-end progress for every accountability first (${noProgress} missing)`);
-  await ensureCompetencyRows(c, head);
-  const comps = await loadCompetencyItems(c, head);
-  if (comps.length) {
-    const unrated = comps.filter((x) => !x.rating).length;
-    if (unrated) throw new AppraisalError(`Rate every competency first (${unrated} missing)`);
-    if (!declared) throw new AppraisalError("Please confirm the declaration of your competency self-assessment");
-  }
+  const comps = head.comp_meta.declared_at ? 0 : await assertCompetencySelfDone(c, head, declared);
   const next = nextStageOf(chainOf(head), "YEAREND");
   await record(c, head, { role: "EMP", actor: empcode, actorName: head.emp_name, action: "SUBMIT", next, remarks });
-  await moveTo(c, head, next, empcode, `, YE_SUBMITTED_AT = SYSDATE${comps.length ? ", COMP_DECLARED_AT = SYSDATE" : ""}`);
+  await moveTo(c, head, next, empcode, `, YE_SUBMITTED_AT = SYSDATE${comps ? ", COMP_DECLARED_AT = SYSDATE" : ""}`);
   return { appraisal_id: id, stage: next };
 });
 
@@ -818,7 +908,9 @@ const accessOf = (head, me) => {
   const roles = rolesOn(head, me, false);
   const lm = lineManagerRole(head);
   let actRole = null;
-  if (["OBJ_SETTING", "OBJ_REVIEW", "MID_REVIEW"].includes(head.stage) && roles.includes(lm)) actRole = lm;
+  // First step: HOD1 (else HOD2) checks the objectives; HOD2 rates the competencies at OBJ_HOD2.
+  if (OBJ_STAGES.includes(head.stage) && roles.includes(objRoleAt(head, head.stage))) actRole = objRoleAt(head, head.stage);
+  if (head.stage === "MID_REVIEW" && roles.includes(lm)) actRole = lm;
   if (["RPT", "HOD1", "HOD2"].includes(head.stage) && roles.includes(head.stage)) actRole = head.stage;
   const phaseOk = ["RPT", "HOD1", "HOD2"].includes(head.stage) ? phaseAtLeast(head.cycle.phase, "YEAREND")
     : head.stage === "MID_REVIEW" ? phaseAtLeast(head.cycle.phase, "MIDYEAR") : true;
@@ -872,16 +964,19 @@ export const reviewGet = (empcode, id) => read(async (c) => {
   const full = await loadFull(c, id);
   const active = head.cycle.status === "ACTIVE";
   const can = (stages) => active && !!actRole && phaseOk && stages.includes(head.stage);
+  const hasComps = full.competency.items.length > 0;
   return {
     ...publicView(full),
     my_roles: roles,
     act_role: active && phaseOk ? actRole : null,
     waiting_phase: !!actRole && !phaseOk,
     can_edit_rows: can(["OBJ_SETTING", "OBJ_REVIEW"]),
-    can_approve_objectives: can(["OBJ_SETTING", "OBJ_REVIEW"]),
+    // Approving straight from OBJ_SETTING only when there is no competency self-assessment to wait for.
+    can_approve_objectives: can(hasComps ? ["OBJ_REVIEW", "OBJ_HOD2"] : ["OBJ_SETTING", "OBJ_REVIEW", "OBJ_HOD2"]),
+    can_rate_competency: hasComps && can([compRatingStage(head)]),
     can_sign_midyear: can(["MID_REVIEW"]),
     can_rate: can(["RPT", "HOD1", "HOD2"]),
-    can_return: can(["OBJ_REVIEW", "MID_REVIEW", "RPT", "HOD1", "HOD2"]),
+    can_return: can(["OBJ_REVIEW", "OBJ_HOD2", "MID_REVIEW", "RPT", "HOD1", "HOD2"]),
   };
 });
 
@@ -928,6 +1023,13 @@ const saveAgreed = async (c, head, body, actor) => {
   }
   return recomputeScores(c, head.appraisal_id);
 };
+
+/** First step: the HOD's competency ratings (HOD2 at OBJ_HOD2, or HOD1 / HOD2 at OBJ_REVIEW when there is one HOD). */
+export const reviewSaveCompetency = (empcode, id, body) => withTx(async (c) => {
+  const { head, me } = await actingHead(c, empcode, id, ["OBJ_REVIEW", "OBJ_HOD2"]);
+  if (head.stage !== compRatingStage(head)) throw new AppraisalError("HOD 2 rates the competencies after you approve the objectives", 403);
+  return saveCompetencyHod(c, head, body, me.empcode);
+});
 
 export const reviewSaveRatings = (empcode, id, body) => withTx(async (c) => {
   const { head, me } = await actingHead(c, empcode, id, ["RPT", "HOD1", "HOD2"]);
@@ -1025,9 +1127,9 @@ export const reviewSaveRecommendations = (empcode, id, body) => withTx(async (c)
 });
 
 export const reviewDecide = (empcode, id, { decision, remarks, row_remarks: rowRemarks }) => withTx(async (c) => {
-  const { head, me, act_role: role } = await actingHead(c, empcode, id, ["OBJ_SETTING", "OBJ_REVIEW", "MID_REVIEW", "RPT", "HOD1", "HOD2"]);
+  const { head, me, act_role: role } = await actingHead(c, empcode, id, [...OBJ_STAGES, "MID_REVIEW", "RPT", "HOD1", "HOD2"]);
   const who = { role, actor: me.empcode, actorName: me.name };
-  if (["OBJ_SETTING", "OBJ_REVIEW"].includes(head.stage)) {
+  if (OBJ_STAGES.includes(head.stage)) {
     return decision === "return" ? returnObjectives(c, head, who, remarks) : approveObjectives(c, head, who, remarks);
   }
   if (head.stage === "MID_REVIEW") {
@@ -1085,13 +1187,55 @@ export const hrGet = (compc, id) => read(async (c) => {
   const full = await loadFull(c, id);
   const active = head.cycle.status === "ACTIVE";
   const hrIsLm = lineManagerRole(head) === "HR";
+  // No HOD at all → HR runs the first step itself (checks objectives, rates competencies).
+  const hrIsObj = objReviewerRole(head) === "HR";
+  const hasComps = full.competency.items.length > 0;
   return {
     ...publicView(full),
     can_edit_rows: active && ["OBJ_SETTING", "OBJ_REVIEW"].includes(head.stage),
-    can_hr_objectives: active && hrIsLm && ["OBJ_SETTING", "OBJ_REVIEW"].includes(head.stage),
+    can_hr_objectives: active && hrIsObj && (hasComps ? ["OBJ_REVIEW"] : ["OBJ_SETTING", "OBJ_REVIEW"]).includes(head.stage),
+    can_hr_competency: active && hrIsObj && hasComps && head.stage === "OBJ_REVIEW",
     can_hr_midyear: active && hrIsLm && head.stage === "MID_REVIEW",
     can_hr_act: active && head.stage === "HR",
+    hr_return_stages: active ? returnTargets(head).map((st) => ({ stage: st, label: STAGE_LABEL[st] ?? st })) : [],
   };
+});
+
+/**
+ * Stages HR can send an appraisal back to: every stage of its flow before the
+ * current one (first step, mid-year, year-end, the year-end raters).
+ */
+const flowOf = (head) => [
+  "OBJ_SETTING", "OBJ_REVIEW", ...(hasBothHods(head) ? ["OBJ_HOD2"] : []), "MIDYEAR", "MID_REVIEW", "YEAREND",
+  ...chainOf(head).filter((x) => x !== "HR"), "HR",
+];
+const returnTargets = (head) => {
+  if (["COMPLETED", "CANCELLED"].includes(head.stage)) return [];
+  const flow = flowOf(head);
+  const i = flow.indexOf(head.stage);
+  return i > 0 ? flow.slice(0, i) : [];
+};
+
+/** HR sends one appraisal back to any earlier stage of its flow (reason required). Locks after that stage reopen. */
+export const hrReturnTo = (compc, actor, id, { stage, remarks }) => withTx(async (c) => {
+  const head = await hrHead(c, compc, id, { lock: true });
+  assertActive(head);
+  if (!s(remarks)) throw new AppraisalError("Please say why you are returning it");
+  if (!returnTargets(head).includes(stage)) throw new AppraisalError("The appraisal cannot be returned to that stage");
+  const reopenObj = OBJ_STAGES.includes(stage);
+  const reopenMid = reopenObj || ["MIDYEAR", "MID_REVIEW"].includes(stage);
+  const extra = `${reopenObj ? ", OBJ_LOCKED_AT = NULL" : ""}${reopenMid ? ", MID_LOCKED_AT = NULL" : ""}`;
+  await record(c, head, { role: "HR", actor, actorName: await nameOf(c, actor), action: "RETURN", next: stage, remarks });
+  await moveTo(c, head, stage, actor, extra);
+  return { appraisal_id: id, stage };
+});
+
+/** HR as first-step reviewer (no HOD on file): competency ratings. */
+export const hrSaveCompetency = (compc, actor, id, body) => withTx(async (c) => {
+  const head = await hrHead(c, compc, id, { lock: true });
+  assertActive(head);
+  if (objReviewerRole(head) !== "HR" || head.stage !== "OBJ_REVIEW") throw new AppraisalError("The HOD rates the competencies of this appraisal");
+  return saveCompetencyHod(c, head, body, actor);
 });
 
 export const hrEvidenceFile = (compc, id, attId) => read(async (c) => {
@@ -1157,8 +1301,8 @@ export const hrDecide = (compc, actor, id, { decision, remarks, row_remarks: row
   assertActive(head);
   const who = { role: "HR", actor, actorName: await nameOf(c, actor) };
   const hrIsLm = lineManagerRole(head) === "HR";
-  if (["OBJ_SETTING", "OBJ_REVIEW"].includes(head.stage)) {
-    if (!hrIsLm) throw new AppraisalError("The line manager approves the objectives");
+  if (OBJ_STAGES.includes(head.stage)) {
+    if (objRoleAt(head, head.stage) !== "HR") throw new AppraisalError("The HOD approves the objectives");
     return decision === "return" ? returnObjectives(c, head, who, remarks) : approveObjectives(c, head, who, remarks);
   }
   if (head.stage === "MID_REVIEW") {
@@ -1219,6 +1363,8 @@ export const hrReassign = (compc, actor, id, body) => withTx(async (c) => {
   if (new Set(keys).size !== keys.length) throw new AppraisalError("Each review level must be a different person");
   // A year-end stage whose level was removed moves on to the next existing level.
   let stage = head.stage;
+  // HOD2 removed while rating the competencies → back to HOD1, who now rates them.
+  if (stage === "OBJ_HOD2" && !hasBothHods(next)) stage = "OBJ_REVIEW";
   if (["RPT", "HOD1", "HOD2"].includes(stage)) {
     const chain = chainOf(next);
     if (!chain.includes(stage)) {

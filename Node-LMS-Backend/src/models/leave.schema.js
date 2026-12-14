@@ -11,6 +11,9 @@ export const applyLeaveSchema = z.object({
   }),
   body: z.object({
     type: z.string().optional(),
+    // LEAVE_TYPES.LEAVE_TYPE_PK — the unambiguous identifier newer builds send
+    // (codes such as "CL" repeat across rows). Takes precedence over `type`.
+    leave_type_pk: pyInt().optional(),
     leave_type_id: pyInt().optional(),
     from_date: z.string(),
     to_date: z.string(),

@@ -1,5 +1,9 @@
 export interface HRMSEmployee {
   empcode: string;
+  /** Employee code HR uses (R-41, N-83 …) — YDC_EMPCD, YDC only. */
+  ydc_empcd?: string | null;
+  /** EOBI registration number (HR_EMP_MASTER."EOABI#"), read-only. */
+  eobi_no?: string | null;
   name?: string;
   fhname?: string;
   atdtcard?: string;
@@ -210,6 +214,8 @@ export interface HRAnalytics {
 
 export interface HRMSSearchResult {
   empcode: string;
+  /** Employee code HR uses (R-41, N-83 …) — YDC_EMPCD, YDC only. */
+  ydc_empcd?: string | null;
   name?: string;
   fhname?: string;
   atdtcard?: string;

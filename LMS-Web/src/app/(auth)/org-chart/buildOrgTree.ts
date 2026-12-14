@@ -77,23 +77,40 @@ export function allNodeIds(roots: OrgTreeNode[]): Set<string> {
 }
 
 /**
- * Empcodes to render normally for a filter: every match plus its manager
- * chain, so a match is always reachable. Non-matches stay in the tree (the
- * caller dims them) so the chart never disconnects.
+ * Search: the matches, plus each match's line — its manager chain up to the
+ * top (preceding) and everyone reporting under it, at any depth (succeeding).
+ * `keep` is what the chart shows (everyone else is removed, like the
+ * department filter); `matches` render normally and the rest of `keep` is
+ * dimmed by the caller.
  */
-export function matchVisibleSet(flat: OrgChartNode[], isMatch: (n: OrgChartNode) => boolean): Set<string> {
+export function searchLineage(
+  flat: OrgChartNode[], isMatch: (n: OrgChartNode) => boolean
+): { matches: Set<string>; keep: Set<string> } {
   const byId = new Map(flat.map((n) => [n.empcode, n]));
-  const visible = new Set<string>();
+  const reports = new Map<string, string[]>();
   for (const n of flat) {
-    if (!isMatch(n)) continue;
-    visible.add(n.empcode);
-    let cur = n.rpt_officer?.trim() || "";
-    let hops = 0;
-    while (cur && byId.has(cur) && !visible.has(cur) && hops < flat.length + 1) {
-      visible.add(cur);
+    const m = n.rpt_officer?.trim() || "";
+    if (!m || m === n.empcode) continue;
+    if (!reports.has(m)) reports.set(m, []);
+    reports.get(m)!.push(n.empcode);
+  }
+  const matches = new Set(flat.filter(isMatch).map((n) => n.empcode));
+  const keep = new Set<string>();
+  for (const id of matches) {
+    // Up: the manager chain (stops at a loop or a manager outside the set).
+    let cur: string = id;
+    while (cur && byId.has(cur) && !keep.has(cur)) {
+      keep.add(cur);
       cur = byId.get(cur)!.rpt_officer?.trim() || "";
-      hops++;
+    }
+    // Down: the whole team under the match.
+    const stack = [...(reports.get(id) ?? [])];
+    while (stack.length) {
+      const d = stack.pop()!;
+      if (keep.has(d)) continue;
+      keep.add(d);
+      stack.push(...(reports.get(d) ?? []));
     }
   }
-  return visible;
+  return { matches, keep };
 }

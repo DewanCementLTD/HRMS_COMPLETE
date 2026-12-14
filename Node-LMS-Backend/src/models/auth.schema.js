@@ -50,8 +50,10 @@ export const emergencyContactSchema = z.object({
   params: z.object({
     card_no: z.string().min(1, 'card_no is required'),
   }),
+  // Field rules (name required, lengths, 7-15 digit phone) are checked in
+  // normaliseEmergencyContact so a bad value is a plain 400 with one message.
   body: z.object({
-    name: z.string().min(1, 'Name is required'),
+    name: z.string().optional(),
     relation: z.string().optional(),
     relationship: z.string().optional(),
     phone: z.string().default(''),

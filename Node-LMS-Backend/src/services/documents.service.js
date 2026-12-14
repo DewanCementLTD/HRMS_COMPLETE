@@ -259,6 +259,75 @@ export const employeePhotoTarget = (empcode, ext) => {
   };
 };
 
+/** Every extension a stored employee photo may carry (HR uploads allow more). */
+export const PHOTO_EXTENSIONS = ['png', 'jpg', 'jpeg', 'webp', 'gif'];
+
+/**
+ * Absolute base the mobile app resolves photo links against. Per tenant
+ * (.env / .env.ydc), so a YDC profile never points at the sysnovix host.
+ */
+const PUBLIC_API_BASE_URL = (process.env.PUBLIC_API_BASE_URL || 'https://hrms.sysnovix.com/api').replace(/\/+$/, '');
+
+/** Absolute path for a stored HR_EMP_MASTER.PATH value (relative or absolute). */
+export const photoAbsFromStoredPath = (stored) => {
+  const rel = String(stored ?? '').trim();
+  if (!rel) return null;
+  return path.isAbsolute(rel) ? rel : path.join(DOCS_BASE, rel);
+};
+
+/**
+ * The photo link handed to the app: GET /auth/profile-picture/{card}, with
+ * ?v=<file mtime epoch> so an image cache refreshes after a replace. null when
+ * there is no file on disk, so the app shows initials instead of a broken image.
+ */
+export const profilePictureUrl = (cardNo, absPath) => {
+  if (!cardNo || !absPath) return null;
+  try {
+    const st = fs.statSync(absPath);
+    if (!st.isFile()) return null;
+    const v = Math.floor(st.mtimeMs / 1000);
+    return `${PUBLIC_API_BASE_URL}/auth/profile-picture/${encodeURIComponent(cardNo)}?v=${v}`;
+  } catch {
+    return null;
+  }
+};
+
+/**
+ * Remove an employee's photo: every stored variant on disk, then the PATH
+ * column. Idempotent — an employee without a photo is simply left without one.
+ * Only files inside EMP_PHOTOS are deleted; an absolute PATH pointing anywhere
+ * else (legacy ERP data) is unlinked from the record but left on disk.
+ */
+export const clearEmployeePhoto = async (empcode) => {
+  const photoDir = path.resolve(DOCS_BASE, PHOTO_DIRNAME);
+  const candidates = new Set(PHOTO_EXTENSIONS.map((e) => employeePhotoTarget(empcode, e).abs_path));
+
+  let connection;
+  try {
+    connection = await getDirectConnection();
+    const r = await connection.execute(
+      `SELECT PATH FROM HR_EMP_MASTER WHERE EMPCODE = :e OR OLD_EMPCODE = :e`,
+      { e: String(empcode) },
+      { outFormat: oracledb.OUT_FORMAT_ARRAY }
+    );
+    for (const [stored] of r.rows ?? []) {
+      const abs = photoAbsFromStoredPath(stored);
+      if (abs && path.resolve(abs).startsWith(photoDir + path.sep)) candidates.add(abs);
+    }
+  } finally {
+    await connection?.close();
+  }
+
+  for (const p of candidates) {
+    try {
+      if (fs.existsSync(p) && fs.statSync(p).isFile()) fs.unlinkSync(p);
+    } catch (err) {
+      logger.warn({ err }, `[PHOTO] could not delete ${path.basename(p)}`);
+    }
+  }
+  await setEmployeePhotoPath(empcode, null);
+};
+
 export const setEmployeePhotoPath = async (empcode, relPath) => {
   let connection;
   try {

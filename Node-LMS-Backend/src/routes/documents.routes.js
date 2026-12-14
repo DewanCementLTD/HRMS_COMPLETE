@@ -2,6 +2,8 @@ import { Router } from 'express';
 import { validate } from '../middlewares/validate.middleware.js';
 import { requireHrAdmin } from '../middlewares/hrAdmin.middleware.js';
 import { uploadSingleFile } from '../middlewares/upload.middleware.js';
+import { employeeAccess } from '../middlewares/employeeAccess.middleware.js';
+import { singleImageUpload } from '../utils/imageUpload.js';
 // Schemas
 import {
   listDocumentsSchema,
@@ -23,6 +25,7 @@ import {
   uploadEmployeePhoto,
   getEmployeePhoto,
   uploadMyPhoto,
+  deleteMyPhoto,
   getMyPhoto,
   getOrgChartPhoto,
   uploadCompanyLogo,
@@ -53,7 +56,11 @@ router.post('/employee-photo', uploadSingleFile, validate(employeePhotoSchema), 
 // My photo (employee self-service — no HR admin required)
 // ---------------------------------------------------------------------------
 router.get('/my-photo', validate(myPhotoSchema), getMyPhoto); // [*] http://localhost:8000/documents/my-photo?card_no=100660.1
-router.post('/my-photo', uploadSingleFile, validate(myPhotoSchema), uploadMyPhoto); // [*] http://localhost:8000/documents/my-photo?card_no=100660.1  Body (form-data): file=<image>
+// Writes require the login token of that card (or an HR admin's); the gate runs
+// before the upload so an unauthorised 5 MB body is never buffered. JPEG/PNG
+// only, checked by magic bytes; >5 MB → 413, other types → 415.
+router.post('/my-photo', employeeAccess({ strict: true }), singleImageUpload(5 * 1024 * 1024), validate(myPhotoSchema), uploadMyPhoto); // [x] POST /documents/my-photo?card_no=100660.1  Bearer <session_token>  Body (form-data): file=<jpeg|png>
+router.delete('/my-photo', employeeAccess({ strict: true }), validate(myPhotoSchema), deleteMyPhoto); // [x] DELETE /documents/my-photo?card_no=100660.1  Bearer <session_token>
 
 // ---------------------------------------------------------------------------
 // Org chart photo (same-branch peer — no HR admin required, but scoped)
