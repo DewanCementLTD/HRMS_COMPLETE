@@ -1086,15 +1086,39 @@ export const getPayslip = async (compc, empcode, period, { finalOnly = false } =
     const dedCal = deductions.reduce((s, d) => s + d.cal, 0);
     const net = master.net_pay !== null ? master.net_pay : master.total_earning - dedThis;
 
+    // Outstanding = loan amount minus everything recovered so far (HR_LOAN_RECOVERY),
+    // per loan document. Columns: [0] desc, [1] outstanding, [2] doc#.
+    // B.UNIT_ID(+) keeps loans with no recovery yet (a plain "=" there turns the
+    // outer join into an inner join and drops them).
     const loanRes = await connection.execute(
-      `SELECT NVL(t.LOAN_DESC,'Loan'), NVL(l.LOAN_AMT,0) - NVL(l.LOAN_RECOVER,0)
-       FROM HR_LOAN_MST l LEFT JOIN HR_LOAN_TYPE t ON t.LOAN_CD = l.LOAN_CD
-       WHERE (l.OLD_EMPCODE = :e OR l.OLD_EMPCODE = :ec) AND (:u IS NULL OR l.UNIT_ID = :u)
-         AND NVL(l.LOAN_AMT,0) - NVL(l.LOAN_RECOVER,0) > 0`,
+      `select ded_desc, outstanding, doc#
+  from (select a.unit_id,
+               a.old_empcode,
+               a.doc#,
+               a.loan_cd,
+               DED_DESC,
+               sum(loan_amt) - sum(nvl(recoverd_amt, 0)) outstanding
+          from hr_loan_mst a,
+               (select doc#, UNIT_ID, sum(RECOVERD_AMT) recoverd_amt
+                  from HR_LOAN_RECOVERY
+                 group by doc#, UNIT_ID) b,
+               hr_deduction c
+         where a.doc# = b.doc#(+)
+           and a.loan_cd = c.ded_cd
+           AND A.UNIT_ID = B.UNIT_ID(+)
+           AND a.old_empcode IN (:e, :ec)
+           AND (:u IS NULL OR a.unit_id = :u)
+         group by a.unit_id, a.old_empcode, a.doc#, a.loan_cd, DED_DESC)
+ where outstanding > 0
+ order by doc#`,
       { e: key, ec: String(empcode), u },
       { outFormat: OUT_ARRAY }
     );
-    const loans = (loanRes.rows ?? []).map((r) => ({ loan_desc: trimOrEmpty(r[0]) || "Loan", balance: Number(r[1] || 0) }));
+    const loans = (loanRes.rows ?? []).map((r) => ({
+      loan_desc: trimOrEmpty(r[0]) || "Loan",
+      balance: Number(r[1] || 0),
+      doc_no: r[2] !== null && r[2] !== undefined ? String(r[2]) : "",
+    }));
 
     return {
       header: {
