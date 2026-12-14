@@ -1086,12 +1086,10 @@ export const getPayslip = async (compc, empcode, period, { finalOnly = false } =
     const dedCal = deductions.reduce((s, d) => s + d.cal, 0);
     const net = master.net_pay !== null ? master.net_pay : master.total_earning - dedThis;
 
-    // Outstanding = loan amount minus everything recovered so far (HR_LOAN_RECOVERY),
-    // per loan document. Columns: [0] desc, [1] outstanding, [2] doc#.
-    // B.UNIT_ID(+) keeps loans with no recovery yet (a plain "=" there turns the
-    // outer join into an inner join and drops them).
+    // Remaining loan balance per loan document. Columns:
+    // [0] unit_id, [1] old_empcode, [2] 'Doc # n', [3] ded_desc, [4] outstanding.
     const loanRes = await connection.execute(
-      `select ded_desc, outstanding, doc#
+      `select unit_id, old_empcode, 'Doc # ' || doc# doc#, ded_desc, outstanding
   from (select a.unit_id,
                a.old_empcode,
                a.doc#,
@@ -1105,19 +1103,17 @@ export const getPayslip = async (compc, empcode, period, { finalOnly = false } =
                hr_deduction c
          where a.doc# = b.doc#(+)
            and a.loan_cd = c.ded_cd
-           AND A.UNIT_ID = B.UNIT_ID(+)
-           AND a.old_empcode IN (:e, :ec)
-           AND (:u IS NULL OR a.unit_id = :u)
+           AND A.UNIT_ID = B.UNIT_ID AND a.old_empcode =  :e
          group by a.unit_id, a.old_empcode, a.doc#, a.loan_cd, DED_DESC)
- where outstanding > 0
- order by doc#`,
-      { e: key, ec: String(empcode), u },
+ where outstanding > 0`,
+      // Only :e is in the SQL; passing unused bind names raises ORA-01036.
+      { e: key },
       { outFormat: OUT_ARRAY }
     );
     const loans = (loanRes.rows ?? []).map((r) => ({
-      loan_desc: trimOrEmpty(r[0]) || "Loan",
-      balance: Number(r[1] || 0),
-      doc_no: r[2] !== null && r[2] !== undefined ? String(r[2]) : "",
+      loan_desc: trimOrEmpty(r[3]) || "Loan",
+      balance: Number(r[4] || 0),
+      doc_no: trimOrEmpty(r[2]),
     }));
 
     return {
