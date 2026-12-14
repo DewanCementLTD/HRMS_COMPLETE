@@ -25,7 +25,9 @@ export const getLeaveTypes = async (req, res, next) => {
   try {
     const { card_no } = res.locals.validated.params;
     const items = await getLeaveTypesData(card_no);
-    res.json({ items });
+    // `items` is what installed builds read; `body.items` is the same list in
+    // the envelope the ported (DCL) screens read.
+    res.json({ items, body: { items } });
   } catch (err) {
     next(err);
   }

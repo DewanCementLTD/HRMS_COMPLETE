@@ -273,7 +273,7 @@ export const saveAttendanceOriginPoint = async (card_no, latitude, longitude, ac
 // points inside a session's window, so this is belt-and-braces for rows
 // synced before that fix shipped, and for an employee with no check-in that
 // day at all (window is null -> no points, matching the summary endpoint).
-export const getLocationHistory = async (card_no, date) => {
+export const getLocationHistory = async (card_no, date, maxPoints = null) => {
   let connection;
   try {
     connection = await getDirectConnection();
@@ -331,7 +331,8 @@ export const getLocationHistory = async (card_no, date) => {
     return {
       "card_no": card,
       "date": date,
-      "points": res,
+      // Oldest first; the self-view caps a day at maxPoints (the earliest kept).
+      "points": maxPoints ? res.slice(0, maxPoints) : res,
     };
   } finally {
     await connection?.close();

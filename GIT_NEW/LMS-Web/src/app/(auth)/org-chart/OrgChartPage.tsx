@@ -8,10 +8,10 @@ import { PageHeader } from "@/components/layout/PageHeader";
 import { Spinner } from "@/components/ui/Spinner";
 import { fetchCompanyOrgChart, fetchBranchOrgChart, type OrgChartNode } from "@/services/orgChartService";
 import { employeePhotoUrl, orgChartPhotoUrl } from "@/services/documentService";
-import { buildOrgTree, computeInitialExpanded, allNodeIds, matchVisibleSet, type OrgTreeNode } from "./buildOrgTree";
+import { buildOrgTree, computeInitialExpanded, allNodeIds, searchLineage, type OrgTreeNode } from "./buildOrgTree";
 import { buildDeptColorMap } from "./deptColors";
 import { OrgChartTree, deptGroupKey } from "./OrgChartTree";
-import { OrgChartFilters } from "./OrgChartFilters";
+import { OrgChartFilters, ALL_COMPANIES } from "./OrgChartFilters";
 import { OrgChartPrintView } from "./OrgChartPrintView";
 import { ScaledContent, type Size } from "./ScaledContent";
 
@@ -41,7 +41,11 @@ export default function OrgChartPage() {
   const { user, activeCompany, activeBranch, switchCompany, switchBranch } = useAuth();
   const isHrAdmin = Boolean(user?.hr_admin);
 
-  const [nodes, setNodes] = useState<OrgChartNode[]>([]);
+  const [rawNodes, setRawNodes] = useState<OrgChartNode[]>([]);
+  // Group view: every company the HR user has rights to, in one chart, so
+  // reporting lines that cross companies connect.
+  const [allCompanies, setAllCompanies] = useState(false);
+  const groupView = isHrAdmin && allCompanies && (user?.company_list?.length ?? 0) > 1;
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [selectedDept, setSelectedDept] = useState("");
@@ -58,31 +62,76 @@ export default function OrgChartPage() {
     setError(null);
     try {
       const res = isHrAdmin
-        ? await fetchCompanyOrgChart(user.card_no, activeCompany || undefined, activeBranch || undefined)
+        ? groupView
+          ? await fetchCompanyOrgChart(user.card_no)
+          : await fetchCompanyOrgChart(user.card_no, activeCompany || undefined, activeBranch || undefined)
         : await fetchBranchOrgChart(user.card_no);
-      setNodes(res.items || []);
+      setRawNodes(res.items || []);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Failed to load org chart");
     } finally {
       setLoading(false);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user?.card_no, isHrAdmin, activeCompany, activeBranch]);
+  }, [user?.card_no, isHrAdmin, activeCompany, activeBranch, groupView]);
 
   useEffect(() => { load(); }, [load]);
 
+  // In the group view department codes repeat across companies, so they are
+  // keyed per company and labelled with it. Guest officers (outside the
+  // loaded set) get a label saying where they sit.
+  const viewUnit = isHrAdmin ? activeCompany || user?.selected_company?.code : rawNodes.find((n) => !n.external)?.unit_id;
+  const nodes = useMemo(
+    () => rawNodes.map((n) => {
+      const m = groupView
+        ? { ...n, dept_no: n.dept_no ? `${n.unit_id}:${n.dept_no}` : null, department: n.department ? `${n.department} · ${n.company_name ?? n.unit_id}` : null }
+        : n;
+      if (!n.external) return m;
+      const otherCompany = groupView || String(n.unit_id) !== String(viewUnit ?? "");
+      return { ...m, guest_label: (otherCompany ? n.company_name : isHrAdmin ? n.branch_name : n.department) || n.unit_id };
+    }),
+    [rawNodes, groupView, viewUnit, isHrAdmin]
+  );
+  const staff = useMemo(() => nodes.filter((n) => !n.external), [nodes]);
+
   const departments = useMemo(() => {
     const seen = new Map<string, string>();
-    for (const n of nodes) if (n.dept_no && !seen.has(n.dept_no)) seen.set(n.dept_no, n.department || n.dept_no);
+    for (const n of staff) if (n.dept_no && !seen.has(n.dept_no)) seen.set(n.dept_no, n.department || n.dept_no);
     return [...seen.entries()].map(([code, name]) => ({ code, name })).sort((a, b) => a.name.localeCompare(b.name));
-  }, [nodes]);
+  }, [staff]);
 
   // The department filter removes everyone outside the department (same as a
   // branch switch); a stale selection from another company/branch is ignored.
+  // A reporting officer outside the department stays as a guest card so the
+  // department's line still hangs from them.
   const activeDept = departments.some((d) => d.code === selectedDept) ? selectedDept : "";
+  const deptNodes = useMemo(() => {
+    if (!activeDept) return nodes;
+    const inDept = nodes.filter((n) => !n.external && n.dept_no === activeDept);
+    const ids = new Set(inDept.map((n) => n.empcode));
+    const byId = new Map(nodes.map((n) => [n.empcode, n]));
+    const guests = new Map<string, OrgChartNode>();
+    for (const n of inDept) {
+      const m = n.rpt_officer?.trim();
+      if (!m || ids.has(m) || guests.has(m)) continue;
+      const g = byId.get(m);
+      if (g) guests.set(m, { ...g, rpt_officer: null, external: true, guest_label: g.guest_label ?? g.department ?? undefined });
+    }
+    return [...inDept, ...guests.values()];
+  }, [nodes, activeDept]);
+
+  // Search keeps only the matched people and their line — managers above and
+  // the whole team below; the matches render normally, their line is dimmed.
+  const lineage = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return null;
+    return searchLineage(deptNodes, (n) =>
+      Boolean(n.name?.toLowerCase().includes(q) || n.empcode?.toLowerCase().includes(q))
+    );
+  }, [search, deptNodes]);
   const shownNodes = useMemo(
-    () => (activeDept ? nodes.filter((n) => n.dept_no === activeDept) : nodes),
-    [nodes, activeDept]
+    () => (lineage ? deptNodes.filter((n) => lineage.keep.has(n.empcode)) : deptNodes),
+    [deptNodes, lineage]
   );
 
   const roots = useMemo(() => buildOrgTree(shownNodes), [shownNodes]);
@@ -114,18 +163,11 @@ export default function OrgChartPage() {
 
   const deptColors = useMemo(() => buildDeptColorMap(nodes.map((n) => n.dept_no || "")), [nodes]);
 
-  // Search: matches + their manager chains render normally and are
-  // force-expanded; everything else is dimmed, not removed.
-  const visibleSet = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    if (!q) return null;
-    return matchVisibleSet(shownNodes, (n) =>
-      Boolean(n.name?.toLowerCase().includes(q) || n.empcode?.toLowerCase().includes(q))
-    );
-  }, [search, shownNodes]);
+  // While searching, the whole line is opened so the matches and their teams show.
+  const visibleSet = lineage?.matches ?? null;
   const effectiveExpanded = useMemo(
-    () => (visibleSet ? new Set([...expanded, ...visibleSet]) : expanded),
-    [expanded, visibleSet]
+    () => (lineage ? new Set([...expanded, ...lineage.keep]) : expanded),
+    [expanded, lineage]
   );
 
   const photoUrlFor = useCallback(
@@ -165,9 +207,14 @@ export default function OrgChartPage() {
   const branchesForCompany = (user?.branch_list ?? []).filter(
     (b) => !activeCompany || !b.compc || String(b.compc) === String(activeCompany)
   );
-  const companyName = (isHrAdmin ? user?.selected_company?.name : null) || nodes[0]?.company_name || "Organization";
-  const branchName = isHrAdmin ? (activeBranch ? user?.selected_branch?.name : "All Branches") : nodes[0]?.department || undefined;
-  const compc = isHrAdmin ? activeCompany || user?.selected_company?.code : nodes[0]?.unit_id;
+  const companyName = groupView
+    ? "All Companies"
+    : (isHrAdmin ? user?.selected_company?.name : null) || staff[0]?.company_name || "Organization";
+  const headcount = shownNodes.filter((n) => !n.external).length;
+  const branchName = groupView
+    ? `${user?.company_list.length} companies`
+    : isHrAdmin ? (activeBranch ? user?.selected_branch?.name : "All Branches") : staff[0]?.department || undefined;
+  const compc = groupView ? undefined : isHrAdmin ? activeCompany || user?.selected_company?.code : staff[0]?.unit_id;
   const deptName = departments.find((d) => d.code === activeDept)?.name;
 
   const noLine = roots.filter((r) => r.children.length === 0).length;
@@ -188,9 +235,11 @@ export default function OrgChartPage() {
             isHrAdmin={isHrAdmin}
             companies={user?.company_list || []}
             branches={branchesForCompany}
-            activeCompany={activeCompany}
+            activeCompany={groupView ? ALL_COMPANIES : activeCompany}
             activeBranch={activeBranch}
             onCompanyChange={(code) => {
+              if (code === ALL_COMPANIES) { setAllCompanies(true); return; }
+              setAllCompanies(false);
               const c = user?.company_list.find((x) => x.code === code);
               if (c) switchCompany(c);
             }}
@@ -209,7 +258,7 @@ export default function OrgChartPage() {
 
           {!loading && !error && shownNodes.length > 0 && (
             <div className="flex flex-wrap items-center gap-2">
-              <Stat label="employees" value={shownNodes.length} />
+              <Stat label="employees" value={headcount} />
               {!activeDept && <Stat label="departments" value={departments.length} />}
               <Stat label="levels" value={depthOf(roots)} />
               {noLine > 0 && <Stat label="without reporting officer" value={noLine} />}
@@ -262,7 +311,7 @@ export default function OrgChartPage() {
                     companyName={companyName}
                     compc={compc}
                     subtitle={branchName}
-                    total={shownNodes.length}
+                    total={headcount}
                     {...treeProps}
                     expanded={effectiveExpanded}
                     onToggleExpand={toggleExpand}
@@ -282,7 +331,7 @@ export default function OrgChartPage() {
           companyName={companyName}
           compc={compc}
           subtitle={branchName}
-          total={shownNodes.length}
+          total={headcount}
           filterCaption={[deptName, search.trim() ? `"${search.trim()}"` : ""].filter(Boolean).join(" · ") || undefined}
           {...treeProps}
           expanded={effectiveExpanded}

@@ -13,6 +13,10 @@ export interface OrgChartNode {
   company_name: string | null;
   location: string | null;
   branch_name: string | null;
+  /** A reporting officer from outside the loaded set, shown only to keep the line intact. */
+  external?: boolean;
+  /** Client-side: where a guest officer sits (company, department or branch). */
+  guest_label?: string;
 }
 
 export const fetchCompanyOrgChart = (adminCardNo: string, compc?: string, brnch?: string) => {

@@ -121,22 +121,44 @@ export const updatePassword = async (req, res, next) => {
 // its own copy on the device only until this returns — the stored value is what
 // survives a reinstall or a new phone, so the response says plainly whether the
 // save landed.
+/**
+ * Validate and normalise an emergency contact. Returns { error } or
+ * { name, relation, phone }.
+ *
+ * Newer builds send `relationship` (and `relation`); older ones only
+ * `relation`, so the first non-blank wins. The phone may be E.164
+ * (+923001234567) or a local number (03001234567); spaces, dashes, dots and
+ * brackets are dropped, then 7-15 digits with an optional leading + remain.
+ */
+export const normaliseEmergencyContact = (body = {}) => {
+  const pick = (...vals) => vals.map((v) => String(v ?? "").trim()).find(Boolean) ?? "";
+  const name = pick(body.name);
+  const relation = pick(body.relationship, body.relation);
+  const rawPhone = pick(body.phone, body.phone_number);
+  const phone = rawPhone.replace(/[\s\-().]/g, "");
+
+  if (!name) return { error: "Contact name is required." };
+  if (name.length > 100) return { error: "Contact name must be at most 100 characters." };
+  if (relation.length > 50) return { error: "Relationship must be at most 50 characters." };
+  if (!phone) return { error: "A contact phone number is required." };
+  if (!/^\+?\d{7,15}$/.test(phone) || phone.length > 20) {
+    return { error: "Phone number must have 7 to 15 digits, optionally starting with +." };
+  }
+  return { name, relation, phone };
+};
+
 export const saveEmergencyContact = async (req, res, next) => {
   try {
     const { card_no } = res.locals.validated.params;
-    const body = res.locals.validated.body;
-    const relation = body.relation ?? body.relationship ?? "";
-    const phone = body.phone || body.phone_number || "";
-
-    if (!String(phone).trim()) {
-      return res
-        .status(400)
-        .json({ success: false, message: "A contact phone number is required." });
+    const checked = normaliseEmergencyContact(res.locals.validated.body);
+    if (checked.error) {
+      return res.status(400).json({ success: false, message: checked.error });
     }
+    const { name, relation, phone } = checked;
 
     const result = await saveEmergencyContactService(
       card_no,
-      body.name,
+      name,
       relation,
       phone,
     );
@@ -148,7 +170,7 @@ export const saveEmergencyContact = async (req, res, next) => {
       status: "SUCCESS",
       message: result.message,
       emergency_contact: {
-        name: body.name,
+        name,
         relation,
         relationship: relation,
         phone,

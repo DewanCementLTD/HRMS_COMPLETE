@@ -370,7 +370,7 @@ function downloadEmployeesCSV(
     "Department", "Designation", "Mobile", "Email", "Gender", "Status",
   ];
   const rows = employees.map((e) => [
-    e.empcode, e.name || "", e.fhname || "", e.card_no || "", e.atdtcard || "",
+    e.ydc_empcd || "", e.name || "", e.fhname || "", e.card_no || "", e.atdtcard || "",
     deptName(e.dept_no), desigName(e.desg_cd), e.mobile || "", e.email || "",
     sexLabel(e.sex), statusText(e.status),
   ]);
@@ -412,7 +412,7 @@ function downloadEmployeesPDF(
     landscape: true,
     columns: ["Code", "Name", "Father/Husband", "Card No", "Att. Card", "Department", "Designation", "Mobile", "Email", "Gender", "Status"],
     rows: employees.map((e) => [
-      e.empcode, e.name || "", e.fhname || "", e.card_no || "", e.atdtcard || "",
+      e.ydc_empcd || "", e.name || "", e.fhname || "", e.card_no || "", e.atdtcard || "",
       deptName(e.dept_no), desigName(e.desg_cd), e.mobile || "", e.email || "",
       sexLabel(e.sex), statusText(e.status),
     ]),
@@ -1142,7 +1142,7 @@ export default function HRMSPage() {
                           </div>
                         </td>
                         <td className="px-4 py-3 text-sm text-gray-600">
-                          {emp.empcode}
+                          {emp.ydc_empcd || "-"}
                         </td>
                         <td className="px-4 py-3 text-sm text-gray-600">
                           {emp.atdtcard || emp.card_no || "-"}
@@ -1766,6 +1766,15 @@ export default function HRMSPage() {
                 onChange={(e) => updateField("atdtcard", e.target.value)}
                 placeholder="Card number"
               />
+              {isEdit && (
+                <Input
+                  label="Cadre"
+                  value={ctrl.selectedEmployee?.grade_cd || ""}
+                  placeholder="—"
+                  readOnly
+                  disabled
+                />
+              )}
               <Input
                 label="Date of Appointment *"
                 type="date"
@@ -2023,6 +2032,15 @@ export default function HRMSPage() {
                 onChange={(e) => updateField("ntn", e.target.value)}
                 placeholder="National Tax Number"
               />
+              {isEdit && (
+                <Input
+                  label="EOBI #"
+                  value={ctrl.selectedEmployee?.eobi_no || ""}
+                  placeholder="—"
+                  readOnly
+                  disabled
+                />
+              )}
               <Select
                 label="HR Admin"
                 options={hrAdminOptions}

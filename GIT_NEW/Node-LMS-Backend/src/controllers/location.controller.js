@@ -82,6 +82,24 @@ export const locationHistory = async (req, res, next) => {
   }
 };
 
+// GET /auth/location/my-history/:card_no — the employee's own trail for one
+// day, oldest first, at most MY_HISTORY_MAX_POINTS points. Empty `points`, not
+// 404, when there are none.
+const MY_HISTORY_MAX_POINTS = 2000;
+export const myLocationHistory = async (req, res, next) => {
+  try {
+    const { card_no } = res.locals.validated.params;
+    const { date } = res.locals.validated.query;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(Date.parse(`${date}T00:00:00Z`))) {
+      return res.status(400).json({ detail: 'date must be in YYYY-MM-DD format' });
+    }
+    const body = await getLocationHistory(card_no, date, MY_HISTORY_MAX_POINTS);
+    res.json({ body });
+  } catch (err) {
+    next(err);
+  }
+};
+
 export const locationSummary = async (req, res, next) => {
   try {
     const { date, admin_card_no, compc, brnch } = res.locals.validated.query;

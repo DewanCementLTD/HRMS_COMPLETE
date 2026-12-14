@@ -15,6 +15,9 @@ function Field({ icon: Icon, children }: { icon: React.ElementType; children: Re
   );
 }
 
+/** Company select value for the group view across every allowed company. */
+export const ALL_COMPANIES = "__all";
+
 export function OrgChartFilters({
   isHrAdmin, companies, branches, activeCompany, activeBranch,
   onCompanyChange, onBranchChange,
@@ -41,11 +44,12 @@ export function OrgChartFilters({
       {isHrAdmin && companies.length > 0 && (
         <Field icon={Building2}>
           <select className={SELECT} value={activeCompany} onChange={(e) => onCompanyChange(e.target.value)}>
+            {companies.length > 1 && <option value={ALL_COMPANIES}>All Companies</option>}
             {companies.map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}
           </select>
         </Field>
       )}
-      {isHrAdmin && (
+      {isHrAdmin && activeCompany !== ALL_COMPANIES && (
         <Field icon={MapPin}>
           <select className={SELECT} value={activeBranch} onChange={(e) => onBranchChange(e.target.value)}>
             <option value="">All Branches</option>

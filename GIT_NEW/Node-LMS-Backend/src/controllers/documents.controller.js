@@ -27,6 +27,8 @@ import {
   setCompanyLogo,
   getCompanyLogoAbs,
   empcodeForCard,
+  profilePictureUrl,
+  clearEmployeePhoto,
 } from '../services/documents.service.js';
 
 // Extensions we allow HR to upload.
@@ -187,30 +189,50 @@ export const getEmployeePhoto = async (req, res, next) => {
 };
 
 // POST /documents/my-photo — an employee uploads their OWN profile photo.
+//
+// The route runs employeeAccess (token card = card_no, or HR admin) and
+// singleImageUpload (JPEG/PNG by magic bytes, 5 MB) first, so by here the file
+// is a real JPEG or PNG and req.file.imageExt says which. Written where HR's
+// photo upload writes it (EMP_PHOTOS/<empcode>.<ext>, HR_EMP_MASTER.PATH), so
+// GET /auth/profile-picture/{card} serves it unchanged.
 export const uploadMyPhoto = async (req, res, next) => {
   try {
     const { card_no } = res.locals.validated.query;
     const empcode = await empcodeForCard(card_no);
     if (!empcode) {
-      return res.status(404).json({ detail: 'Employee not found' });
+      return res.status(404).json({ success: false, detail: 'Employee not found' });
     }
-    if (!req.file) {
-      return res.status(400).json({ detail: 'file is required' });
-    }
-    const ext = extOf(req.file.originalname);
-    if (!PHOTO_EXT.has(ext)) {
-      return res.status(400).json({ detail: 'Photo must be an image (png/jpg/webp/gif)' });
-    }
-    const t = employeePhotoTarget(empcode, ext);
+    const t = employeePhotoTarget(empcode, req.file.imageExt);
     try {
       fs.mkdirSync(t.abs_dir, { recursive: true });
       removeOtherVariants(PHOTO_EXT, (e) => employeePhotoTarget(empcode, e), t.abs_path);
       fs.writeFileSync(t.abs_path, req.file.buffer);
     } catch (e) {
-      return res.status(500).json({ detail: `Failed to save photo: ${e.message ?? e}` });
+      logger.error({ err: e }, `[PHOTO] failed to write photo for ${empcode}`);
+      return res.status(500).json({ success: false, detail: 'Failed to save photo' });
     }
     await setEmployeePhotoPath(empcode, t.rel_path);
-    res.json({ status: 'success' });
+    res.json({
+      status: 'success', // what the web profile page has always read
+      success: true,
+      profile_picture_url: profilePictureUrl(card_no, t.abs_path),
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
+// DELETE /documents/my-photo — remove the employee's own photo. Afterwards
+// GET /auth/profile-picture/{card} answers 404 and the app shows initials.
+export const deleteMyPhoto = async (req, res, next) => {
+  try {
+    const { card_no } = res.locals.validated.query;
+    const empcode = await empcodeForCard(card_no);
+    if (!empcode) {
+      return res.status(404).json({ success: false, detail: 'Employee not found' });
+    }
+    await clearEmployeePhoto(empcode);
+    res.json({ success: true });
   } catch (err) {
     next(err);
   }

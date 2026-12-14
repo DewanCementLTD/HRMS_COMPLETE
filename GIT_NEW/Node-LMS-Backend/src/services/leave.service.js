@@ -2,6 +2,7 @@ import { getDirectConnection } from '../config/database.js';
 
 import { logger } from '../utils/logger.js';
 import { getHalfDayWindow, hhmmToMinutes } from './workSchedule.service.js';
+import { isOdType } from '../utils/leaveTypeKind.js';
 const OUT_ARRAY = 4001; // oracledb.OUT_FORMAT_ARRAY
 
 // ---------------------------------------------------------------------------
@@ -41,19 +42,8 @@ const APPLYABLE_LEAVE_TYPE_PKS = [1, 2, 3];
 const isApplyableType = (t) =>
   t.is_od || APPLYABLE_LEAVE_TYPE_PKS.includes(Number(t.pk));
 
-// Mirrors _is_od_type: true when a leave code/description denotes "On Duty".
-const isOdType = (text) => {
-  const d = String(text ?? '').toUpperCase();
-  return (
-    d === 'OD' ||
-    /\bOD\b/.test(d) ||
-    /-\s*OD\b/.test(d) ||
-    /\bON\s*DUTY\b/.test(d) ||
-    /\bOFFICIAL\s*DUTY\b/.test(d) ||
-    /\bOUT\s*DOOR\b/.test(d) ||
-    /\bOUTDOOR\b/.test(d)
-  );
-};
+// isOdType (utils/leaveTypeKind.js): On/Official/Outdoor Duty and
+// Work-From-Home — unmetered types that never touch a balance.
 
 // Numeric prefix of a possibly dotted/company-qualified card string.
 const cardIntStr = (cardNo) => {
@@ -242,6 +232,8 @@ export const getLeaveTypesData = async (card_no) => {
         leave_type: t.code || String(t.pk),
         leave_type_pk: t.pk,
         leave_desc: t.desc,
+        /** Yearly allowance from LEAVE_TYPES (ENTITLEMENT, else ALLOWED); 0 when unset. */
+        entitlement: t.entitlement,
         balance: t.is_od ? 999 : balance - pending,
         /** Entitlement left before pending requests are taken off. */
         total_balance: t.is_od ? 999 : balance,
@@ -394,6 +386,7 @@ const findOverlappingApplication = async (connection, empFk, fromDate, toDate) =
 export const applyLeaveData = async (card_no, body) => {
   const {
     type: leaveTypeRaw,
+    leave_type_pk,
     leave_type_id,
     from_date,
     to_date: toDateIn,
@@ -441,16 +434,24 @@ export const applyLeaveData = async (card_no, body) => {
       hrs = 0;
     }
 
-    // ---- Resolve leave type: string-first rule — never int()-cast `type` ----
-    const effectiveType =
-      String(leaveTypeRaw ?? '').trim() ||
-      (leave_type_id !== null && leave_type_id !== undefined ? String(leave_type_id) : '');
+    // ---- Resolve leave type ----
+    // leave_type_pk (newer builds) names exactly one LEAVE_TYPES row and wins:
+    // codes repeat ("CL" is both type 1 and type 9), so a code alone can pick
+    // the wrong row. Older builds send `type` (code/description, string-first —
+    // never int()-cast) or leave_type_id; those keep working as before.
+    const hasPk = leave_type_pk !== null && leave_type_pk !== undefined;
+    const effectiveType = hasPk
+      ? String(leave_type_pk)
+      : String(leaveTypeRaw ?? '').trim() ||
+        (leave_type_id !== null && leave_type_id !== undefined ? String(leave_type_id) : '');
     if (!effectiveType) {
       return { status: 'error', message: 'Leave type is required' };
     }
 
     const types = await leaveTypesMeta(connection);
-    const resolvedType = matchLeaveType(types, effectiveType);
+    const resolvedType = hasPk
+      ? types.find((t) => String(t.pk) === effectiveType) ?? null
+      : matchLeaveType(types, effectiveType);
     if (!resolvedType) {
       return { status: 'error', message: `Unknown leave type: ${effectiveType}` };
     }
