@@ -25,7 +25,7 @@ export function NewUserModal({
 }) {
   const [usrid, setUsrid] = useState("");
   const [name, setName] = useState("");
-  const [password, setPassword] = useState("");
+  const [password, setPassword] = useState("abcd1234");
   const [mobile, setMobile] = useState("");
   const [ecode, setEcode] = useState("");
   const [ulevl, setUlevl] = useState<"M" | "U">("M");

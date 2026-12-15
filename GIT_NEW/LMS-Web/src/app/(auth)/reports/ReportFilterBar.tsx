@@ -104,6 +104,13 @@ function quickRange(kind: string): { from: string; to: string } | null {
   return null;
 }
 
+function selectedQuickRange(filters: ReportFilters): string {
+  return (["today", "month", "last", "cycle"] as const).find((kind) => {
+    const range = quickRange(kind);
+    return range !== null && range.from === filters.fromDate && range.to === filters.toDate;
+  }) ?? "";
+}
+
 /** The pay cycle containing today: 21st of last month to the 20th of this one. */
 function defaultCycle(): { fromDate: string; toDate: string } {
   const now = new Date();
@@ -496,7 +503,7 @@ function FilterRenderer({
       {keys.includes("dateRange") && (
         <>
           <Field label="Quick range">
-            <select className={selectCls} value=""
+            <select className={selectCls} value={selectedQuickRange(filters)}
               onChange={(e) => {
                 const r = quickRange(e.target.value);
                 if (r) { set("fromDate", r.from); set("toDate", r.to); }

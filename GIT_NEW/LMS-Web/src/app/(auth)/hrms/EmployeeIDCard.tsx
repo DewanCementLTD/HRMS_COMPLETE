@@ -77,8 +77,8 @@ export function CardFront({ c, adminCardNo }: { c: EmployeeCard; adminCardNo?: s
 
         <div className="mt-auto w-full">
           <div className="rounded-xl py-2.5 px-2 text-white shadow-md" style={{ background: BRAND_GRADIENT, ...PRINT_COLOR }}>
-            <p className="text-[9px] uppercase tracking-wider font-bold opacity-90">Card No</p>
-            <p className="text-[21px] font-extrabold font-mono leading-tight">{c.card_no || c.empcode}</p>
+            <p className="text-[9px] uppercase tracking-wider font-bold opacity-90">Employee Code</p>
+            <p className="text-[21px] font-extrabold font-mono leading-tight">{c.empcode}</p>
           </div>
           <p className="mt-2.5 text-[9px] uppercase tracking-[0.25em] text-indigo-400 font-bold">Employee ID Card</p>
         </div>

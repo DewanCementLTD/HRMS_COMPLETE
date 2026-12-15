@@ -18,6 +18,7 @@ import {
 } from "../utils/hrmsFilters.js";
 import { cleanHHMM, deriveRosterDay } from "../utils/rosterStatus.js";
 import { branchNameSql } from "../utils/branchName.js";
+import { hasYdcEmpcd, ydcEmpcdExpression } from "../utils/employeeSchema.js";
 import { requestDutyRosterBuild } from "./dutyRosterGen.service.js";
 
 import { logger } from '../utils/logger.js';
@@ -227,36 +228,13 @@ const hasInitPaswd = async (connection) => {
   return initPaswdColumn;
 };
 
-/**
- * YDC_EMPCD holds the employee code HR knows people by (R-41, N-83 …). Only
- * the YDC schema has the column, so every read checks for it once and falls
- * back to NULL elsewhere (sysnovix).
- */
-let ydcEmpcdColumn = null;
-const hasYdcEmpcd = async (connection) => {
-  if (ydcEmpcdColumn !== null) return ydcEmpcdColumn;
-  try {
-    const r = await connection.execute(
-      `SELECT COUNT(*) FROM USER_TAB_COLS
-        WHERE TABLE_NAME = 'HR_EMP_MASTER' AND COLUMN_NAME = 'YDC_EMPCD'`,
-      {},
-      { outFormat: OUT_ARRAY },
-    );
-    ydcEmpcdColumn = Number(r.rows?.[0]?.[0] ?? 0) > 0;
-  } catch {
-    ydcEmpcdColumn = false;
-  }
-  return ydcEmpcdColumn;
-};
-
 /** "<alias>.YDC_EMPCD AS YDC_EMPCD" where the column exists, else NULL. */
 const ydcEmpcdSql = async (connection, alias) =>
-  (await hasYdcEmpcd(connection)) ? `TRIM(${alias}.YDC_EMPCD) AS YDC_EMPCD` : "CAST(NULL AS VARCHAR2(100)) AS YDC_EMPCD";
+  `${await ydcEmpcdExpression(connection, alias)} AS YDC_EMPCD`;
 
 /**
- * Refuse a new employee whose mobile already belongs to someone else (login is
- * by mobile). The NIC is not checked: the same person may be re-hired or exist
- * in more than one company.
+ * Refuse a new employee whose mobile or NIC belongs to an active employee.
+ * Former employees can be rehired with the same identity details.
  *
  * Only enforced on create: the existing data already carries shared mobiles
  * (many of them card numbers parked in MOBILE#), so applying this to updates
@@ -273,7 +251,8 @@ const findDuplicateIdentity = async (connection, data) => {
   if (mobileKey.length >= 10) {
     const r = await connection.execute(
       `SELECT EMPCODE, NAME FROM HR_EMP_MASTER
-        WHERE SUBSTR(REGEXP_REPLACE(NVL(TO_CHAR("MOBILE#"), 'x'), '[^0-9]', ''), -10) = :k
+        WHERE (STATUS = 'A' OR STATUS IS NULL)
+          AND SUBSTR(REGEXP_REPLACE(NVL(TO_CHAR("MOBILE#"), 'x'), '[^0-9]', ''), -10) = :k
         FETCH FIRST 1 ROWS ONLY`,
       { k: mobileKey },
       { outFormat: OUT_OBJECT },
@@ -281,6 +260,22 @@ const findDuplicateIdentity = async (connection, data) => {
     const row = r.rows?.[0];
     if (row) {
       return `Mobile number ${data.mobile} is already used by ${String(row.NAME ?? '').trim()} (${row.EMPCODE}).`;
+    }
+  }
+
+  const nic = digits(data.nicno);
+  if (nic) {
+    const r = await connection.execute(
+      `SELECT EMPCODE, NAME FROM HR_EMP_MASTER
+        WHERE (STATUS = 'A' OR STATUS IS NULL)
+          AND REGEXP_REPLACE(NVL(TO_CHAR(NICNO), 'x'), '[^0-9]', '') = :nic
+        FETCH FIRST 1 ROWS ONLY`,
+      { nic },
+      { outFormat: OUT_OBJECT },
+    );
+    const row = r.rows?.[0];
+    if (row) {
+      return `CNIC ${data.nicno} is already used by ${String(row.NAME ?? '').trim()} (${row.EMPCODE}).`;
     }
   }
 

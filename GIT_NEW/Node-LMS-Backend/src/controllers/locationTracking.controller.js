@@ -10,7 +10,11 @@ const handleResult = (res, result) => {
 export const getTrackingSettings = async (req, res, next) => {
   try {
     const { emp_code } = res.locals.validated.params;
-    handleResult(res, await locationTrackingService.getTrackingSettings(emp_code));
+    const result = await locationTrackingService.getTrackingSettings(emp_code);
+    if (result.status === "error") {
+      return res.status(result.code || 400).json({ detail: result.message });
+    }
+    return res.json({ ...result.data, body: result.data });
   } catch (err) {
     next(err);
   }

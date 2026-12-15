@@ -4,6 +4,23 @@ export interface OrgTreeNode extends OrgChartNode {
   children: OrgTreeNode[];
 }
 
+const CADRE_ORDER = [
+  "SM-4", "SM-3", "SM-2", "SM-1",
+  "MM-4", "MM-3", "MM-2", "MM-1",
+  "JM-4", "JM-3", "JM-2", "JM-1",
+  "NM-4", "NM-3", "NM-2", "NM-1",
+  "WR-4", "WR-3", "WR-2", "WR-1",
+];
+const CADRE_RANK = new Map(CADRE_ORDER.map((cadre, index) => [cadre, index]));
+
+export function orgCadreRank(grade: string | null | undefined): number {
+  return CADRE_RANK.get(grade?.trim().toUpperCase() ?? "") ?? CADRE_ORDER.length;
+}
+
+export function compareOrgCadre(a: OrgChartNode, b: OrgChartNode): number {
+  return orgCadreRank(a.grade_cd) - orgCadreRank(b.grade_cd) || a.name.localeCompare(b.name);
+}
+
 /**
  * Converts the flat parent-pointer list (rpt_officer -> manager's empcode)
  * into a forest. A node becomes a root when it has no rpt_officer, is its
@@ -46,6 +63,8 @@ export function buildOrgTree(flat: OrgChartNode[]): OrgTreeNode[] {
     byId.get(parentId)!.children.push(node);
   }
 
+  for (const node of byId.values()) node.children.sort(compareOrgCadre);
+  roots.sort(compareOrgCadre);
   return roots;
 }
 

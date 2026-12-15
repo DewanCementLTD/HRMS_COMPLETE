@@ -12,6 +12,7 @@ import {
   addDaysYmd,
   utcNaiveToLocalYmd,
 } from "./sessionWindow.service.js";
+import { loadEmployeeTrackingSetting } from "./locationTracking.service.js";
 
 // Format a Date's components (local or UTC) as a naive Oracle timestamp string
 // "YYYY-MM-DD HH24:MI:SS.FF6" — no timezone, matching Python's naive datetime.
@@ -67,9 +68,9 @@ const resolveRecordedAt = (recorded_at) => {
  * inside — checked-in, and before checkout / the shift-end+grace cutoff — so
  * a point synced days late still lands on the day it was recorded, and a
  * point outside every session (no check-in that day, after checkout, past
- * cutoff) is never stored at all. Always returns HTTP 200 either way: the app
- * treats any non-200 as "retry forever", so an out-of-window point is
- * reported via `discarded`, never a per-point status the app would loop on.
+ * cutoff) is never stored at all. If every submitted point falls outside an
+ * active session, the controller returns a conflict rather than success.
+ * `inserted` and `discarded` distinguish committed points from rejected ones.
  */
 export const batchInsertLocations = async (card_no, locations) => {
   if (!Array.isArray(locations) || locations.length === 0) {
@@ -85,6 +86,18 @@ export const batchInsertLocations = async (card_no, locations) => {
 
   try {
     connection = await getDirectConnection();
+
+    const employee = await loadEmployeeTrackingSetting(connection, card_no);
+    if (!employee) {
+      const error = new Error(`Employee ${card_no} was not found`);
+      error.statusCode = 404;
+      throw error;
+    }
+    if (String(employee.track_location ?? 'N').trim().toUpperCase() !== 'Y') {
+      const error = new Error('Location tracking is disabled for this employee');
+      error.statusCode = 403;
+      throw error;
+    }
 
     const windowsFor = async (ymd) => {
       if (windowsCache.has(ymd)) return windowsCache.get(ymd);
@@ -174,7 +187,11 @@ export const batchInsertLocations = async (card_no, locations) => {
       }
     }
 
-    logger.error({ err }, "[LOCATION] Batch insert error");
+    if (err.statusCode) {
+      logger.warn(`[LOCATION] card=${card_no} batch rejected: ${err.message}`);
+    } else {
+      logger.error({ err }, "[LOCATION] Batch insert error");
+    }
     throw err;
   } finally {
     if (connection) {

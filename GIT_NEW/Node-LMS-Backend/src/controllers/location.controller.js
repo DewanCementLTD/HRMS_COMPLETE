@@ -38,11 +38,8 @@ const locationBatchEnforceToken = () =>
 // success → { body: { inserted: <count>, discarded: <count> } },
 // error → 500 { detail: <msg> }.
 //
-// Always 200 on a processed request, even when every point was discarded for
-// falling outside its session window (no check-in that day / after checkout /
-// past the shift-end+grace cutoff) — the app retries anything but 200
-// forever, and an out-of-window point must never be retried. `inserted` keeps
-// its original meaning; `discarded` is additive.
+// The service commits before returning. A batch with no stored points is
+// rejected with a non-2xx response so the client cannot mistake it for success.
 export const locationBatch = async (req, res) => {
   try {
     const { card_no, locations } = res.locals.validated.body;
@@ -65,9 +62,14 @@ export const locationBatch = async (req, res) => {
     }
 
     const { inserted, discarded } = await batchInsertLocations(card_no, locations);
+    if (locations.length > 0 && inserted === 0) {
+      const detail = 'No location points were stored: no point matched an active check-in session.';
+      logger.warn(`[LOCATION_BATCH] card_no=${card_no} rejected inserted=0 discarded=${discarded}`);
+      return res.status(409).json({ detail, body: { inserted, discarded } });
+    }
     return res.json({ body: { inserted, discarded } });
   } catch (e) {
-    return res.status(500).json({ detail: String(e.message ?? e) });
+    return res.status(e.statusCode || 500).json({ detail: String(e.message ?? e) });
   }
 };
 
