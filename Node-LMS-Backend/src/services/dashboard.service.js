@@ -2,10 +2,12 @@ import { getDirectConnection } from '../config/database.js';
 
 import { logger } from '../utils/logger.js';
 import { BRANCH_NAME_QUERY } from '../utils/branchName.js';
+import { ydcEmpcdExpression } from '../utils/employeeSchema.js';
 export const getDashboardData = async (card_no) => {
   let connection;
   try {
     connection = await getDirectConnection();
+    const ydcEmpcd = await ydcEmpcdExpression(connection, 'h');
 
     // Step 1: core employee record — mirrors FastAPI's get_dashboard in
     // repositories/user_repository.py: raw DEPT_NO/DESG_CD codes, HOD1
@@ -17,6 +19,8 @@ export const getDashboardData = async (card_no) => {
         `SELECT h.EMPCODE AS "emp_pk",
        TO_CHAR(h.old_empcode) AS "card_no",
        h."ATDTCARD#" AS "emp_no",
+       ${ydcEmpcd} AS "ydc_empcd",
+       TRIM(TO_CHAR(h.GRADE_CD)) AS "cadre",
        h.NAME AS "emp_name",
        TO_CHAR(h.DTOFAPPT, 'YYYY-MM-DD') AS "date_of_join",
        h.NICNO AS "nic_no",
@@ -43,6 +47,8 @@ export const getDashboardData = async (card_no) => {
             h.EMPCODE                              AS "emp_pk",
             h."ATDTCARD#"                          AS "card_no",
             h."ATDTCARD#"                          AS "emp_no",
+            ${ydcEmpcd}                            AS "ydc_empcd",
+            TRIM(TO_CHAR(h.GRADE_CD))             AS "cadre",
             h.NAME                                 AS "emp_name",
             TO_CHAR(h.DTOFAPPT, 'YYYY-MM-DD')      AS "date_of_join",
             h.NICNO                                AS "nic_no",

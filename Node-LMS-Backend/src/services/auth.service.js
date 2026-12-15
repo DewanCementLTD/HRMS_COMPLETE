@@ -5,6 +5,7 @@ import { issueEmployeeToken, employeeSessionDays } from './employeeSession.servi
 import { getWorkSchedule } from './workSchedule.service.js';
 import { isActiveStatus, LEFT_EMPLOYEE_MESSAGE } from '../utils/employeeStatus.js';
 import { branchNameSql } from '../utils/branchName.js';
+import { ydcEmpcdExpression } from '../utils/employeeSchema.js';
 import { MOBILE_EMP_CODE } from '../config/tenant.js';
 import { photoAbsFromStoredPath, profilePictureUrl } from './documents.service.js';
 const OBJ = { outFormat: 4002 };
@@ -469,13 +470,16 @@ export const getProfile = async (card_no) => {
   let connection;
   try {
     connection = await getDirectConnection();
+    const ydcEmpcd = await ydcEmpcdExpression(connection, 'ym');
     const sql = `
       SELECT TO_CHAR(h.OLD_EMPCODE) AS "card_no",
        h.OLD_EMPCODE AS "empcode",
        ${MOBILE_EMP_CODE === 'atdtcard'
     ? `COALESCE(TRIM(h."ATDTCARD#"), TO_CHAR(h.EMPNO), h.OLD_EMPCODE)`
     : `NVL(TO_CHAR(h.EMPNO), h.OLD_EMPCODE)`} AS "emp_no",
-       TRIM(h."ATDTCARD#") AS "ydc_empcd",
+       (SELECT MAX(${ydcEmpcd}) FROM HR_EMP_MASTER ym
+         WHERE ym.OLD_EMPCODE = h.OLD_EMPCODE AND ym.UNIT_ID = h.UNIT_ID) AS "ydc_empcd",
+       TRIM(TO_CHAR(h.GRADE_CD)) AS "cadre",
        TO_CHAR(h.DTOFCONFIRM, 'YYYY-MM-DD') AS "confirmation_date",
        h.NAME AS "emp_name",
        -- h.USER_PASWD                               AS "password",

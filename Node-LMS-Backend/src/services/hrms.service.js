@@ -18,6 +18,7 @@ import {
 } from "../utils/hrmsFilters.js";
 import { cleanHHMM, deriveRosterDay } from "../utils/rosterStatus.js";
 import { branchNameSql } from "../utils/branchName.js";
+import { hasYdcEmpcd, ydcEmpcdExpression } from "../utils/employeeSchema.js";
 import { requestDutyRosterBuild } from "./dutyRosterGen.service.js";
 
 import { logger } from '../utils/logger.js';
@@ -227,31 +228,9 @@ const hasInitPaswd = async (connection) => {
   return initPaswdColumn;
 };
 
-/**
- * YDC_EMPCD holds the employee code HR knows people by (R-41, N-83 …). Only
- * the YDC schema has the column, so every read checks for it once and falls
- * back to NULL elsewhere (sysnovix).
- */
-let ydcEmpcdColumn = null;
-const hasYdcEmpcd = async (connection) => {
-  if (ydcEmpcdColumn !== null) return ydcEmpcdColumn;
-  try {
-    const r = await connection.execute(
-      `SELECT COUNT(*) FROM USER_TAB_COLS
-        WHERE TABLE_NAME = 'HR_EMP_MASTER' AND COLUMN_NAME = 'YDC_EMPCD'`,
-      {},
-      { outFormat: OUT_ARRAY },
-    );
-    ydcEmpcdColumn = Number(r.rows?.[0]?.[0] ?? 0) > 0;
-  } catch {
-    ydcEmpcdColumn = false;
-  }
-  return ydcEmpcdColumn;
-};
-
 /** "<alias>.YDC_EMPCD AS YDC_EMPCD" where the column exists, else NULL. */
 const ydcEmpcdSql = async (connection, alias) =>
-  (await hasYdcEmpcd(connection)) ? `TRIM(${alias}.YDC_EMPCD) AS YDC_EMPCD` : "CAST(NULL AS VARCHAR2(100)) AS YDC_EMPCD";
+  `${await ydcEmpcdExpression(connection, alias)} AS YDC_EMPCD`;
 
 /**
  * Refuse a new employee whose mobile or NIC belongs to an active employee.

@@ -22,34 +22,45 @@ const latestSessionWindow = async (cardNo) => {
   return getLatestSessionWindow(cardNo, addDaysYmd(today, -1));
 };
 
+export const loadEmployeeTrackingSetting = async (connection, empCode) => {
+  const result = await connection.execute(
+    `SELECT h.EMPCODE AS "emp_code",
+            h.NAME AS "employee_name",
+            NVL(TRIM(h.TRACK_LOCATION), 'N') AS "track_location",
+            h.TRACK_LOCATION_HR AS "track_location_hr",
+            h.STATUS AS "employee_status",
+            COALESCE(TO_CHAR(e.CARD_NO), TO_CHAR(h.OLD_EMPCODE)) AS "card_no"
+       FROM HR_EMP_MASTER h
+       LEFT JOIN EMPLOYEE e ON e.EMPCODE = h.EMPCODE
+      WHERE TO_CHAR(h.OLD_EMPCODE) = :emp_code
+         OR TO_CHAR(h."ATDTCARD#") = :emp_code
+         OR TO_CHAR(h.EMPCODE) = :emp_code
+      ORDER BY CASE
+        WHEN TO_CHAR(h.OLD_EMPCODE) = :emp_code THEN 1
+        WHEN TO_CHAR(h."ATDTCARD#") = :emp_code THEN 2
+        WHEN TO_CHAR(h.EMPCODE) = :emp_code THEN 3
+        ELSE 4
+      END
+      FETCH FIRST 1 ROWS ONLY`,
+    { emp_code: String(empCode) },
+    { outFormat: 4002 },
+  );
+  return result.rows?.[0] ?? null;
+};
+
 export const getTrackingSettings = async (empCode) => {
   let connection;
   try {
     connection = await getDirectConnection();
-    const result = await connection.execute(`
-            SELECT
-                h.EMPCODE,
-                h.NAME,
-                h.TRACK_LOCATION,
-                h.TRACK_LOCATION_HR,
-                h.STATUS,
-                e.CARD_NO
-            FROM HR_EMP_MASTER h
-            LEFT JOIN EMPLOYEE e ON e.EMPCODE = h.EMPCODE
-            WHERE h.EMPCODE = :emp_code
-        `, { emp_code: empCode }, { outFormat: 4001 });
-
-    if (!result.rows || result.rows.length === 0) {
+    const row = await loadEmployeeTrackingSetting(connection, empCode);
+    if (!row) {
       return { status: "error", message: `Employee ${empCode} not found`, code: 404 };
     }
 
-    const row = result.rows[0];
-    const empcode = row[0];
-    const name = row[1];
-    const track_location = row[2] || 'N';
-    const track_location_hr = Math.max(1, row[3] ? parseInt(row[3], 10) : 2);
-    const status_val = row[4];
-    const cardNo = row[5];
+    const track_location =
+      String(row.track_location ?? 'N').trim().toUpperCase() === 'Y' ? 'Y' : 'N';
+    const track_location_hr = Math.max(1, Number.parseInt(row.track_location_hr, 10) || 2);
+    const cardNo = row.card_no;
 
     // Additive (2026-09-22): when tracking must stop for the employee's
     // latest session, and the roster day it belongs to. Null when there is no
@@ -67,19 +78,17 @@ export const getTrackingSettings = async (empCode) => {
       }
     }
 
-    return {
-      status: "success",
-      data: {
-        emp_code: empcode,
-        employee_name: name,
-        track_location: track_location,
-        track_location_hr: track_location_hr,
-        status: status_val,
-        message: track_location === 'Y' ? "Location tracking is ENABLED" : "Location tracking is DISABLED",
-        tracking_cutoff_at,
-        attendance_date,
-      }
+    const data = {
+      emp_code: row.emp_code,
+      employee_name: row.employee_name,
+      track_location,
+      track_location_hr,
+      status: row.employee_status,
+      message: track_location === 'Y' ? "Location tracking is ENABLED" : "Location tracking is DISABLED",
+      tracking_cutoff_at,
+      attendance_date,
     };
+    return { status: "success", data };
   } finally {
     if (connection) await connection.close();
   }
