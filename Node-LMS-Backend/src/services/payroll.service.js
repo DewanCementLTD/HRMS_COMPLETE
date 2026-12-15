@@ -1086,15 +1086,35 @@ export const getPayslip = async (compc, empcode, period, { finalOnly = false } =
     const dedCal = deductions.reduce((s, d) => s + d.cal, 0);
     const net = master.net_pay !== null ? master.net_pay : master.total_earning - dedThis;
 
+    // Remaining loan balance per loan document. Columns:
+    // [0] unit_id, [1] old_empcode, [2] 'Doc # n', [3] ded_desc, [4] outstanding.
     const loanRes = await connection.execute(
-      `SELECT NVL(t.LOAN_DESC,'Loan'), NVL(l.LOAN_AMT,0) - NVL(l.LOAN_RECOVER,0)
-       FROM HR_LOAN_MST l LEFT JOIN HR_LOAN_TYPE t ON t.LOAN_CD = l.LOAN_CD
-       WHERE (l.OLD_EMPCODE = :e OR l.OLD_EMPCODE = :ec) AND (:u IS NULL OR l.UNIT_ID = :u)
-         AND NVL(l.LOAN_AMT,0) - NVL(l.LOAN_RECOVER,0) > 0`,
-      { e: key, ec: String(empcode), u },
+      `select unit_id, old_empcode, 'Doc # ' || doc# doc#, ded_desc, outstanding
+  from (select a.unit_id,
+               a.old_empcode,
+               a.doc#,
+               a.loan_cd,
+               DED_DESC,
+               sum(loan_amt) - sum(nvl(recoverd_amt, 0)) outstanding
+          from hr_loan_mst a,
+               (select doc#, UNIT_ID, sum(RECOVERD_AMT) recoverd_amt
+                  from HR_LOAN_RECOVERY
+                 group by doc#, UNIT_ID) b,
+               hr_deduction c
+         where a.doc# = b.doc#(+)
+           and a.loan_cd = c.ded_cd
+           AND A.UNIT_ID = B.UNIT_ID AND a.old_empcode =  :e
+         group by a.unit_id, a.old_empcode, a.doc#, a.loan_cd, DED_DESC)
+ where outstanding > 0`,
+      // Only :e is in the SQL; passing unused bind names raises ORA-01036.
+      { e: key },
       { outFormat: OUT_ARRAY }
     );
-    const loans = (loanRes.rows ?? []).map((r) => ({ loan_desc: trimOrEmpty(r[0]) || "Loan", balance: Number(r[1] || 0) }));
+    const loans = (loanRes.rows ?? []).map((r) => ({
+      loan_desc: trimOrEmpty(r[3]) || "Loan",
+      balance: Number(r[4] || 0),
+      doc_no: trimOrEmpty(r[2]),
+    }));
 
     return {
       header: {

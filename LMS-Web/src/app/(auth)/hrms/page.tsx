@@ -134,6 +134,17 @@ const EMPTY_FORM: HRMSEmployeeCreate = {
   pf_mem_dt: "",
 };
 
+function sameDepartment(left: string | number | undefined, right: string): boolean {
+  const leftText = String(left ?? "").trim();
+  const rightText = right.trim();
+  if (!leftText || !rightText) return false;
+  const leftNumber = Number(leftText);
+  const rightNumber = Number(rightText);
+  return Number.isFinite(leftNumber) && Number.isFinite(rightNumber)
+    ? leftNumber === rightNumber
+    : leftText === rightText;
+}
+
 // Employee directory rows drawn per page.
 const EMP_PAGE_SIZE = 100;
 
@@ -770,6 +781,7 @@ export default function HRMSPage() {
     // is left blank so HR picks it from the LOV.
     setForm({
       ...EMPTY_FORM,
+      user_paswd: "abcd1234",
       unit_id: activeCompany ? (parseInt(activeCompany) || 1) : 1,
       location: activeBranch || "",
     });
@@ -852,7 +864,17 @@ export default function HRMSPage() {
     // undefined would just leave the stored value alone.
     value: string | number | undefined | null,
   ) {
-    setForm((prev) => ({ ...prev, [field]: value }));
+    setForm((prev) => {
+      if (field === "gross") {
+        const gross = value == null || value === "" ? undefined : Number(value);
+        return {
+          ...prev,
+          gross: gross !== undefined && Number.isFinite(gross) ? gross : undefined,
+          basic: gross !== undefined && Number.isFinite(gross) ? gross / 1.55 : undefined,
+        };
+      }
+      return { ...prev, [field]: value };
+    });
   }
 
   /** Fields HR must fill in before an employee can be saved. Branch/Location is
@@ -902,7 +924,7 @@ export default function HRMSPage() {
     }
     const res = await ctrl.registerEmployee(form);
     if (res?.status === "success") {
-      setForm({ ...EMPTY_FORM });
+      setForm({ ...EMPTY_FORM, user_paswd: "abcd1234" });
     }
   }
 
@@ -945,7 +967,7 @@ export default function HRMSPage() {
   // ════════════════════════════════════════════
   if (view === "list") {
     const visibleEmployees = ctrl.employees.filter((emp) => {
-      if (empFilter.dept && String(emp.dept_no) !== empFilter.dept) return false;
+      if (empFilter.dept && !sameDepartment(emp.dept_no, empFilter.dept)) return false;
       if (empFilter.gender && emp.sex !== empFilter.gender) return false;
       if (empFilter.location && emp.location !== empFilter.location) return false;
       return true;

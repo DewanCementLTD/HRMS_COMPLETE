@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import { Tree, TreeNode } from "react-organizational-chart";
 import { EmployeeCard, CompanyRootCard, CardGroup } from "./OrgChartCard";
-import type { OrgTreeNode } from "./buildOrgTree";
+import { compareOrgCadre, orgCadreRank, type OrgTreeNode } from "./buildOrgTree";
 import type { DeptColor } from "./deptColors";
 
 export interface TreeRenderProps {
@@ -45,29 +45,45 @@ const STUB = "absolute -left-5 w-5 border-t-[1.5px] border-dashed border-gray-40
 /** A manager with their whole team listed downward and indented. */
 function CompactSubtree({ node, depth, p }: { node: OrgTreeNode; depth: number; p: TreeRenderProps }) {
   const open = p.expanded.has(node.empcode) && node.children.length > 0;
-  const branches = node.children.filter((c) => c.children.length > 0);
-  const leaves = node.children.filter((c) => c.children.length === 0);
   return (
     <div className="inline-flex flex-col items-start text-left align-top">
       {card(node, depth, p)}
       {open && (
         <div className="ml-10 pl-5 pt-1 flex flex-col items-start gap-2 border-l-[1.5px] border-dashed border-gray-400">
-          {branches.map((b) => (
-            <div key={b.empcode} className="relative">
-              <span className={STUB} style={{ top: 48 }} />
-              <CompactSubtree node={b} depth={depth + 1} p={p} />
+          {childRuns(node.children).map((run) => (
+            <div key={run.nodes[0].empcode} className="relative">
+              <span className={STUB} style={{ top: run.kind === "branch" ? 48 : 60 }} />
+              {run.kind === "branch" ? (
+                <CompactSubtree node={run.nodes[0]} depth={depth + 1} p={p} />
+              ) : run.nodes.length > 1 ? (
+                <CardGroup count={run.nodes.length} maxRows={p.maxRows}>
+                  {run.nodes.map((leaf) => card(leaf, depth + 1, p))}
+                </CardGroup>
+              ) : (
+                card(run.nodes[0], depth + 1, p)
+              )}
             </div>
           ))}
-          {leaves.length > 0 && (
-            <div className="relative">
-              <span className={STUB} style={{ top: 60 }} />
-              <CardGroup count={leaves.length} maxRows={p.maxRows}>{leaves.map((l) => card(l, depth + 1, p))}</CardGroup>
-            </div>
-          )}
         </div>
       )}
     </div>
   );
+}
+
+type ChildRun = { kind: "branch" | "leaves"; nodes: OrgTreeNode[] };
+
+function childRuns(children: OrgTreeNode[]): ChildRun[] {
+  const runs: ChildRun[] = [];
+  for (const child of children) {
+    if (child.children.length > 0) {
+      runs.push({ kind: "branch", nodes: [child] });
+    } else {
+      const last = runs[runs.length - 1];
+      if (last?.kind === "leaves") last.nodes.push(child);
+      else runs.push({ kind: "leaves", nodes: [child] });
+    }
+  }
+  return runs;
 }
 
 function renderNode(node: OrgTreeNode, depth: number, p: TreeRenderProps): ReactNode {
@@ -78,21 +94,22 @@ function renderNode(node: OrgTreeNode, depth: number, p: TreeRenderProps): React
   // child and draws a dangling connector under collapsed cards.
   const kids: ReactNode[] = [];
   if (p.expanded.has(node.empcode)) {
-    const branches = node.children.filter((c) => c.children.length > 0);
-    const leaves = node.children.filter((c) => c.children.length === 0);
-    for (const b of branches) kids.push(renderNode(b, depth + 1, p));
-
-    // Stack leaf-only teams under their manager (as in a printed org chart)
-    // instead of spreading them sideways — this is what keeps the chart narrow.
-    if (leaves.length >= 2) {
-      kids.push(
-        <TreeNode
-          key={teamGroupKey(node.empcode)}
-          label={<CardGroup count={leaves.length} maxRows={p.maxRows}>{leaves.map((l) => card(l, depth + 1, p))}</CardGroup>}
-        />
-      );
-    } else {
-      for (const l of leaves) kids.push(<TreeNode key={l.empcode} label={card(l, depth + 1, p)} />);
+    // Keep sibling order by cadre while grouping adjacent leaf-only teams to
+    // retain the compact layout.
+    for (const run of childRuns(node.children)) {
+      if (run.kind === "branch") {
+        kids.push(renderNode(run.nodes[0], depth + 1, p));
+      } else if (run.nodes.length > 1) {
+        kids.push(
+          <TreeNode
+            key={`${teamGroupKey(node.empcode)}:${run.nodes[0].empcode}`}
+            label={<CardGroup count={run.nodes.length} maxRows={p.maxRows}>{run.nodes.map((leaf) => card(leaf, depth + 1, p))}</CardGroup>}
+          />
+        );
+      } else {
+        const leaf = run.nodes[0];
+        kids.push(<TreeNode key={leaf.empcode} label={card(leaf, depth + 1, p)} />);
+      }
     }
   }
   return <TreeNode key={node.empcode} label={card(node, depth, p)}>{kids}</TreeNode>;
@@ -108,7 +125,7 @@ export function OrgChartTree({
   total: number;
 } & TreeRenderProps) {
   const heads = roots.filter((r) => r.children.length > 0);
-  const loners = roots.filter((r) => r.children.length === 0);
+  const loners = roots.filter((r) => r.children.length === 0).sort(compareOrgCadre);
 
   // Employees with no reporting line are grouped by department under the
   // company, so they are still shown without turning into one endless row.
@@ -119,31 +136,50 @@ export function OrgChartTree({
     byDept.get(k)!.push(n);
   }
   const deptGroups = [...byDept.entries()]
-    .map(([deptNo, nodes]) => ({ deptNo, nodes, name: nodes[0].department || "No department" }))
+    .map(([deptNo, nodes]) => ({
+      deptNo,
+      nodes: nodes.sort(compareOrgCadre),
+      name: nodes[0].department || "No department",
+      cadreRank: Math.min(...nodes.map((node) => orgCadreRank(node.grade_cd))),
+    }))
     .filter((g) => p.visibleSet === null || g.nodes.some((n) => p.visibleSet!.has(n.empcode)))
-    .sort((a, b) => a.name.localeCompare(b.name));
+    .sort((a, b) => a.cadreRank - b.cadreRank || a.name.localeCompare(b.name));
 
-  const kids: ReactNode[] = heads.map((h) => renderNode(h, 0, p));
-  for (const g of deptGroups) {
-    const key = deptGroupKey(g.deptNo || null);
-    kids.push(
-      <TreeNode
-        key={key}
-        label={
-          <CardGroup
-            title={g.name}
-            color={p.deptColors.get(g.deptNo)?.dot}
-            count={g.nodes.length}
-            maxRows={p.maxRows}
-            collapsed={p.collapsedGroups.has(key)}
-            onToggle={p.interactive ? () => p.onToggleGroup(key) : undefined}
-          >
-            {g.nodes.map((n) => card(n, 1, p))}
-          </CardGroup>
-        }
-      />
-    );
-  }
+  const kids = [
+    ...heads.map((head) => ({
+      cadreRank: orgCadreRank(head.grade_cd),
+      name: head.name,
+      key: head.empcode,
+      content: renderNode(head, 0, p),
+    })),
+    ...deptGroups.map((group) => {
+      const key = deptGroupKey(group.deptNo || null);
+      return {
+        cadreRank: group.cadreRank,
+        name: group.name,
+        key,
+        content: (
+          <TreeNode
+            key={key}
+            label={
+              <CardGroup
+                title={group.name}
+                color={p.deptColors.get(group.deptNo)?.dot}
+                count={group.nodes.length}
+                maxRows={p.maxRows}
+                collapsed={p.collapsedGroups.has(key)}
+                onToggle={p.interactive ? () => p.onToggleGroup(key) : undefined}
+              >
+                {group.nodes.map((node) => card(node, 1, p))}
+              </CardGroup>
+            }
+          />
+        ),
+      };
+    }),
+  ]
+    .sort((a, b) => a.cadreRank - b.cadreRank || a.name.localeCompare(b.name))
+    .map((item) => item.content);
 
   return (
     <div className="px-6 py-6">
