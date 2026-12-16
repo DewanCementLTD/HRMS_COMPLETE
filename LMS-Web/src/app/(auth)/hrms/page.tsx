@@ -134,15 +134,22 @@ const EMPTY_FORM: HRMSEmployeeCreate = {
   pf_mem_dt: "",
 };
 
-function sameDepartment(left: string | number | undefined, right: string): boolean {
-  const leftText = String(left ?? "").trim();
-  const rightText = right.trim();
-  if (!leftText || !rightText) return false;
-  const leftNumber = Number(leftText);
-  const rightNumber = Number(rightText);
-  return Number.isFinite(leftNumber) && Number.isFinite(rightNumber)
-    ? leftNumber === rightNumber
-    : leftText === rightText;
+/** Department name as a comparison key. */
+function deptKey(v: string | number | null | undefined): string {
+  return String(v ?? "").trim().toUpperCase();
+}
+
+/**
+ * The directory rows carry the department *name* in dept_no (the list API
+ * resolves it), and HR_DEPT.DEPT_NO is only unique within a company, so the
+ * filter works on the name. A numeric dept_no (older API) is resolved through
+ * the reference list first.
+ */
+function employeeDeptName(deptNo: string | number | undefined, depts: { dept_no: number; dept_name: string }[]): string {
+  const text = String(deptNo ?? "").trim();
+  if (!text) return "";
+  if (/^\d+$/.test(text)) return depts.find((d) => d.dept_no === Number(text))?.dept_name || text;
+  return text;
 }
 
 // Employee directory rows drawn per page.
@@ -828,7 +835,7 @@ export default function HRMSPage() {
       cardNo: emp.card_no || emp.atdtcard || emp.empcode,
       name: emp.name,
       designation: refDesigs.find((d) => String(d.desg_cd) === String(emp.desg_cd))?.desg_desc,
-      department: refDepts.find((d) => d.dept_no === Number(emp.dept_no))?.dept_name,
+      department: employeeDeptName(emp.dept_no, refDepts) || undefined,
       status: emp.status,
     });
     setView("roster");
@@ -967,7 +974,7 @@ export default function HRMSPage() {
   // ════════════════════════════════════════════
   if (view === "list") {
     const visibleEmployees = ctrl.employees.filter((emp) => {
-      if (empFilter.dept && !sameDepartment(emp.dept_no, empFilter.dept)) return false;
+      if (empFilter.dept && deptKey(employeeDeptName(emp.dept_no, refDepts)) !== empFilter.dept) return false;
       if (empFilter.gender && emp.sex !== empFilter.gender) return false;
       if (empFilter.location && emp.location !== empFilter.location) return false;
       return true;
@@ -976,6 +983,12 @@ export default function HRMSPage() {
     const page = Math.min(empPage, pageCount - 1);
     const pageEmployees = visibleEmployees.slice(page * EMP_PAGE_SIZE, (page + 1) * EMP_PAGE_SIZE);
     const deptNames = new Map(refDepts.map((d) => [Number(d.dept_no), d.dept_name]));
+    // One entry per department name: across companies the same department
+    // (e.g. Kitchen) has a different DEPT_NO in each.
+    const deptFilterOptions = Array.from(
+      new Map(refDepts.filter((d) => deptKey(d.dept_name)).map((d) => [deptKey(d.dept_name), d.dept_name.trim()])),
+      ([key, label]) => ({ key, label }),
+    );
 
     return (
       <div className="animate-fade-in">
@@ -1067,8 +1080,8 @@ export default function HRMSPage() {
                   className="border border-gray-200 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300 bg-white"
                 >
                   <option value="">All Departments</option>
-                  {refDepts.map((d) => (
-                    <option key={d.dept_no} value={String(d.dept_no)}>{d.dept_name}</option>
+                  {deptFilterOptions.map((d) => (
+                    <option key={d.key} value={d.key}>{d.label}</option>
                   ))}
                 </select>
                 <select

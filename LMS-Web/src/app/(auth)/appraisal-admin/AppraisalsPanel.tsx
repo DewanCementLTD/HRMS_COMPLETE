@@ -14,6 +14,7 @@ import {
   GradeBadge, GradePicker, printTaskSheet, CompetencyView, MidRemarksEditor, midRemarksBody, printCompetencyForm, csvTaskSheet, csvCompetencyForm,
 } from "@/components/appraisal/AppraisalUi";
 import { RecommendationsForm, RecommendationsView, CompetencyHodForm } from "@/components/appraisal/AppraisalForms";
+import { printTablePdf, downloadTableCsv, type TableExport } from "@/lib/printTable";
 import type { EmployeeLite } from "@/services/trainingService";
 import {
   apprHrApi, STAGE_LABEL, PHASE_LABEL, ROLE_LABEL, scoreText,
@@ -26,6 +27,35 @@ const uniq = (vals: (string | null | undefined)[]) =>
   [...new Set(vals.map((v) => (v ?? "").trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
 const lmName = (r: HrRow) => (r.line_manager_role === "RPT" ? r.rpt_name ?? "" : ROLE_LABEL[r.line_manager_role] ?? "");
 const finalOf = (r: HrRow) => (["HR", "COMPLETED"].includes(r.stage) ? r.final_rating ?? "" : "");
+
+const FILTER_LABEL: Record<keyof Filters, string> = {
+  dept: "Department", desg: "Designation", branch: "Location", grade: "Grade", lm: "Line manager", final: "Final rating", promo: "Promotion",
+};
+
+/** The appraisal list exactly as filtered on screen — one spec for both the PDF and the CSV. */
+function appraisalsReport(rows: HrRow[], opts: { companyName?: string; cycleName?: string; stage: string; q: string; f: Filters }): TableExport {
+  const applied = [
+    opts.stage && `Stage: ${STAGE_LABEL[opts.stage as Stage] ?? opts.stage}`,
+    opts.q && `Search: "${opts.q}"`,
+    ...(Object.keys(FILTER_LABEL) as (keyof Filters)[]).filter((k) => opts.f[k]).map((k) =>
+      `${FILTER_LABEL[k]}: ${k === "promo" ? (opts.f.promo === "Y" ? "Recommended" : "Not recommended") : opts.f[k]}`),
+  ].filter(Boolean);
+  return {
+    companyName: opts.companyName,
+    title: `Appraisals${opts.cycleName ? ` — ${opts.cycleName}` : ""}`,
+    meta: applied.length ? applied.join(" · ") : "All appraisals in the cycle",
+    landscape: true,
+    columns: ["#", "Emp code", "Employee", "Designation", "Department", "Location", "Grade", "Stage", "Line manager",
+      { header: "Self", align: "right" }, { header: 'Total "A"', align: "right" }, { header: "HOD grade", align: "center" },
+      { header: "Final", align: "center" }, "Promotion"],
+    rows: rows.map((r, i) => {
+      const fin = finalOf(r);
+      return [i + 1, r.empcode, r.emp_name, r.desg_desc, r.dept_name, r.branch_name ?? "", r.grade_cd ?? "",
+        STAGE_LABEL[r.stage] ?? r.stage_label ?? r.stage, lmName(r) || "—", scoreText(r.self_score), scoreText(r.calc_score),
+        r.hod_grade ?? "—", fin ? `${fin}${r.hr_adj_grade ? " (normalised)" : ""}` : "—", r.promo_recommended ? "Recommended" : ""];
+    }),
+  };
+}
 
 function FilterSelect({ label, value, onChange, options, all }: {
   label: string; value: string; onChange: (v: string) => void; options: string[]; all: string;
@@ -40,6 +70,7 @@ function FilterSelect({ label, value, onChange, options, all }: {
 }
 
 export function AppraisalsPanel({ h, initialCycle }: { h: Hr; initialCycle: number | null }) {
+  const { user } = useAuth();
   const [cycles, setCycles] = useState<Cycle[]>([]);
   const [cycleId, setCycleId] = useState<string>(initialCycle ? String(initialCycle) : "");
   const [stage, setStage] = useState("");
@@ -95,6 +126,9 @@ export function AppraisalsPanel({ h, initialCycle }: { h: Hr; initialCycle: numb
 
   const hrRows = useMemo(() => shown.filter((r) => r.stage === "HR"), [shown]);
   const cycle = cycles.find((c) => String(c.cycle_id) === cycleId);
+  const report = () => appraisalsReport(shown, {
+    companyName: user?.selected_company?.name, cycleName: cycle?.name, stage, q: qText.trim(), f,
+  });
 
   if (open) return <HrDetail h={h} id={open} onBack={() => { setOpen(null); load(); }} />;
 
@@ -150,6 +184,13 @@ export function AppraisalsPanel({ h, initialCycle }: { h: Hr; initialCycle: numb
         <div className="w-full flex items-center gap-3 text-xs text-gray-500">
           {rows && <span>Showing {shown.length} of {rows.length} appraisal(s)</span>}
           {activeFilters > 0 && <button type="button" className="text-indigo-600 hover:underline" onClick={() => setF(NO_FILTERS)}>Clear {activeFilters} filter(s)</button>}
+          <div className="ml-auto flex gap-2">
+            <Button size="sm" variant="secondary" disabled={!shown.length}
+              onClick={() => downloadTableCsv(report(), `Appraisals_${cycle?.name ?? "report"}`)}>
+              <Download className="h-4 w-4 mr-1" />CSV ({shown.length})</Button>
+            <Button size="sm" variant="secondary" disabled={!shown.length} onClick={() => printTablePdf(report())}>
+              <Printer className="h-4 w-4 mr-1" />PDF ({shown.length})</Button>
+          </div>
         </div>
       </CardContent></Card>
 
