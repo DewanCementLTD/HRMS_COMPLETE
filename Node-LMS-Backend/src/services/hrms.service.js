@@ -18,7 +18,7 @@ import {
 } from "../utils/hrmsFilters.js";
 import { cleanHHMM, deriveRosterDay } from "../utils/rosterStatus.js";
 import { branchNameSql } from "../utils/branchName.js";
-import { hasYdcEmpcd, ydcEmpcdExpression } from "../utils/employeeSchema.js";
+import { hasYdcEmpcd, ydcEmpcdExpression, hrEmpMasterColumns } from "../utils/employeeSchema.js";
 import { requestDutyRosterBuild } from "./dutyRosterGen.service.js";
 
 import { logger } from '../utils/logger.js';
@@ -303,6 +303,10 @@ export const createEmployee = async (input) => {
     const duplicate = await findDuplicateIdentity(connection, data);
     if (duplicate) return { status: "error", message: duplicate };
 
+    // EOBI # is written only where the schema has the column (tenants differ).
+    const empCols = await hrEmpMasterColumns(connection);
+    const withEobi = empCols.size === 0 || empCols.has("EOABI#");
+
     await connection.execute(
       `INSERT INTO HR_EMP_MASTER (
           NAME, FHNAME, "ATDTCARD#",
@@ -315,7 +319,7 @@ export const createEmployee = async (input) => {
           HOD1, HOD2, HOD3,
           BASIC, GROSS, SHIFT, W_HOUR, BLDGRP, LOCATION,
           EMP_STATUS, NTN, BNKCODE, BRNCODE, BNKACCT, QFICATION,
-          DTOFCONFIRM, PROBATION, "EOABI#"
+          DTOFCONFIRM, PROBATION${withEobi ? ', "EOABI#"' : ""}
       ) VALUES (
           :name, :fhname, :atdtcard,
           :sex,
@@ -331,7 +335,7 @@ export const createEmployee = async (input) => {
           :basic, :gross, :shift, :w_hour, :bldgrp, :location,
           :emp_status, :ntn, :bnkcode, :brncode, :bnkacct, :qfication,
           CASE WHEN :dtofconfirm IS NULL THEN NULL ELSE TO_DATE(:dtofconfirm, 'YYYY-MM-DD') END,
-          :probation, :eobi_no
+          :probation${withEobi ? ", :eobi_no" : ""}
       )`,
       {
         name: data.name,
@@ -371,7 +375,7 @@ export const createEmployee = async (input) => {
         qfication: strOrNone(data.qfication),
         dtofconfirm: strOrNone(data.dtofconfirm),
         probation: probationCode(data.probation),
-        eobi_no: strOrNone(data.eobi_no),
+        ...(withEobi ? { eobi_no: strOrNone(data.eobi_no) } : {}),
       }
     );
     await connection.commit();
@@ -863,6 +867,16 @@ export const updateEmployee = async (empcode, input) => {
   let connection;
   try {
     connection = await getDirectConnection();
+
+    // EOBI # only where this schema has the column (tenants differ).
+    if ("eobi_no" in params) {
+      const empCols = await hrEmpMasterColumns(connection);
+      if (empCols.size && !empCols.has("EOABI#")) {
+        const i = setParts.indexOf('"EOABI#" = :eobi_no');
+        if (i >= 0) setParts.splice(i, 1);
+        delete params.eobi_no;
+      }
+    }
 
     if (wantsInitPassword) {
       const col = (await hasInitPaswd(connection)) ? "INIT_PASWD" : "USER_PASWD";
