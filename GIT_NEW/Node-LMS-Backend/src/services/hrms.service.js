@@ -614,7 +614,9 @@ export const getEmployeeCard = async (empcode) => {
        m.DESG_DESC AS DESIGNATION,
        m.DEPT_NAME AS DEPARTMENT,
        m.UNIT_NAME AS COMPANY_NAME,
-       m.LOC_NAME AS BRANCH_NAME, TO_CHAR(m.UNIT_ID) AS COMPC
+       m.LOC_NAME AS BRANCH_NAME, TO_CHAR(m.UNIT_ID) AS COMPC,
+       (SELECT MAX(${await ydcEmpcdExpression(connection, "h")}) FROM HR_EMP_MASTER h
+         WHERE h.OLD_EMPCODE = m.OLD_EMPCODE) AS YDC_EMPCD
   FROM HR_EMP_MASTER_view m
  WHERE m.OLD_EMPCODE = :e`,
         { e: empcode },
@@ -627,6 +629,7 @@ export const getEmployeeCard = async (empcode) => {
         if (r[k]) r[k] = String(r[k]).trim();
       }
       r.card_no = r.empcode;
+      r.ydc_empcd = r.ydc_empcd ? String(r.ydc_empcd).trim() : null;
       // Footer/QR details are per company, so the card carries them.
       r.branding = await getCompanyBranding(r.compc);
       return r;

@@ -34,6 +34,8 @@ export interface CardBranding {
 
 export interface EmployeeCard {
   empcode: string;
+  /** HR's employee code (A-400, R-41 …) — shown on the card front. */
+  ydc_empcd?: string | null;
   card_no?: string;
   name?: string;
   fhname?: string;
