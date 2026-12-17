@@ -67,6 +67,8 @@ const employeeBody = {
   track_location_hr: z.number().int().min(1).max(24).optional(),
   emp_status: z.string().optional(),
   ntn: z.string().optional(),
+  // EOBI registration number — HR_EMP_MASTER."EOABI#" (VARCHAR2(15)).
+  eobi_no: z.string().trim().max(15, "EOBI # can be at most 15 characters").optional().nullable(),
   bnkcode: z.string().optional(),
   brncode: z.string().optional(),
   bnkacct: z.string().optional(),

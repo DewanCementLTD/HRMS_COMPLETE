@@ -9,7 +9,8 @@ import { Spinner } from "@/components/ui/Spinner";
 import { Button } from "@/components/ui/Button";
 import * as reportService from "@/services/reportService";
 import { ReportPrintSheet, ReportType, downloadStaffStrengthCsv, downloadLateCsv } from "./ReportPrintSheet";
-import type { StaffStrengthReport, LateReport } from "@/services/reportService";
+import { CED_COLUMNS, cedCell, downloadCompleteEmployeeCsv } from "./completeEmployee";
+import type { StaffStrengthReport, LateReport, CompleteEmployeeReport } from "@/services/reportService";
 import { ReportFilterBar, ReportFilters, emptyFilters, toParams, isRunnable, ALL_COMPANIES, isMultiCompany } from "./ReportFilterBar";
 import { isAttFormat, keepRow, lateDates, AttScreenHead, AttScreenRow, AttLegend, downloadAttCsv, narrowReport } from "./attendanceFormats";
 import type { MonthlyAttendanceReport, MonthlyAttendanceRow } from "@/services/reportService";
@@ -34,6 +35,7 @@ const REPORT_CATALOG: ReportMeta[] = [
   // General (non-monetary)
   { id: "absent-supp", title: "Employee Absent and Supplimentary Days Report", category: "general", description: "Absent days and supplementary days per employee for a period" },
   { id: "active-employees", title: "ALL Active Employee Detail Report", category: "general", description: "Active employee roster with grade, designation, department and joining dates" },
+  { id: "complete-employee-detail", title: "Complete Employee Detail", category: "general", description: "Every employee field — identity, contact, employment, pay, next of kin — with all filters" },
   { id: "monthly-attendance", title: "Monthly Attendance Report", category: "general", description: "Colour-coded day grid (PO, PL, HD, A, R, H, leaves) per department with DED and earned days" },
   { id: "monthly-absent", title: "Monthly Absent Report", category: "general", description: "Absent and half days per employee, by department, with deduction days" },
   { id: "monthly-late", title: "Monthly Late Report", category: "general", description: "Late (PL) days per employee on the day grid, by department, with the late count" },
@@ -133,6 +135,7 @@ export default function ReportsPage() {
         "month-wise-deduction": () => reportService.fetchMonthWiseDeductionReport(cardNo, params),
         "bank-advice": () => reportService.fetchBankAdviceReport(cardNo, params),
         "active-employees": () => reportService.fetchActiveEmployeesReport(cardNo, params),
+        "complete-employee-detail": () => reportService.fetchCompleteEmployeeReport(cardNo, params),
         "pf-detail": () => reportService.fetchPfDetailReport(cardNo, params),
         "monthly-attendance": () => reportService.fetchMonthlyAttendanceReport(cardNo, params),
         "monthly-absent": () => reportService.fetchMonthlyAttendanceReport(cardNo, params),
@@ -372,6 +375,13 @@ export default function ReportsPage() {
                 <Button size="sm" variant="secondary" className="gap-1.5"
                   disabled={loading || rows.length === 0}
                   onClick={() => reportData && downloadAttCsv(selectedReportId, printableData as MonthlyAttendanceReport, reportCompanyName)}>
+                  <Download className="h-3.5 w-3.5" /> Download CSV
+                </Button>
+              )}
+              {selectedReportId === "complete-employee-detail" && (
+                <Button size="sm" variant="secondary" className="gap-1.5"
+                  disabled={loading || rows.length === 0}
+                  onClick={() => reportData && downloadCompleteEmployeeCsv(printableData as CompleteEmployeeReport, reportCompanyName)}>
                   <Download className="h-3.5 w-3.5" /> Download CSV
                 </Button>
               )}
@@ -666,6 +676,15 @@ function ReportHead({ reportId, columns, hasOtHours }: { reportId: ReportType; c
           <th className={`${TH} text-right`}>Gross</th>
         </>
       );
+    case "complete-employee-detail":
+      return (
+        <>
+          <th className={`${TH} w-12`}>S.#</th>
+          {CED_COLUMNS.map((c) => (
+            <th key={c.key} className={`${TH} ${c.key === "code" ? STICKY_ID : ""} ${c.money ? "text-right" : ""}`}>{c.label}</th>
+          ))}
+        </>
+      );
     case "pf-detail":
       return (
         <>
@@ -785,6 +804,15 @@ function ReportRow({
           <td className={`${TD} text-gray-600`}>{str("date_of_joining")}</td>
           <td className={`${TD} text-gray-600`}>{str("date_of_confirm")}</td>
           <td className={`${TD} text-right font-mono font-bold`}>{money(val("gross"))}</td>
+        </>
+      );
+    case "complete-employee-detail":
+      return (
+        <>
+          <td className={`${TD} font-mono`}>{String(r.sr_no ?? idx + 1)}</td>
+          {CED_COLUMNS.map((c) => (
+            <td key={c.key} className={`${TD} ${c.key === "code" ? `font-mono font-bold text-gray-900 ${STICKY_ID}` : c.money ? "text-right font-mono" : "text-gray-700"} ${c.key.includes("address") ? "whitespace-normal min-w-[220px]" : ""}`}>{cedCell(r, c)}</td>
+          ))}
         </>
       );
     case "pf-detail":

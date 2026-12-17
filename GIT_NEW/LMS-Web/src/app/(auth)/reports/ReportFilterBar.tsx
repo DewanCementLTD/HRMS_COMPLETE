@@ -10,6 +10,7 @@ import * as reportService from "@/services/reportService";
 import type { ReportFilterParams, ReportPeriod } from "@/services/reportService";
 import * as referenceService from "@/services/referenceService";
 import type { ReportType } from "./ReportPrintSheet";
+import { CADRE_CODES } from "@/lib/cadre";
 
 /**
  * Which controls a given report shows. Driven by the binds its Oracle query
@@ -23,7 +24,12 @@ type FilterKey =
   // straddles two payroll periods, so it can't use the period picker.
   | "dateRange"
   // Staff strength: Permanent / Contract / both.
-  | "staffType";
+  | "staffType"
+  // Complete Employee Detail. Department / designation go by NAME there, since
+  // their codes repeat across companies and an "All Companies" run applies the
+  // same filter to each one.
+  | "search" | "departmentName" | "designationName" | "activeStatus"
+  | "cadre" | "gender" | "joinRange";
 
 const REPORT_FILTERS: Record<ReportType, FilterKey[]> = {
   "allowance-detail": ["periodRange", "salaryData", "employee"],
@@ -46,6 +52,10 @@ const REPORT_FILTERS: Record<ReportType, FilterKey[]> = {
   "active-employees": [
     "employeeStatusType", "designation", "desgGroup", "department",
     "grade", "empStatus", "grossRange", "employee",
+  ],
+  "complete-employee-detail": [
+    "search", "departmentName", "designationName",
+    "activeStatus", "cadre", "empStatus", "gender", "joinRange",
   ],
 };
 
@@ -74,6 +84,14 @@ export interface ReportFilters {
   fromDate: string;
   toDate: string;
   staffType: "" | "P" | "C";
+  search: string;
+  deptName: string;
+  desgName: string;
+  activeStatus: "A" | "L" | "";
+  cadre: string;
+  gender: "" | "M" | "F";
+  joinFrom: string;
+  joinTo: string;
 }
 
 /** Strength reports default to today (the "as on" date); others to the pay cycle. */
@@ -91,6 +109,7 @@ export const emptyFilters = (reportId?: ReportType | null): ReportFilters => ({
     ? { fromDate: toLocalYmd(new Date(new Date().getFullYear(), new Date().getMonth(), 1)), toDate: toLocalYmd(new Date()) }
     : defaultCycle()),
   staffType: "",
+  search: "", deptName: "", desgName: "", activeStatus: "A", cadre: "", gender: "", joinFrom: "", joinTo: "",
 });
 
 /** Ready-made date ranges for the date-range reports, so no period list is needed. */
@@ -146,6 +165,14 @@ export function toParams(reportId: ReportType | null, f: ReportFilters): ReportF
   if (keys.includes("deduction")) p.deduction_id = f.deduction;
   if (keys.includes("dateRange")) { p.from_date = f.fromDate; p.to_date = f.toDate; }
   if (keys.includes("staffType")) p.staff_type = f.staffType;
+  if (keys.includes("search")) p.q = f.search.trim();
+  if (keys.includes("departmentName")) p.dept_name = f.deptName;
+  if (keys.includes("designationName")) p.desg_name = f.desgName;
+  // Sent even when blank: '' is "Active and Left", while a missing value means Active.
+  if (keys.includes("activeStatus")) p.status = f.activeStatus || "ALL";
+  if (keys.includes("cadre")) p.cadre = f.cadre;
+  if (keys.includes("gender")) p.sex = f.gender;
+  if (keys.includes("joinRange")) { p.join_from = f.joinFrom; p.join_to = f.joinTo; }
   return p;
 }
 
@@ -163,6 +190,16 @@ export function isRunnable(reportId: ReportType | null, f: ReportFilters): boole
 }
 
 // ── Small presentational helpers ──────────────────────────────────
+
+/** One option per name, case-insensitive (the same department exists in several companies). */
+function uniqueNames(names: (string | null | undefined)[]): { value: string; label: string }[] {
+  const seen = new Map<string, string>();
+  for (const raw of names) {
+    const name = String(raw ?? "").trim();
+    if (name && !seen.has(name.toUpperCase())) seen.set(name.toUpperCase(), name);
+  }
+  return [...seen.values()].sort((a, b) => a.localeCompare(b)).map((n) => ({ value: n, label: n }));
+}
 
 function Field({ label, children, wide = false }: { label: string; children: React.ReactNode; wide?: boolean }) {
   return (
@@ -651,6 +688,81 @@ function FilterRenderer({
           <Field label="Gross To">
             <input type="number" className={selectCls} placeholder="999999" value={filters.grossTo}
               onChange={(e) => set("grossTo", e.target.value)} />
+          </Field>
+        </>
+      )}
+
+      {keys.includes("search") && (
+        <Field label="Search Employee" wide>
+          <input className={selectCls} placeholder="Name, code, CNIC, card or mobile" value={filters.search}
+            onChange={(e) => set("search", e.target.value)} />
+        </Field>
+      )}
+
+      {keys.includes("departmentName") && (
+        <Field label="Department" wide>
+          <SearchableSelect
+            value={filters.deptName}
+            onChange={(v) => set("deptName", v)}
+            placeholder="All departments"
+            options={uniqueNames(departments.map((d) => d.dept_name))}
+          />
+        </Field>
+      )}
+
+      {keys.includes("designationName") && (
+        <Field label="Designation" wide>
+          <SearchableSelect
+            value={filters.desgName}
+            onChange={(v) => set("desgName", v)}
+            placeholder="All designations"
+            options={uniqueNames(designations.map((d) => d.desg_desc))}
+          />
+        </Field>
+      )}
+
+      {keys.includes("activeStatus") && (
+        <Field label="Status">
+          <select className={selectCls} value={filters.activeStatus}
+            onChange={(e) => set("activeStatus", e.target.value as "A" | "L" | "")}>
+            <option value="A">Active</option>
+            <option value="L">Left</option>
+            <option value="">All (Active &amp; Left)</option>
+          </select>
+        </Field>
+      )}
+
+      {keys.includes("cadre") && (
+        <Field label="Cadre">
+          <select className={selectCls} value={filters.cadre}
+            onChange={(e) => set("cadre", e.target.value)}>
+            <option value="">All Cadres</option>
+            {CADRE_CODES.map((c) => <option key={c} value={c}>{c}</option>)}
+          </select>
+        </Field>
+      )}
+
+      {keys.includes("gender") && (
+        <Field label="Gender">
+          <select className={selectCls} value={filters.gender}
+            onChange={(e) => set("gender", e.target.value as "" | "M" | "F")}>
+            <option value="">All</option>
+            <option value="M">Male</option>
+            <option value="F">Female</option>
+          </select>
+        </Field>
+      )}
+
+      {keys.includes("joinRange") && (
+        <>
+          <Field label="Joined From">
+            <input type="date" className={selectCls} value={filters.joinFrom}
+              onChange={(e) => set("joinFrom", e.target.value)} />
+          </Field>
+          <Field label="Joined To">
+            <input type="date" className={selectCls} value={filters.joinTo}
+              min={filters.joinFrom || undefined}
+              onChange={(e) => set("joinTo", e.target.value)} />
           </Field>
         </>
       )}

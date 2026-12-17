@@ -7,6 +7,7 @@ import {
   AttendanceDateRange,
 } from "@/controllers/useHRMSController";
 import { HRMSEmployeeCreate, HRMSSearchResult } from "@/models/hrms";
+import { CADRE_CODES } from "@/lib/cadre";
 import { AttendanceRecord } from "@/models/attendance";
 import { printTimesheetWindow } from "@/lib/printTimesheet";
 import { printTablePdf } from "@/lib/printTable";
@@ -154,6 +155,15 @@ function employeeDeptName(deptNo: string | number | undefined, depts: { dept_no:
 
 // Employee directory rows drawn per page.
 const EMP_PAGE_SIZE = 100;
+
+/** Cadre choices; an older code still on the record (e.g. "WR", "DGM") is kept
+ *  as an option so opening and saving the form never changes it silently. */
+function cadreOptions(current?: string | null) {
+  const cur = String(current ?? "").trim();
+  const opts = CADRE_CODES.map((c) => ({ value: c, label: c }));
+  if (cur && !CADRE_CODES.includes(cur)) opts.push({ value: cur, label: `${cur} (current — not in list)` });
+  return opts;
+}
 
 // Probation period choices for the register / edit form (months).
 const PROBATION_OPTIONS = [
@@ -636,6 +646,7 @@ export default function HRMSPage() {
       w_hour: e.w_hour ?? undefined,
       bldgrp: e.bldgrp || "",
       grade_cd: e.grade_cd || "",
+      eobi_no: e.eobi_no || "",
       shift: e.shift || "",
       hod1: e.hod1 ?? undefined,
       hod2: e.hod2 ?? undefined,
@@ -1801,15 +1812,12 @@ export default function HRMSPage() {
                 onChange={(e) => updateField("atdtcard", e.target.value)}
                 placeholder="Card number"
               />
-              {isEdit && (
-                <Input
-                  label="Cadre"
-                  value={ctrl.selectedEmployee?.grade_cd || ""}
-                  placeholder="—"
-                  readOnly
-                  disabled
-                />
-              )}
+              <Select
+                label="Cadre"
+                options={cadreOptions(form.grade_cd)}
+                value={form.grade_cd || ""}
+                onChange={(e) => updateField("grade_cd", e.target.value)}
+              />
               <Input
                 label="Date of Appointment *"
                 type="date"
@@ -2067,15 +2075,13 @@ export default function HRMSPage() {
                 onChange={(e) => updateField("ntn", e.target.value)}
                 placeholder="National Tax Number"
               />
-              {isEdit && (
-                <Input
-                  label="EOBI #"
-                  value={ctrl.selectedEmployee?.eobi_no || ""}
-                  placeholder="—"
-                  readOnly
-                  disabled
-                />
-              )}
+              <Input
+                label="EOBI #"
+                value={form.eobi_no || ""}
+                onChange={(e) => updateField("eobi_no", e.target.value)}
+                placeholder="EOBI registration number"
+                maxLength={15}
+              />
               <Select
                 label="HR Admin"
                 options={hrAdminOptions}

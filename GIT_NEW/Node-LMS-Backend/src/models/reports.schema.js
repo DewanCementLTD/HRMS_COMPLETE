@@ -93,6 +93,22 @@ export const activeEmployeesSchema = q({
   grade_cd: optStr,
 });
 
+// Complete Employee Detail — every filter optional. Department and designation
+// are names (codes repeat across companies).
+const optDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "must be YYYY-MM-DD").optional().or(z.literal("").transform(() => undefined));
+export const completeEmployeeDetailSchema = q({
+  // 'A' active (default), 'L' left, 'ALL' (or blank) both.
+  status: z.enum(["A", "L", "ALL", ""]).optional().default("A"),
+  emp_status: optStr,
+  dept_name: optStr,
+  desg_name: optStr,
+  cadre: optStr,
+  sex: z.enum(["M", "F"]).optional().or(z.literal("").transform(() => undefined)),
+  join_from: optDate,
+  join_to: optDate,
+  q: optStr,
+});
+
 export const pfDetailSchema = q({
   empcode: z.string().trim().min(1, "empcode is required"),
 });

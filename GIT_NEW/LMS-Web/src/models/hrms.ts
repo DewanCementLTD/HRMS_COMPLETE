@@ -80,6 +80,8 @@ export interface HRMSEmployeeCreate {
   rpt_officer?: string;
   marstat?: string;
   grade_cd?: string;
+  /** EOBI registration number — HR_EMP_MASTER."EOABI#". */
+  eobi_no?: string;
   religion?: string;
   // HOD1/HOD2 hold the approver's MOBILE NUMBER (see HOD1_MNO on a leave
   // application), supplied as a string by the employee picker.
