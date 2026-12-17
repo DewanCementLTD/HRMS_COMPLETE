@@ -8,8 +8,9 @@ import type {
   MonthlyAttendanceReport,
   ReportMetaData, PivotReport, ReconReport, BankAdviceReport,
   AbsentSuppReport, ActiveEmployeesReport, PfDetailReport, StaffStrengthReport,
-  LateReport,
+  LateReport, CompleteEmployeeReport,
 } from "@/services/reportService";
+import { CompleteEmployeeSheet } from "./completeEmployee";
 import { downloadTableCsv } from "@/lib/printTable";
 import { AttendanceFormatSheet, isAttFormat, narrowReport } from "./attendanceFormats";
 
@@ -22,6 +23,7 @@ export type ReportType =
   | "month-wise-deduction"
   | "bank-advice"
   | "active-employees"
+  | "complete-employee-detail"
   | "pf-detail"
   | "monthly-attendance"
   | "staff-strength"
@@ -233,6 +235,9 @@ export function ReportPrintSheet({
             )}
             {reportType === "active-employees" && (
               <ActiveEmployeesSheet data={data as ActiveEmployeesReport} {...{ companyName, compc, meta, badges }} />
+            )}
+            {reportType === "complete-employee-detail" && (
+              <CompleteEmployeeSheet data={data as CompleteEmployeeReport} {...{ companyName, compc }} />
             )}
             {reportType === "pf-detail" && (
               <PfDetailSheet data={data as PfDetailReport} {...{ companyName, compc }} />

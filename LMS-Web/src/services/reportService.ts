@@ -159,6 +159,74 @@ export interface ActiveEmployeesReport {
   meta: ReportMetaData;
 }
 
+/** Complete Employee Detail — every relevant HR_EMP_MASTER field, one row per employee. */
+export interface CompleteEmployeeRow {
+  sr_no: number;
+  unit_id: number | null;
+  company: string;
+  branch: string;
+  code: string;
+  ydc_code: string;
+  attendance_card: string;
+  employee_name: string;
+  father_name: string;
+  gender: string;
+  date_of_birth: string;
+  place_of_birth: string;
+  cnic: string;
+  cnic_expiry: string;
+  religion: string;
+  marital_status: string;
+  blood_group: string;
+  mobile: string;
+  phone: string;
+  email: string;
+  address: string;
+  permanent_address: string;
+  department: string;
+  designation: string;
+  cadre: string;
+  employment_type: string;
+  status: string;
+  date_of_joining: string;
+  probation: string;
+  date_of_confirmation: string;
+  confirmed: string;
+  reporting_officer: string;
+  hod1: string;
+  hod2: string;
+  shift: string;
+  working_hours: string;
+  transfer_date: string;
+  last_promotion: string;
+  last_increment: string;
+  resignation_date: string;
+  resignation_reason: string;
+  qualification: string;
+  gross: number;
+  basic: number;
+  bank: string;
+  bank_branch_code: string;
+  account_no: string;
+  ntn: string;
+  eobi_no: string;
+  pf_member: string;
+  pf_member_since: string;
+  tax_type: string;
+  hold_salary: string;
+  next_of_kin: string;
+  next_of_kin_cnic: string;
+  next_of_kin_mobile: string;
+  next_of_kin_relation: string;
+  emergency_contact: string;
+  emergency_mobile: string;
+  emergency_relation: string;
+}
+export interface CompleteEmployeeReport {
+  rows: CompleteEmployeeRow[];
+  meta: ReportMetaData;
+}
+
 export interface PfLedgerRow {
   sr_no: number;
   period: number;
@@ -230,6 +298,17 @@ export interface ReportFilterParams {
   to_date?: string;
   /** Staff strength: 'P' = permanent only, 'C' = contract only. */
   staff_type?: string;
+  /** Complete Employee Detail: 'A' active, 'L' left, '' both. */
+  status?: string;
+  /** Department / designation by name (codes repeat across companies). */
+  dept_name?: string;
+  desg_name?: string;
+  cadre?: string;
+  sex?: string;
+  join_from?: string;
+  join_to?: string;
+  /** Free-text search: name, code, CNIC, HR code, card or mobile. */
+  q?: string;
 }
 
 // ── Contractual & Permanent Staff (all-location total strength) ──
@@ -368,6 +447,9 @@ export const fetchAbsentSuppReport = (adminCardNo: string, params?: ReportFilter
 
 export const fetchActiveEmployeesReport = (adminCardNo: string, params?: ReportFilterParams) =>
   get<ActiveEmployeesReport>("active-employees", adminCardNo, params);
+
+export const fetchCompleteEmployeeReport = (adminCardNo: string, params?: ReportFilterParams) =>
+  get<CompleteEmployeeReport>("complete-employee-detail", adminCardNo, params);
 
 export const fetchPfDetailReport = (adminCardNo: string, params?: ReportFilterParams) =>
   get<PfDetailReport>("pf-detail", adminCardNo, params);

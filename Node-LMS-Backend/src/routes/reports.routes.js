@@ -25,6 +25,7 @@ router.get("/pf-detail", validate(schemas.pfDetailSchema), requireHrAdmin, contr
 // ── General reports ──
 router.get("/absent-supp", validate(schemas.absentSuppSchema), requireHrAdmin, controller.getAbsentSuppReport);
 router.get("/active-employees", validate(schemas.activeEmployeesSchema), requireHrAdmin, controller.getActiveEmployeesReport);
+router.get("/complete-employee-detail", validate(schemas.completeEmployeeDetailSchema), requireHrAdmin, controller.getCompleteEmployeeDetailReport);
 router.get("/monthly-attendance", validate(schemas.monthlyAttendanceSchema), requireHrAdmin, controller.getMonthlyAttendanceReport);
 router.get("/late", validate(schemas.lateReportSchema), requireHrAdmin, controller.getLateReport);
 router.get("/staff-strength", validate(schemas.staffStrengthSchema), requireHrAdmin, controller.getStaffStrengthReport);

@@ -253,6 +253,14 @@ export const getActiveEmployeesReport = handler(
   })
 );
 
+export const getCompleteEmployeeDetailReport = handler(
+  reportsService.getCompleteEmployeeDetailReport,
+  (q) => ({
+    status: q.status, empStatus: q.emp_status, deptName: q.dept_name, desgName: q.desg_name,
+    cadre: q.cadre, sex: q.sex, joinFrom: q.join_from, joinTo: q.join_to, search: q.q,
+  })
+);
+
 // One employee's ledger. Across all companies: the first allowed company where
 // that employee has a ledger (never a company outside the admin's rights).
 export const getPfDetailReport = async (req, res, next) => {

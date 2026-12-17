@@ -30,6 +30,8 @@
 import { getDirectConnection } from "../config/database.js";
 import { deriveRosterDay, timeSpentMinutes } from '../utils/rosterStatus.js';
 import { branchNameSql } from '../utils/branchName.js';
+import { ydcEmpcdExpression } from '../utils/employeeSchema.js';
+import { LEFT_CODES } from '../utils/employeeStatus.js';
 
 const OUT_OBJECT = 4002; // oracledb.OUT_FORMAT_OBJECT
 const OUT_ARRAY = 4001; // oracledb.OUT_FORMAT_ARRAY
@@ -1323,6 +1325,207 @@ export const getActiveEmployeesReport = async ({
         gross_from: binds.g1,
         gross_to: binds.g2,
         employee: opt(empcode),
+      },
+    });
+
+    return { rows, meta };
+  } finally {
+    await connection?.close();
+  }
+};
+
+// ══════════════════════════════════════════════════════════════════
+// Complete Employee Detail  —  every relevant HR_EMP_MASTER field
+// ══════════════════════════════════════════════════════════════════
+
+// Marital status / religion as the HRMS form writes them: letters and ERP codes
+// on sysnovix, numbers on the YDC ERP (see the employee form's option lists).
+const MARITAL_TEXT = { S: "Single", M: "Married", W: "Widowed", D: "Divorced", 1: "Single", 2: "Married" };
+const RELIGION_TEXT = { ISLM: "Islam", 1: "Islam", 2: "Hindu", 3: "Christian" };
+
+/** HR_EMP_MASTER.PROBATION is a zero-padded month count ('0006'). */
+const probationMonths = (v) => {
+  const n = toInt(v);
+  return n == null ? "" : `${n} month${n === 1 ? "" : "s"}`;
+};
+
+/**
+ * The whole employee record, one row per person. Built on HR_EMP_MASTER itself
+ * with LEFT lookups for every name: HR_EMP_MASTER_VIEW inner-joins allowances,
+ * department, designation and location, so it silently drops anyone missing
+ * one of them (151 of 407 employees on the sysnovix schema).
+ *
+ * Department and designation filter by NAME: their codes are only unique within
+ * a company, and an "All Companies" run applies the same filter to each one.
+ * Passwords, the HR-admin flag, tracking coordinates and audit columns are left
+ * out on purpose.
+ */
+export const getCompleteEmployeeDetailReport = async ({
+  unitId, location = null, status = "A", empStatus = null, deptName = null,
+  desgName = null, cadre = null, sex = null, joinFrom = null, joinTo = null, search = null,
+} = {}) => {
+  let connection;
+  try {
+    connection = await getDirectConnection();
+    const statusSql =
+      status === "A" ? "NVL(SUBSTR(m.STATUS, 1, 1), 'A') = 'A'"
+      : status === "L" ? `SUBSTR(m.STATUS, 1, 1) IN (${LEFT_CODES.map((c) => `'${c}'`).join(", ")})`
+      : "1 = 1";
+    const q = opt(search);
+    const binds = {
+      munit: toInt(unitId),
+      mloc: opt(location),
+      mstats: opt(empStatus),
+      mdept: opt(deptName)?.toUpperCase() ?? null,
+      mdesg: opt(desgName)?.toUpperCase() ?? null,
+      mcadre: opt(cadre)?.toUpperCase() ?? null,
+      msex: opt(sex)?.toUpperCase() ?? null,
+      mjf: opt(joinFrom),
+      mjt: opt(joinTo),
+      mq: q ? `%${q.toUpperCase()}%` : null,
+    };
+    const ydc = await ydcEmpcdExpression(connection, "m");
+    // HOD1/HOD2 hold the HOD's mobile as a NUMBER (older rows an EMPCODE).
+    const hodName = (col) => `(SELECT MAX(x.NAME) FROM HR_EMP_MASTER x
+        WHERE x.EMPCODE = TO_CHAR(m.${col})
+           OR (LENGTH(TO_CHAR(m.${col})) >= 10
+               AND SUBSTR(REGEXP_REPLACE(NVL(TO_CHAR(x."MOBILE#"), 'x'), '[^0-9]', ''), -10)
+                 = SUBSTR(TO_CHAR(m.${col}), -10)))`;
+
+    const res = await connection.execute(
+      `SELECT * FROM (
+         SELECT m.UNIT_ID,
+                (SELECT MAX(u.UNIT_NAME) FROM UNIT_MST u WHERE u.UNIT_ID = m.UNIT_ID) AS UNIT_NAME,
+                ${branchNameSql("m.LOCATION", "m.UNIT_ID")} AS LOC_NAME,
+                m.OLD_EMPCODE, ${ydc} AS YDC_EMPCD, m."ATDTCARD#" AS ATDTCARD,
+                m.NAME, m.FHNAME, m.SEX,
+                TO_CHAR(m.DTOFBRTH, 'DD-Mon-YYYY') AS DOB, m.PLACEBRTH, m.NICNO,
+                TO_CHAR(m.NIC_DATE, 'DD-Mon-YYYY') AS NIC_DATE,
+                m.RELIGION, m.MARSTAT, m.BLDGRP,
+                m."MOBILE#" AS MOBILE, m."PHONE#" AS PHONE, m.EMAIL, m.ADDRESS, m.PERMADD,
+                (SELECT MAX(d.DEPT_NAME) FROM HR_DEPT d WHERE d.COMPC = m.UNIT_ID AND d.DEPT_NO = m.DEPT_NO) AS DEPT_NAME,
+                (SELECT MAX(g.DESG_DESC) FROM HR_DESG g WHERE g.COMPC = m.UNIT_ID AND g.DESG_CD = m.DESG_CD) AS DESG_DESC,
+                m.GRADE_CD, m.EMP_STATUS,
+                (SELECT MAX(x.EMP_STATUS_DESC) FROM HR_EMP_STATUS x WHERE x.EMP_STATUS = m.EMP_STATUS) AS EMP_TYPE,
+                SUBSTR(m.STATUS, 1, 1) AS STATUS,
+                TO_CHAR(m.DTOFAPPT, 'DD-Mon-YYYY') AS DOJ, m.DTOFAPPT AS DOJ_SORT, m.PROBATION,
+                TO_CHAR(m.DTOFCONFIRM, 'DD-Mon-YYYY') AS DOC, m.CONFIRM_STATUS,
+                codename('ENAME', m.RPT_OFFICER, NULL) AS RPT_NAME,
+                ${hodName("HOD1")} AS HOD1_NAME, ${hodName("HOD2")} AS HOD2_NAME,
+                m.SHIFT, m.W_HOUR,
+                TO_CHAR(m.TRANSFER_DATE, 'DD-Mon-YYYY') AS TRANSFER_DT,
+                TO_CHAR(m.LAST_PROM_DT, 'DD-Mon-YYYY') AS LAST_PROM_DT,
+                TO_CHAR(m.LAST_INC_DT, 'DD-Mon-YYYY') AS LAST_INC_DT,
+                TO_CHAR(m.DTOFRESIGN, 'DD-Mon-YYYY') AS RESIGN_DT, m.RESOFRESIGN,
+                (SELECT MAX(t.PARA_DESC) FROM HR_QUICK_DTL t WHERE t.QUICK_CD = 'DEGREE' AND t.PARA_CD = m.QFICATION) AS QUAL_NAME,
+                m.QFICATION,
+                m.GROSS, m.BASIC,
+                (SELECT MAX(b.BNKNAME) FROM HR_BANK b WHERE b.BNKCODE = m.BNKCODE AND (b.UNIT_ID = m.UNIT_ID OR b.UNIT_ID IS NULL)) AS BANK_NAME,
+                m.BNKCODE, m.BRNCODE, m.BNKACCT, m.NTN, m."EOABI#" AS EOBI_NO,
+                m.PF_IND, TO_CHAR(m.PF_MEM_DT, 'DD-Mon-YYYY') AS PF_MEM_DT,
+                m.TAX_TYPE, m.HOLD_SAL,
+                m.NXT_NAME, m.NXT_CNIC, m.NXT_MOBILE, m.NXT_RELAT,
+                m.ICE_NAME, m.ICE_MOBILE, m.ICE_RELAT,
+                m.EMPCODE, m.LOCATION
+           FROM HR_EMP_MASTER m
+          WHERE ${statusSql}
+            AND ${optEq("m.UNIT_ID", "munit")}
+            AND (:mloc IS NULL OR TO_CHAR(m.LOCATION) = :mloc)
+            AND ${optEq("m.EMP_STATUS", "mstats")}
+            AND (:mcadre IS NULL OR UPPER(TRIM(m.GRADE_CD)) = :mcadre)
+            AND (:msex IS NULL OR UPPER(SUBSTR(m.SEX, 1, 1)) = :msex)
+            AND (:mjf IS NULL OR m.DTOFAPPT >= TO_DATE(:mjf, 'YYYY-MM-DD'))
+            AND (:mjt IS NULL OR m.DTOFAPPT < TO_DATE(:mjt, 'YYYY-MM-DD') + 1)
+            AND (:mq IS NULL OR UPPER(m.NAME) LIKE :mq OR UPPER(m.OLD_EMPCODE) LIKE :mq
+                 OR UPPER(m.EMPCODE) LIKE :mq OR UPPER(m.NICNO) LIKE :mq
+                 OR UPPER(${ydc}) LIKE :mq OR UPPER(m."ATDTCARD#") LIKE :mq
+                 OR UPPER(m."MOBILE#") LIKE :mq)
+       )
+       WHERE (:mdept IS NULL OR UPPER(TRIM(DEPT_NAME)) = :mdept)
+         AND (:mdesg IS NULL OR UPPER(TRIM(DESG_DESC)) = :mdesg)
+       ORDER BY UNIT_NAME, LOC_NAME, DEPT_NAME, NAME`,
+      binds,
+      { outFormat: OUT_OBJECT }
+    );
+
+    const sexText = (v) => ({ M: "Male", F: "Female" }[s(v).toUpperCase().slice(0, 1)] ?? s(v));
+    const yn = (v) => (s(v).toUpperCase() === "Y" ? "Yes" : s(v).toUpperCase() === "N" ? "No" : s(v));
+    const rows = (res.rows ?? []).map(lowerKeys).map((r, i) => ({
+      sr_no: i + 1,
+      unit_id: toInt(r.unit_id),
+      company: s(r.unit_name),
+      branch: s(r.loc_name),
+      code: s(r.old_empcode),
+      ydc_code: s(r.ydc_empcd),
+      attendance_card: s(r.atdtcard),
+      employee_name: s(r.name),
+      father_name: s(r.fhname),
+      gender: sexText(r.sex),
+      date_of_birth: s(r.dob),
+      place_of_birth: s(r.placebrth),
+      cnic: s(r.nicno),
+      cnic_expiry: s(r.nic_date),
+      religion: RELIGION_TEXT[s(r.religion).toUpperCase()] ?? s(r.religion),
+      marital_status: MARITAL_TEXT[s(r.marstat).toUpperCase()] ?? s(r.marstat),
+      blood_group: s(r.bldgrp),
+      mobile: s(r.mobile),
+      phone: s(r.phone),
+      email: s(r.email),
+      address: s(r.address),
+      permanent_address: s(r.permadd),
+      department: s(r.dept_name),
+      designation: s(r.desg_desc),
+      cadre: s(r.grade_cd),
+      employment_type: s(r.emp_type) || s(r.emp_status),
+      status: s(r.status).toUpperCase() === "A" || !s(r.status) ? "Active" : "Left",
+      date_of_joining: s(r.doj),
+      probation: probationMonths(r.probation),
+      date_of_confirmation: s(r.doc),
+      confirmed: yn(r.confirm_status),
+      reporting_officer: s(r.rpt_name),
+      hod1: s(r.hod1_name),
+      hod2: s(r.hod2_name),
+      shift: s(r.shift),
+      working_hours: r.w_hour == null ? "" : s(r.w_hour),
+      transfer_date: s(r.transfer_dt),
+      last_promotion: s(r.last_prom_dt),
+      last_increment: s(r.last_inc_dt),
+      resignation_date: s(r.resign_dt),
+      resignation_reason: s(r.resofresign),
+      qualification: s(r.qual_name) || s(r.qfication),
+      gross: num(r.gross),
+      basic: num(r.basic),
+      bank: s(r.bank_name) || s(r.bnkcode),
+      bank_branch_code: s(r.brncode),
+      account_no: s(r.bnkacct),
+      ntn: s(r.ntn),
+      eobi_no: s(r.eobi_no),
+      pf_member: yn(r.pf_ind),
+      pf_member_since: s(r.pf_mem_dt),
+      tax_type: s(r.tax_type),
+      hold_salary: yn(r.hold_sal),
+      next_of_kin: s(r.nxt_name),
+      next_of_kin_cnic: s(r.nxt_cnic),
+      next_of_kin_mobile: s(r.nxt_mobile),
+      next_of_kin_relation: s(r.nxt_relat),
+      emergency_contact: s(r.ice_name),
+      emergency_mobile: s(r.ice_mobile),
+      emergency_relation: s(r.ice_relat),
+    }));
+
+    const meta = await buildMeta(connection, {
+      unitId, location,
+      periods: [],
+      filters: {
+        status: status === "A" ? "Active" : status === "L" ? "Left" : "All",
+        department: opt(deptName),
+        designation: opt(desgName),
+        cadre: opt(cadre),
+        emp_status: opt(empStatus),
+        gender: opt(sex),
+        joined_from: opt(joinFrom),
+        joined_to: opt(joinTo),
+        search: q,
       },
     });
 

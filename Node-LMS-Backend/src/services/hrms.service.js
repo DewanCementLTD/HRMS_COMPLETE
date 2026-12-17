@@ -315,7 +315,7 @@ export const createEmployee = async (input) => {
           HOD1, HOD2, HOD3,
           BASIC, GROSS, SHIFT, W_HOUR, BLDGRP, LOCATION,
           EMP_STATUS, NTN, BNKCODE, BRNCODE, BNKACCT, QFICATION,
-          DTOFCONFIRM, PROBATION
+          DTOFCONFIRM, PROBATION, "EOABI#"
       ) VALUES (
           :name, :fhname, :atdtcard,
           :sex,
@@ -331,7 +331,7 @@ export const createEmployee = async (input) => {
           :basic, :gross, :shift, :w_hour, :bldgrp, :location,
           :emp_status, :ntn, :bnkcode, :brncode, :bnkacct, :qfication,
           CASE WHEN :dtofconfirm IS NULL THEN NULL ELSE TO_DATE(:dtofconfirm, 'YYYY-MM-DD') END,
-          :probation
+          :probation, :eobi_no
       )`,
       {
         name: data.name,
@@ -371,6 +371,7 @@ export const createEmployee = async (input) => {
         qfication: strOrNone(data.qfication),
         dtofconfirm: strOrNone(data.dtofconfirm),
         probation: probationCode(data.probation),
+        eobi_no: strOrNone(data.eobi_no),
       }
     );
     await connection.commit();
@@ -667,6 +668,7 @@ const UPDATE_FIELD_MAP = {
   track_location: "TRACK_LOCATION", track_location_hr: "TRACK_LOCATION_HR",
   emp_status: "EMP_STATUS", ntn: "NTN", bnkcode: "BNKCODE",
   brncode: "BRNCODE", bnkacct: "BNKACCT", qfication: "QFICATION",
+  eobi_no: '"EOABI#"',
   // Provident Fund membership: the salary process deducts PF only for
   // PF_IND = 'Y' (and permanent staff), from PF_MEM_DT.
   pf_ind: "PF_IND",
