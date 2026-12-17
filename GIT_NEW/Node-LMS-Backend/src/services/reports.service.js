@@ -30,7 +30,7 @@
 import { getDirectConnection } from "../config/database.js";
 import { deriveRosterDay, timeSpentMinutes } from '../utils/rosterStatus.js';
 import { branchNameSql } from '../utils/branchName.js';
-import { ydcEmpcdExpression } from '../utils/employeeSchema.js';
+import { ydcEmpcdExpression, hrEmpMasterColumns } from '../utils/employeeSchema.js';
 import { LEFT_CODES } from '../utils/employeeStatus.js';
 
 const OUT_OBJECT = 4002; // oracledb.OUT_FORMAT_OBJECT
@@ -1385,6 +1385,11 @@ export const getCompleteEmployeeDetailReport = async ({
       mq: q ? `%${q.toUpperCase()}%` : null,
     };
     const ydc = await ydcEmpcdExpression(connection, "m");
+    // Columns differ between tenant schemas: a column this database lacks is
+    // read as NULL instead of failing the whole report with ORA-00904.
+    const have = await hrEmpMasterColumns(connection);
+    const col = (name, expr = `m.${/^[A-Z_]+$/.test(name) ? name : `"${name}"`}`) =>
+      (have.size === 0 || have.has(name) ? expr : "NULL");
     // HOD1/HOD2 hold the HOD's mobile as a NUMBER (older rows an EMPCODE).
     const hodName = (col) => `(SELECT MAX(x.NAME) FROM HR_EMP_MASTER x
         WHERE x.EMPCODE = TO_CHAR(m.${col})
@@ -1397,49 +1402,49 @@ export const getCompleteEmployeeDetailReport = async ({
          SELECT m.UNIT_ID,
                 (SELECT MAX(u.UNIT_NAME) FROM UNIT_MST u WHERE u.UNIT_ID = m.UNIT_ID) AS UNIT_NAME,
                 ${branchNameSql("m.LOCATION", "m.UNIT_ID")} AS LOC_NAME,
-                m.OLD_EMPCODE, ${ydc} AS YDC_EMPCD, m."ATDTCARD#" AS ATDTCARD,
-                m.NAME, m.FHNAME, m.SEX,
-                TO_CHAR(m.DTOFBRTH, 'DD-Mon-YYYY') AS DOB, m.PLACEBRTH, m.NICNO,
-                TO_CHAR(m.NIC_DATE, 'DD-Mon-YYYY') AS NIC_DATE,
-                m.RELIGION, m.MARSTAT, m.BLDGRP,
-                m."MOBILE#" AS MOBILE, m."PHONE#" AS PHONE, m.EMAIL, m.ADDRESS, m.PERMADD,
+                m.OLD_EMPCODE, ${ydc} AS YDC_EMPCD, ${col("ATDTCARD#")} AS ATDTCARD,
+                m.NAME, ${col("FHNAME")} AS FHNAME, ${col("SEX")} AS SEX,
+                ${col("DTOFBRTH", "TO_CHAR(m.DTOFBRTH, 'DD-Mon-YYYY')")} AS DOB, ${col("PLACEBRTH")} AS PLACEBRTH, ${col("NICNO")} AS NICNO,
+                ${col("NIC_DATE", "TO_CHAR(m.NIC_DATE, 'DD-Mon-YYYY')")} AS NIC_DATE,
+                ${col("RELIGION")} AS RELIGION, ${col("MARSTAT")} AS MARSTAT, ${col("BLDGRP")} AS BLDGRP,
+                ${col("MOBILE#")} AS MOBILE, ${col("PHONE#")} AS PHONE, ${col("EMAIL")} AS EMAIL, ${col("ADDRESS")} AS ADDRESS, ${col("PERMADD")} AS PERMADD,
                 (SELECT MAX(d.DEPT_NAME) FROM HR_DEPT d WHERE d.COMPC = m.UNIT_ID AND d.DEPT_NO = m.DEPT_NO) AS DEPT_NAME,
                 (SELECT MAX(g.DESG_DESC) FROM HR_DESG g WHERE g.COMPC = m.UNIT_ID AND g.DESG_CD = m.DESG_CD) AS DESG_DESC,
-                m.GRADE_CD, m.EMP_STATUS,
+                ${col("GRADE_CD")} AS GRADE_CD, ${col("EMP_STATUS")} AS EMP_STATUS,
                 (SELECT MAX(x.EMP_STATUS_DESC) FROM HR_EMP_STATUS x WHERE x.EMP_STATUS = m.EMP_STATUS) AS EMP_TYPE,
                 SUBSTR(m.STATUS, 1, 1) AS STATUS,
-                TO_CHAR(m.DTOFAPPT, 'DD-Mon-YYYY') AS DOJ, m.DTOFAPPT AS DOJ_SORT, m.PROBATION,
-                TO_CHAR(m.DTOFCONFIRM, 'DD-Mon-YYYY') AS DOC, m.CONFIRM_STATUS,
-                codename('ENAME', m.RPT_OFFICER, NULL) AS RPT_NAME,
-                ${hodName("HOD1")} AS HOD1_NAME, ${hodName("HOD2")} AS HOD2_NAME,
-                m.SHIFT, m.W_HOUR,
-                TO_CHAR(m.TRANSFER_DATE, 'DD-Mon-YYYY') AS TRANSFER_DT,
-                TO_CHAR(m.LAST_PROM_DT, 'DD-Mon-YYYY') AS LAST_PROM_DT,
-                TO_CHAR(m.LAST_INC_DT, 'DD-Mon-YYYY') AS LAST_INC_DT,
-                TO_CHAR(m.DTOFRESIGN, 'DD-Mon-YYYY') AS RESIGN_DT, m.RESOFRESIGN,
-                (SELECT MAX(t.PARA_DESC) FROM HR_QUICK_DTL t WHERE t.QUICK_CD = 'DEGREE' AND t.PARA_CD = m.QFICATION) AS QUAL_NAME,
-                m.QFICATION,
-                m.GROSS, m.BASIC,
-                (SELECT MAX(b.BNKNAME) FROM HR_BANK b WHERE b.BNKCODE = m.BNKCODE AND (b.UNIT_ID = m.UNIT_ID OR b.UNIT_ID IS NULL)) AS BANK_NAME,
-                m.BNKCODE, m.BRNCODE, m.BNKACCT, m.NTN, m."EOABI#" AS EOBI_NO,
-                m.PF_IND, TO_CHAR(m.PF_MEM_DT, 'DD-Mon-YYYY') AS PF_MEM_DT,
-                m.TAX_TYPE, m.HOLD_SAL,
-                m.NXT_NAME, m.NXT_CNIC, m.NXT_MOBILE, m.NXT_RELAT,
-                m.ICE_NAME, m.ICE_MOBILE, m.ICE_RELAT,
+                TO_CHAR(m.DTOFAPPT, 'DD-Mon-YYYY') AS DOJ, ${col("PROBATION")} AS PROBATION,
+                ${col("DTOFCONFIRM", "TO_CHAR(m.DTOFCONFIRM, 'DD-Mon-YYYY')")} AS DOC, ${col("CONFIRM_STATUS")} AS CONFIRM_STATUS,
+                ${col("RPT_OFFICER", "codename('ENAME', m.RPT_OFFICER, NULL)")} AS RPT_NAME,
+                ${col("HOD1", hodName("HOD1"))} AS HOD1_NAME, ${col("HOD2", hodName("HOD2"))} AS HOD2_NAME,
+                ${col("SHIFT")} AS SHIFT, ${col("W_HOUR")} AS W_HOUR,
+                ${col("TRANSFER_DATE", "TO_CHAR(m.TRANSFER_DATE, 'DD-Mon-YYYY')")} AS TRANSFER_DT,
+                ${col("LAST_PROM_DT", "TO_CHAR(m.LAST_PROM_DT, 'DD-Mon-YYYY')")} AS LAST_PROM_DT,
+                ${col("LAST_INC_DT", "TO_CHAR(m.LAST_INC_DT, 'DD-Mon-YYYY')")} AS LAST_INC_DT,
+                ${col("DTOFRESIGN", "TO_CHAR(m.DTOFRESIGN, 'DD-Mon-YYYY')")} AS RESIGN_DT, ${col("RESOFRESIGN")} AS RESOFRESIGN,
+                ${col("QFICATION", "(SELECT MAX(t.PARA_DESC) FROM HR_QUICK_DTL t WHERE t.QUICK_CD = 'DEGREE' AND t.PARA_CD = m.QFICATION)")} AS QUAL_NAME,
+                ${col("QFICATION")} AS QFICATION,
+                ${col("GROSS")} AS GROSS, ${col("BASIC")} AS BASIC,
+                ${col("BNKCODE", "(SELECT MAX(b.BNKNAME) FROM HR_BANK b WHERE b.BNKCODE = m.BNKCODE AND (b.UNIT_ID = m.UNIT_ID OR b.UNIT_ID IS NULL))")} AS BANK_NAME,
+                ${col("BNKCODE")} AS BNKCODE, ${col("BRNCODE")} AS BRNCODE, ${col("BNKACCT")} AS BNKACCT, ${col("NTN")} AS NTN, ${col("EOABI#")} AS EOBI_NO,
+                ${col("PF_IND")} AS PF_IND, ${col("PF_MEM_DT", "TO_CHAR(m.PF_MEM_DT, 'DD-Mon-YYYY')")} AS PF_MEM_DT,
+                ${col("TAX_TYPE")} AS TAX_TYPE, ${col("HOLD_SAL")} AS HOLD_SAL,
+                ${col("NXT_NAME")} AS NXT_NAME, ${col("NXT_CNIC")} AS NXT_CNIC, ${col("NXT_MOBILE")} AS NXT_MOBILE, ${col("NXT_RELAT")} AS NXT_RELAT,
+                ${col("ICE_NAME")} AS ICE_NAME, ${col("ICE_MOBILE")} AS ICE_MOBILE, ${col("ICE_RELAT")} AS ICE_RELAT,
                 m.EMPCODE, m.LOCATION
            FROM HR_EMP_MASTER m
           WHERE ${statusSql}
             AND ${optEq("m.UNIT_ID", "munit")}
             AND (:mloc IS NULL OR TO_CHAR(m.LOCATION) = :mloc)
-            AND ${optEq("m.EMP_STATUS", "mstats")}
-            AND (:mcadre IS NULL OR UPPER(TRIM(m.GRADE_CD)) = :mcadre)
-            AND (:msex IS NULL OR UPPER(SUBSTR(m.SEX, 1, 1)) = :msex)
+            AND ${optEq(col("EMP_STATUS"), "mstats")}
+            AND (:mcadre IS NULL OR UPPER(TRIM(${col("GRADE_CD")})) = :mcadre)
+            AND (:msex IS NULL OR UPPER(SUBSTR(${col("SEX")}, 1, 1)) = :msex)
             AND (:mjf IS NULL OR m.DTOFAPPT >= TO_DATE(:mjf, 'YYYY-MM-DD'))
             AND (:mjt IS NULL OR m.DTOFAPPT < TO_DATE(:mjt, 'YYYY-MM-DD') + 1)
             AND (:mq IS NULL OR UPPER(m.NAME) LIKE :mq OR UPPER(m.OLD_EMPCODE) LIKE :mq
-                 OR UPPER(m.EMPCODE) LIKE :mq OR UPPER(m.NICNO) LIKE :mq
-                 OR UPPER(${ydc}) LIKE :mq OR UPPER(m."ATDTCARD#") LIKE :mq
-                 OR UPPER(m."MOBILE#") LIKE :mq)
+                 OR UPPER(m.EMPCODE) LIKE :mq OR UPPER(${col("NICNO")}) LIKE :mq
+                 OR UPPER(${ydc}) LIKE :mq OR UPPER(${col("ATDTCARD#")}) LIKE :mq
+                 OR UPPER(${col("MOBILE#")}) LIKE :mq)
        )
        WHERE (:mdept IS NULL OR UPPER(TRIM(DEPT_NAME)) = :mdept)
          AND (:mdesg IS NULL OR UPPER(TRIM(DESG_DESC)) = :mdesg)
