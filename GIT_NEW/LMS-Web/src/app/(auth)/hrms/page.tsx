@@ -1187,10 +1187,10 @@ export default function HRMSPage() {
                             </div>
                           </div>
                         </td>
-                        <td className="px-4 py-3 text-sm text-gray-600">
+                        <td className="px-4 py-3 text-sm text-gray-600 whitespace-nowrap">
                           {emp.ydc_empcd || "-"}
                         </td>
-                        <td className="px-4 py-3 text-sm text-gray-600">
+                        <td className="px-4 py-3 text-sm text-gray-600 whitespace-nowrap">
                           {emp.atdtcard || emp.card_no || "-"}
                         </td>
                         <td className="px-4 py-3 text-sm text-gray-600">
