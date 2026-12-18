@@ -264,3 +264,33 @@ export const candidateCvUrl = (
   adminCardNo: string, candidateId: number, inline = false, scope?: RecruitmentScope,
 ) =>
   withSession(`/api/recruitment/candidates/${candidateId}/cv?${q(adminCardNo, scopeQS(scope))}${inline ? "&inline=true" : ""}`);
+
+// --- Careers portal (external applications) ---
+export interface PortalConfig {
+  compc: number; slug: string; enabled: boolean; display_name: string | null;
+  careers_url: string | null; portal_url: string | null; source_label: string | null;
+}
+
+export const getPortalConfig = (adminCardNo: string, compc: string) =>
+  apiRequest<PortalConfig>(`/recruitment/portal-config?${q(adminCardNo, `&compc=${encodeURIComponent(compc)}`)}`);
+
+export const savePortalConfig = (adminCardNo: string, compc: string, data: Omit<PortalConfig, "compc">) =>
+  apiRequest<{ status: string; config: PortalConfig }>(
+    `/recruitment/portal-config?${q(adminCardNo, `&compc=${encodeURIComponent(compc)}`)}`, { method: "PUT", body: data });
+
+export const setJobPortal = (adminCardNo: string, jobId: number, published: boolean) =>
+  apiRequest<{ status: string; published: boolean }>(
+    `/recruitment/jobs/${jobId}/portal?${q(adminCardNo)}`, { method: "PUT", body: { published } });
+
+export const getApplicationForm = (adminCardNo: string, appId: number) =>
+  apiRequest<{ form: Record<string, unknown>; has_photo: boolean; submitted_at: string | null }>(
+    `/recruitment/applications/${appId}/form?${q(adminCardNo)}`);
+
+export const applicationPhotoUrl = (adminCardNo: string, appId: number) =>
+  withSession(`/api/recruitment/applications/${appId}/photo?${q(adminCardNo)}`);
+
+/** The public apply link for a job (what the careers website's Apply Now button opens). */
+export const applyLink = (cfg: PortalConfig, jobId?: number) => {
+  const base = (cfg.portal_url || (typeof window !== "undefined" ? window.location.origin : "")).replace(/\/+$/, "");
+  return `${base}/apply?company=${encodeURIComponent(cfg.slug)}${jobId ? `&job=${jobId}` : ""}&source=careers`;
+};

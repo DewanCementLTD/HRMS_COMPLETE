@@ -1,0 +1,75 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { cvContentMatches, profileFromMetrics, basicProfileFromText, SLUG_RE } from '../src/services/careersPortal.service.js';
+import { careersApplySchema } from '../src/models/careers.schema.js';
+import { clientIp, rateLimit } from '../src/middlewares/rateLimit.middleware.js';
+
+test('CV content must match its extension', () => {
+  assert.ok(cvContentMatches(Buffer.from('%PDF-1.7 ...'), 'pdf'));
+  assert.ok(!cvContentMatches(Buffer.from('<html>'), 'pdf'));
+  assert.ok(cvContentMatches(Buffer.from([0x50, 0x4b, 0x03, 0x04, 1]), 'docx'));
+  assert.ok(cvContentMatches(Buffer.from([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]), 'doc'));
+  assert.ok(!cvContentMatches(Buffer.from('%PDF-'), 'exe'));
+});
+
+test('extracted metrics map onto form fields', () => {
+  const p = profileFromMetrics({
+    contact_info: { name: 'Ali Khan', email: 'ali@x.com', phone: 923001234567, location: 'Karachi' },
+    profile_summary: 'Engineer',
+    skills: ['SQL', '', 'Oracle'],
+    education: [{ institution: 'NED', degree: 'BE', graduation_year: '2015' }],
+    experience: [{ company: 'ACME', role: 'Lead', duration: 'Jan 2020 - Present' }, { company: 'B', role: 'Dev', duration: '2 years' }],
+  });
+  assert.equal(p.name, 'Ali Khan');
+  assert.equal(p.mobile, '923001234567');
+  assert.deepEqual(p.skills, ['SQL', 'Oracle']);
+  assert.equal(p.current_company, 'ACME');
+  assert.deepEqual([p.experience[0].start_date, p.experience[0].end_date], ['Jan 2020', 'Present']);
+  assert.deepEqual([p.experience[1].start_date, p.experience[1].end_date], ['2 years', '']);
+  assert.equal(p.education[0].institution, 'NED');
+  assert.deepEqual(profileFromMetrics(null).education, []);
+});
+
+test('regex fallback finds email and phone', () => {
+  const p = basicProfileFromText('Name\nE-mail: a.b@mail.co.uk  Contact: +92-348-2058008');
+  assert.equal(p.email, 'a.b@mail.co.uk');
+  assert.equal(p.mobile, '+92-348-2058008');
+});
+
+test('slug format', () => {
+  assert.ok(SLUG_RE.test('dewan-cement'));
+  assert.ok(!SLUG_RE.test('../etc'));
+  assert.ok(!SLUG_RE.test('-x'));
+});
+
+const valid = {
+  job_id: '12', upload_token: 't',
+  form: { name: 'Ali Khan', email: 'ali@x.com', mobile: '0300 1234567', declaration_accepted: true },
+};
+
+test('apply schema: minimal valid form passes, required fields enforced', () => {
+  assert.ok(careersApplySchema.safeParse(valid).success);
+  assert.ok(careersApplySchema.safeParse({ ...valid, form: { ...valid.form, cnic: '' } }).success);
+  assert.ok(careersApplySchema.safeParse({ ...valid, form: { ...valid.form, cnic: '42101-1234567-1' } }).success);
+  for (const bad of [
+    { email: 'nope' }, { mobile: 'abc' }, { name: '' }, { declaration_accepted: false }, { cnic: '123' },
+    { declarations: { convicted: { answer: 'maybe' } } }, { education: Array(11).fill({}) },
+  ]) {
+    assert.ok(!careersApplySchema.safeParse({ ...valid, form: { ...valid.form, ...bad } }).success, JSON.stringify(bad));
+  }
+});
+
+test('client IP: socket when public, right-most public XFF behind the proxy', () => {
+  assert.equal(clientIp({ socket: { remoteAddress: '8.8.8.8' }, headers: { 'x-forwarded-for': '1.1.1.1' } }), '8.8.8.8');
+  assert.equal(clientIp({ socket: { remoteAddress: '127.0.0.1' }, headers: { 'x-forwarded-for': '6.6.6.6, 5.5.5.5, 10.0.0.2' } }), '5.5.5.5');
+});
+
+test('rate limit answers 429 after max', () => {
+  const mw = rateLimit({ windowMs: 60000, max: 2 });
+  const req = { socket: { remoteAddress: '9.9.9.9' }, headers: {} };
+  let status = 200, nexts = 0;
+  const res = { set() {}, status(s) { status = s; return this; }, json() { return this; } };
+  for (let i = 0; i < 3; i++) mw(req, res, () => nexts++);
+  assert.equal(nexts, 2);
+  assert.equal(status, 429);
+});

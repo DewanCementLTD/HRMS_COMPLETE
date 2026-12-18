@@ -2,6 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import * as recruitmentService from "../services/recruitment.service.js";
 import { resolveFilterLists, getAdminRights } from "../services/adminRights.service.js";
+import { publishedJobIds, formAppIds } from "../services/careersPortal.service.js";
 
 import { logger } from '../utils/logger.js';
 const handleResult = (res, result) => {
@@ -71,7 +72,8 @@ export const listJobs = async (req, res, next) => {
     const { status } = req.query;
     const { final_c, final_b } = await _getScope(req, res);
     const items = await recruitmentService.listJobs(status, final_c, final_b);
-    res.json({ items });
+    const published = await publishedJobIds();
+    res.json({ items: items.map((j) => ({ ...j, portal_published: published.has(Number(j.job_id)) })) });
   } catch (err) {
     next(err);
   }
@@ -141,7 +143,8 @@ export const listApplications = async (req, res, next) => {
     // Argument order is (jobId, status) — passing them the other way round binds
     // the status text to the numeric JOB_ID column and fails with ORA-01722.
     const items = await recruitmentService.listApplications(job_id, status, final_c, final_b);
-    res.json({ items: recruitmentService.lowerKeys(items) });
+    const withForm = await formAppIds();
+    res.json({ items: recruitmentService.lowerKeys(items).map((a) => ({ ...a, has_portal_form: withForm.has(Number(a.app_id)) })) });
   } catch (err) {
     next(err);
   }
