@@ -3,12 +3,17 @@ import { getDirectConnection } from '../config/database.js';
 import { logger } from '../utils/logger.js';
 import { issueEmployeeToken, employeeSessionDays } from './employeeSession.service.js';
 import { getWorkSchedule } from './workSchedule.service.js';
-import { isActiveStatus, LEFT_EMPLOYEE_MESSAGE } from '../utils/employeeStatus.js';
+import { isActiveStatus, LEFT_EMPLOYEE_MESSAGE, activeFirstOrderSql } from '../utils/employeeStatus.js';
 import { branchNameSql } from '../utils/branchName.js';
 import { ydcEmpcdExpression } from '../utils/employeeSchema.js';
 import { MOBILE_EMP_CODE } from '../config/tenant.js';
 import { photoAbsFromStoredPath, profilePictureUrl } from './documents.service.js';
 const OBJ = { outFormat: 4002 };
+// A rehired person has an old Left record and a new active one with the same
+// mobile / card. Every lookup below takes the first row, so it must be the
+// active one.
+const ACTIVE_FIRST = activeFirstOrderSql('h');
+const ACTIVE_FIRST_E = activeFirstOrderSql('e');
 
 // ---------------------------------------------------------------------------
 // Password helpers
@@ -53,7 +58,8 @@ const getEmployeeFlags = async (card_no) => {
       const r = await connection.execute(
         `SELECT e.name AS "emp_name", NVL(e.HR_ADMIN, 'N') AS "hr_admin", e.old_empcode AS "empcode"
          FROM hr_emp_master e
-         WHERE e.old_empcode = :card`,
+         WHERE e.old_empcode = :card
+         ORDER BY ${ACTIVE_FIRST_E}`,
         { card: card_no },
         OBJ
       );
@@ -75,8 +81,9 @@ const getEmployeeFlags = async (card_no) => {
     // Attempt 3: HR_EMP_MASTER only (via ATDTCARD# or EMPCODE)
     try {
       const r = await connection.execute(
-        `SELECT NAME AS "name", EMPCODE AS "empcode" FROM HR_EMP_MASTER 
-        WHERE "ATDTCARD#" = :card OR old_EMPCODE = :card`,
+        `SELECT h.NAME AS "name", h.EMPCODE AS "empcode" FROM HR_EMP_MASTER h
+        WHERE h."ATDTCARD#" = :card OR h.old_EMPCODE = :card
+        ORDER BY ${ACTIVE_FIRST}`,
         { card: card_no },
         OBJ
       );
@@ -183,7 +190,8 @@ const authenticateStep = async (username, password) => {
         const r = await connection.execute(
           `SELECT TO_CHAR(h.old_empcode) AS "card_no", h.NAME AS "name", h.EMPCODE AS "empcode"
            FROM HR_EMP_MASTER h
-           WHERE h.old_EMPCODE = :ec`,
+           WHERE h.old_EMPCODE = :ec
+           ORDER BY ${ACTIVE_FIRST}`,
           { ec: empcode },
           OBJ
         );
@@ -201,7 +209,8 @@ const authenticateStep = async (username, password) => {
         const r = await connection.execute(
           `SELECT TO_CHAR(h.old_empcode) AS "card_no", h.NAME AS "name", h.EMPCODE AS "empcode"
            FROM HR_EMP_MASTER h
-           WHERE h."MOBILE#" IN (:mv1, :mv2, :mv3)`,
+           WHERE h."MOBILE#" IN (:mv1, :mv2, :mv3)
+           ORDER BY ${ACTIVE_FIRST}`,
           { mv1: mv, mv2: mvW, mv3: mvNo0 },
           OBJ
         );
@@ -295,7 +304,8 @@ const authenticateStep = async (username, password) => {
                 h.EMPCODE AS "empcode", h."ATDTCARD#" AS "atdtcard", h.STATUS AS "status"
          FROM HR_EMP_MASTER h
          WHERE h."MOBILE#" IN (:l1, :l2, :l3)
-            OR h."ATDTCARD#" = :l4 OR h.EMPCODE = :l5`,
+            OR h."ATDTCARD#" = :l4 OR h.EMPCODE = :l5
+         ORDER BY ${ACTIVE_FIRST}`,
         { l1: l, l2: lW0, l3: lNo0, l4: l, l5: l },
         OBJ
       );
@@ -516,6 +526,8 @@ export const getProfile = async (card_no) => {
  WHERE TO_CHAR(h.OLD_EMPCODE) = :card_no
     OR h."ATDTCARD#" = :card_no
     OR h.old_EMPCODE = :card_no
+ ORDER BY CASE WHEN TO_CHAR(h.OLD_EMPCODE) = :card_no THEN 0 ELSE 1 END,
+          ${activeFirstOrderSql('h', { rowid: false })}
       FETCH FIRST 1 ROWS ONLY
     `;
     const result = await connection.execute(sql, { card_no }, { outFormat: 4002 });
@@ -582,7 +594,8 @@ export const lookupByPhone = async (phone) => {
          WHERE h."MOBILE#" = :login
             OR h."MOBILE#" = '0' || :login
             OR h."ATDTCARD#" = :login
-            OR h.EMPCODE = :login`,
+            OR h.EMPCODE = :login
+         ORDER BY ${ACTIVE_FIRST}`,
         { login: phone },
         OBJ
       );
@@ -638,7 +651,8 @@ const getUserByLogin = async (login) => {
          WHERE h."MOBILE#" = :login
             OR h."MOBILE#" = '0' || :login
             OR h."ATDTCARD#" = :login
-            OR h.EMPCODE = :login`,
+            OR h.EMPCODE = :login
+         ORDER BY ${ACTIVE_FIRST}`,
         { login },
         OBJ
       );

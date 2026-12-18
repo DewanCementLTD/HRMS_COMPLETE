@@ -51,6 +51,24 @@ export const isActiveStatus = (raw) => {
 };
 
 /**
+ * ORDER BY key that puts active records first — the SQL twin of isActiveStatus.
+ *
+ * A rehired person gets a new HR_EMP_MASTER record while the old one stays as
+ * Left, both with the same mobile / CNIC. Any lookup that matches a person by
+ * mobile or card and takes the first row must take the active one, or the
+ * rehired employee is locked out (or sees the old record) depending on which
+ * row Oracle happens to return first. ROWID breaks ties so the choice is stable.
+ *
+ * @param {string} alias table alias, e.g. 'h' (or '' for none)
+ * @param {{ rowid?: boolean }} [opts] rowid: false for join views, which have none
+ */
+export const activeFirstOrderSql = (alias = '', { rowid = true } = {}) => {
+  const a = alias ? `${alias}.` : '';
+  const key = `CASE WHEN NVL(UPPER(TRIM(${a}STATUS)), '${EMPLOYEE_STATUS.ACTIVE}') = '${EMPLOYEE_STATUS.ACTIVE}' THEN 0 ELSE 1 END`;
+  return rowid ? `${key}, ${a}ROWID` : key;
+};
+
+/**
  * Fold any stored status into the two-value world.
  * Returns 'A' or 'L' — never null, never a legacy code.
  */
