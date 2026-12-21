@@ -80,7 +80,8 @@ import type {
   CvFileState, PanelPoolResponse, PanelOption, NotificationTemplate,
 } from "@/models/recruitment";
 import { listHRMSEmployees } from "@/services/hrmsService";
-import { fetchInterviewTypes } from "@/services/referenceService";
+import { fetchInterviewTypes, fetchDepartments, type Department } from "@/services/referenceService";
+import { SearchableSelect } from "@/components/ui/SearchableSelect";
 
 // ─────────────────────────────────────────────────────────────────
 // Helpers
@@ -511,67 +512,42 @@ function AiRankingTab({
 // JOBS TAB
 // ─────────────────────────────────────────────────────────────────
 
-function JobsTab({ adminCardNo, scope }: { adminCardNo: string; scope?: { compc?: string; brnch?: string } }) {
-  const [jobs, setJobs] = useState<Job[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState<string | null>(null);
-  const [showForm, setShowForm] = useState(false);
-  const [editJob, setEditJob] = useState<Job | null>(null);
-  const [form, setForm] = useState({ ...BLANK_JOB_FORM });
+// The one job create/edit screen — used by the Jobs tab and by the
+// Recruitment dashboard's "Create Job" button.
+export function JobEditor({ adminCardNo, scope, job, onCancel, onSaved }: {
+  adminCardNo: string;
+  scope?: { compc?: string; brnch?: string };
+  job: Job | null;
+  onCancel: () => void;
+  onSaved: (message: string) => void;
+}) {
+  const [form, setForm] = useState(() => job ? {
+    job_title: job.job_title,
+    dept_no: job.dept_no?.toString() || "",
+    open_positions: job.open_positions?.toString() || "1",
+    job_desc: job.job_desc || "",
+    skills_req: job.skills_req || "",
+    employment_type: job.employment_type || "",
+    work_mode: job.work_mode || "",
+    nice_to_have_skills: job.nice_to_have_skills || "",
+    min_experience_years: job.min_experience_years?.toString() || "",
+    education_req: job.education_req || "",
+    salary_min: job.salary_min?.toString() || "",
+    salary_max: job.salary_max?.toString() || "",
+    status: job.status,
+  } : { ...BLANK_JOB_FORM });
   const [saving, setSaving] = useState(false);
-  const [showPortal, setShowPortal] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [depts, setDepts] = useState<Department[]>([]);
 
-  async function togglePortal(j: Job) {
-    setError(null);
-    try {
-      await setJobPortal(adminCardNo, j.job_id, !j.portal_published);
-      setJobs((list) => list.map((x) => (x.job_id === j.job_id ? { ...x, portal_published: !j.portal_published } : x)));
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Could not update careers portal");
-    }
-  }
+  useEffect(() => {
+    fetchDepartments(scope?.compc, scope?.brnch).then((r) => setDepts(r.items ?? [])).catch(() => setDepts([]));
+  }, [scope?.compc, scope?.brnch]);
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const res = await listJobs(adminCardNo, undefined, scope);
-      setJobs(res.items);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Failed to load jobs");
-    } finally {
-      setLoading(false);
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [adminCardNo, scope?.compc, scope?.brnch]);
-
-  useEffect(() => { load(); }, [load]);
-
-  function openNew() {
-    setEditJob(null);
-    setForm({ ...BLANK_JOB_FORM });
-    setShowForm(true);
-  }
-
-  function openEdit(j: Job) {
-    setEditJob(j);
-    setForm({
-      job_title: j.job_title,
-      dept_no: j.dept_no?.toString() || "",
-      open_positions: j.open_positions?.toString() || "1",
-      job_desc: j.job_desc || "",
-      skills_req: j.skills_req || "",
-      employment_type: j.employment_type || "",
-      work_mode: j.work_mode || "",
-      nice_to_have_skills: j.nice_to_have_skills || "",
-      min_experience_years: j.min_experience_years?.toString() || "",
-      education_req: j.education_req || "",
-      salary_min: j.salary_min?.toString() || "",
-      salary_max: j.salary_max?.toString() || "",
-      status: j.status,
-    });
-    setShowForm(true);
+  const deptOptions = depts.map((d) => ({ value: String(d.dept_no), label: d.dept_name }));
+  // Keep a job's saved department pickable even if it is not in this scope's list.
+  if (form.dept_no && !deptOptions.some((o) => o.value === form.dept_no)) {
+    deptOptions.unshift({ value: form.dept_no, label: job?.dept_name || form.dept_no });
   }
 
   async function handleSave() {
@@ -594,15 +570,13 @@ function JobsTab({ adminCardNo, scope }: { adminCardNo: string; scope?: { compc?
         salary_max: form.salary_max ? parseFloat(form.salary_max) : undefined,
         status: form.status,
       };
-      if (editJob) {
-        await updateJob(adminCardNo, editJob.job_id, data);
-        setSuccess("Job updated successfully");
+      if (job) {
+        await updateJob(adminCardNo, job.job_id, data);
+        onSaved("Job updated successfully");
       } else {
         await createJob(adminCardNo, data, scope);
-        setSuccess("Job created successfully");
+        onSaved("Job created successfully");
       }
-      setShowForm(false);
-      load();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Save failed");
     } finally {
@@ -610,14 +584,13 @@ function JobsTab({ adminCardNo, scope }: { adminCardNo: string; scope?: { compc?
     }
   }
 
-  if (showForm) {
-    return (
+  return (
       <div className="animate-fade-in">
         <div className="flex items-center gap-3 mb-6">
-          <button onClick={() => setShowForm(false)} className="text-gray-500 hover:text-gray-700">
+          <button onClick={() => onCancel()} className="text-gray-500 hover:text-gray-700">
             <ArrowLeft className="h-5 w-5" />
           </button>
-          <h2 className="text-xl font-semibold text-gray-900">{editJob ? "Edit Job" : "New Job Opening"}</h2>
+          <h2 className="text-xl font-semibold text-gray-900">{job ? "Edit Job" : "New Job Opening"}</h2>
         </div>
         {error && <div className="mb-4"><Alert type="error" message={error} onClose={() => setError(null)} /></div>}
         <Card className="mb-4">
@@ -629,7 +602,7 @@ function JobsTab({ adminCardNo, scope }: { adminCardNo: string; scope?: { compc?
                 <div className="sm:col-span-2">
                   <Input label="Job Title *" value={form.job_title} onChange={(e) => setForm({ ...form, job_title: e.target.value })} placeholder="e.g. Senior Software Engineer" />
                 </div>
-                <Input label="Department No" type="number" value={form.dept_no} onChange={(e) => setForm({ ...form, dept_no: e.target.value })} placeholder="e.g. 11" />
+                <SearchableSelect label="Department" value={form.dept_no} onChange={(v) => setForm({ ...form, dept_no: v })} placeholder="Search department…" options={deptOptions} />
                 <Input label="Open Positions" type="number" value={form.open_positions} onChange={(e) => setForm({ ...form, open_positions: e.target.value })} min={1} />
                 <Select label="Employment Type" options={EMPLOYMENT_TYPE_OPTS} value={form.employment_type} onChange={(e) => setForm({ ...form, employment_type: e.target.value })} />
                 <Select label="Work Mode" options={WORK_MODE_OPTS} value={form.work_mode} onChange={(e) => setForm({ ...form, work_mode: e.target.value })} />
@@ -683,7 +656,7 @@ function JobsTab({ adminCardNo, scope }: { adminCardNo: string; scope?: { compc?
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <Input label="Salary Min" amount value={form.salary_min} onChange={(e) => setForm({ ...form, salary_min: e.target.value })} placeholder="e.g. 150000" />
                 <Input label="Salary Max" amount value={form.salary_max} onChange={(e) => setForm({ ...form, salary_max: e.target.value })} placeholder="e.g. 220000" />
-                {editJob && (
+                {job && (
                   <Select label="Status" options={JOB_STATUS_OPTS} value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })} />
                 )}
               </div>
@@ -691,10 +664,67 @@ function JobsTab({ adminCardNo, scope }: { adminCardNo: string; scope?: { compc?
           </CardContent>
         </Card>
         <div className="flex gap-3">
-          <Button onClick={handleSave} loading={saving}>{editJob ? "Update Job" : "Create Job"}</Button>
-          <Button variant="ghost" onClick={() => setShowForm(false)}>Cancel</Button>
+          <Button onClick={handleSave} loading={saving}>{job ? "Update Job" : "Create Job"}</Button>
+          <Button variant="ghost" onClick={() => onCancel()}>Cancel</Button>
         </div>
       </div>
+  );
+}
+
+function JobsTab({ adminCardNo, scope }: { adminCardNo: string; scope?: { compc?: string; brnch?: string } }) {
+  const [jobs, setJobs] = useState<Job[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState<string | null>(null);
+  const [showForm, setShowForm] = useState(false);
+  const [editJob, setEditJob] = useState<Job | null>(null);
+  const [showPortal, setShowPortal] = useState(false);
+
+  async function togglePortal(j: Job) {
+    setError(null);
+    try {
+      await setJobPortal(adminCardNo, j.job_id, !j.portal_published);
+      setJobs((list) => list.map((x) => (x.job_id === j.job_id ? { ...x, portal_published: !j.portal_published } : x)));
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not update careers portal");
+    }
+  }
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await listJobs(adminCardNo, undefined, scope);
+      setJobs(res.items);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Failed to load jobs");
+    } finally {
+      setLoading(false);
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [adminCardNo, scope?.compc, scope?.brnch]);
+
+  useEffect(() => { load(); }, [load]);
+
+  function openNew() {
+    setEditJob(null);
+    setShowForm(true);
+  }
+
+  function openEdit(j: Job) {
+    setEditJob(j);
+    setShowForm(true);
+  }
+
+  if (showForm) {
+    return (
+      <JobEditor
+        adminCardNo={adminCardNo}
+        scope={scope}
+        job={editJob}
+        onCancel={() => setShowForm(false)}
+        onSaved={(msg) => { setShowForm(false); setSuccess(msg); load(); }}
+      />
     );
   }
 

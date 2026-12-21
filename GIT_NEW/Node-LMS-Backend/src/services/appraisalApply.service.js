@@ -6,7 +6,7 @@
  *   - HR_INCREMENT_HISTORY_MST + HR_INCREMENT_HISTORY get one document
  *   - HR_EMP_MASTER.GROSS and LAST_INC_DT are updated. The database triggers on
  *     HR_EMP_MASTER then do the rest, exactly as when HR edits the gross in the
- *     ERP: TRG_HR_EMP_MASTER_BIU sets BASIC = GROSS / 1.55, and
+ *     ERP: TRG_HR_EMP_MASTER_BIU sets BASIC = (GROSS - designation FPO) / 1.55, and
  *     TRG_HR_EMP_MASTER_AIU rebuilds HR_EMP_ALLOW (basic / house rent / utility,
  *     which payroll pays from) and snapshots HR_EMP_MASTER_SAL.
  * Applying a promotion updates DESG_CD (and GRADE_CD) and LAST_PROM_DT.
