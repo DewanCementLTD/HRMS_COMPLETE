@@ -19,6 +19,7 @@ export interface Job {
   status: "OPEN" | "CLOSED" | "ON_HOLD";
   created_by: string | null;
   created_at: string | null;
+  portal_published?: boolean;             // shown on the public careers portal
 }
 
 export interface Application {
@@ -34,6 +35,7 @@ export interface Application {
   status: "PENDING" | "SHORTLISTED" | "REJECTED";
   notes: string | null;
   created_at: string | null;
+  has_portal_form?: boolean;     // submitted through the careers portal (pre-employment form)
 }
 
 // ── Talent Pool ──

@@ -19,6 +19,7 @@ import trainingRoutes from './training.routes.js';
 import appraisalRoutes from './appraisal.routes.js';
 import superAdminRoutes from './superAdmin.routes.js';
 import uploadRoutes from './upload.routes.js';
+import careersRoutes from './careers.routes.js';
 
 const router = Router();
 
@@ -70,5 +71,6 @@ router.use('/training', reqLogger('training'), trainingRoutes);
 router.use('/appraisal', reqLogger('appraisal'), appraisalRoutes);
 router.use('/admin', reqLogger('admin'), superAdminRoutes);
 router.use('/upload', reqLogger('upload'), uploadRoutes);
+router.use('/careers', reqLogger('careers'), careersRoutes); // public: external job applications
 
 export default router;

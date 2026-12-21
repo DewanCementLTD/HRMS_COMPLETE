@@ -71,7 +71,9 @@ import {
   getTopCandidates,
   uploadCvsBulk,
   getCvStatus,
+  setJobPortal,
 } from "@/services/recruitmentService";
+import { CareersPortalSettings, PortalFormModal } from "./CareersPortalAdmin";
 import type {
   Job, Application, Interview, Offer, RecruitmentAnalytics,
   CandidateListItem, CandidateDetail, RankedApplicant, TopCandidatesResponse,
@@ -518,6 +520,17 @@ function JobsTab({ adminCardNo, scope }: { adminCardNo: string; scope?: { compc?
   const [editJob, setEditJob] = useState<Job | null>(null);
   const [form, setForm] = useState({ ...BLANK_JOB_FORM });
   const [saving, setSaving] = useState(false);
+  const [showPortal, setShowPortal] = useState(false);
+
+  async function togglePortal(j: Job) {
+    setError(null);
+    try {
+      await setJobPortal(adminCardNo, j.job_id, !j.portal_published);
+      setJobs((list) => list.map((x) => (x.job_id === j.job_id ? { ...x, portal_published: !j.portal_published } : x)));
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not update careers portal");
+    }
+  }
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -689,7 +702,14 @@ function JobsTab({ adminCardNo, scope }: { adminCardNo: string; scope?: { compc?
     <div className="animate-fade-in">
       {error && <div className="mb-4"><Alert type="error" message={error} onClose={() => setError(null)} /></div>}
       {success && <div className="mb-4"><Alert type="success" message={success} onClose={() => setSuccess(null)} /></div>}
-      <div className="flex justify-end mb-4">
+      {showPortal && scope?.compc && (
+        <CareersPortalSettings adminCardNo={adminCardNo} compc={scope.compc}
+          onClose={() => setShowPortal(false)} onSaved={() => setSuccess("Careers portal settings saved")} />
+      )}
+      <div className="flex justify-end gap-2 mb-4">
+        <Button variant="secondary" onClick={() => (scope?.compc ? setShowPortal(true) : setError("Select a company in the top bar to configure its careers portal"))}>
+          <Send className="h-4 w-4 mr-1.5" />Careers Portal
+        </Button>
         <Button onClick={openNew}><Plus className="h-4 w-4 mr-1.5" />New Job</Button>
       </div>
       <Card>
@@ -716,6 +736,7 @@ function JobsTab({ adminCardNo, scope }: { adminCardNo: string; scope?: { compc?
                     <th className="pb-3 pr-4 text-center">Filled</th>
                     <th className="pb-3 pr-4 text-center">Remaining</th>
                     <th className="pb-3 pr-4">Status</th>
+                    <th className="pb-3 pr-4" title="Shown on the public careers portal while Open">On careers portal</th>
                     <th className="pb-3">Actions</th>
                   </tr>
                 </thead>
@@ -729,6 +750,12 @@ function JobsTab({ adminCardNo, scope }: { adminCardNo: string; scope?: { compc?
                       <td className="py-3 pr-4 text-center text-green-600">{j.filled_positions}</td>
                       <td className="py-3 pr-4 text-center text-indigo-600 font-medium">{j.remaining_positions}</td>
                       <td className="py-3 pr-4"><Badge status={j.status} /></td>
+                      <td className="py-3 pr-4">
+                        <label className="inline-flex items-center gap-1.5 text-xs text-gray-600">
+                          <input type="checkbox" checked={!!j.portal_published} onChange={() => togglePortal(j)} />
+                          {j.portal_published ? (j.status === "OPEN" ? "Published" : "Hidden (not open)") : "No"}
+                        </label>
+                      </td>
                       <td className="py-3">
                         <button onClick={() => openEdit(j)} className="text-indigo-600 hover:text-indigo-800 text-sm font-medium">Edit</button>
                       </td>
@@ -1723,6 +1750,7 @@ function ApplicationsTab({ adminCardNo, scope, onOpenCandidate }: {
   const [form, setForm] = useState({ job_id: "", candidate_id: "", source: "", notes: "" });
   const [saving, setSaving] = useState(false);
   const [notifyCtx, setNotifyCtx] = useState<NotifyContext | null>(null);
+  const [formApp, setFormApp] = useState<Application | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -1811,6 +1839,11 @@ function ApplicationsTab({ adminCardNo, scope, onOpenCandidate }: {
             if (saved) setSuccess("Notification selections saved");
           }}
         />
+      )}
+
+      {formApp && (
+        <PortalFormModal adminCardNo={adminCardNo} appId={formApp.app_id}
+          title={`${formApp.candidate_name} — ${formApp.job_title}`} onClose={() => setFormApp(null)} />
       )}
 
       {showForm && (
@@ -1902,6 +1935,11 @@ function ApplicationsTab({ adminCardNo, scope, onOpenCandidate }: {
                       <td className="py-3 pr-4"><Badge status={a.status} /></td>
                       <td className="py-3">
                         <div className="flex gap-2">
+                          {a.has_portal_form && (
+                            <button onClick={() => setFormApp(a)} title="Pre-employment form (careers portal)" className="text-indigo-600 hover:text-indigo-800">
+                              <FileText className="h-4 w-4" />
+                            </button>
+                          )}
                           {a.status !== "SHORTLISTED" && (
                             <button onClick={() => updateStatus(a.app_id, "SHORTLISTED")} title="Shortlist" className="text-green-600 hover:text-green-800">
                               <CheckCircle className="h-4 w-4" />

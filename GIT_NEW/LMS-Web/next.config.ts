@@ -5,6 +5,10 @@ const nextConfig: NextConfig = {
   // which causes components to flash and makes state updates appear to loop.
   reactStrictMode: false,
 
+  // The /api rewrite proxy aborts after 30 s by default (answers 500). Careers
+  // portal CV reading (OCR + LLM) and some reports can take longer.
+  experimental: { proxyTimeout: 180_000 },
+
   async rewrites() {
     // BACKEND_URL is the server-side proxy target — must be a locally
     // reachable address (not a public domain that loops through NAT).

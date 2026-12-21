@@ -4,6 +4,8 @@ import { validate } from "../middlewares/validate.middleware.js";
 import { requireHrAdmin } from "../middlewares/hrAdmin.middleware.js";
 import { uploadCvArray, uploadSingleFile } from "../middlewares/upload.middleware.js";
 import * as schemas from "../models/recruitment.schema.js";
+import * as careers from "../controllers/careers.controller.js";
+import * as careersSchemas from "../models/careers.schema.js";
 
 const router = express.Router();
 
@@ -76,6 +78,15 @@ router.get("/applications/:app_id/interview-assignments", recruitmentController.
 // ===================================
 // NOTIFICATIONS
 // ===================================
+// ===================================
+// CAREERS PORTAL (HR side)
+// ===================================
+router.get("/portal-config", careers.getPortalConfig);
+router.put("/portal-config", validate(careersSchemas.portalConfigSchema), careers.savePortalConfig);
+router.put("/jobs/:job_id/portal", validate(careersSchemas.jobPortalSchema), careers.setJobPublished);
+router.get("/applications/:app_id/form", careers.getApplicationForm);
+router.get("/applications/:app_id/photo", careers.getApplicationPhoto);
+
 router.get("/notification-templates", recruitmentController.listNotificationTemplates);
 router.post("/applications/:app_id/notification-selections", validate(schemas.notificationSelectionsCreateSchema), recruitmentController.createNotificationSelections);
 router.get("/applications/:app_id/notification-selections", recruitmentController.listNotificationSelections);
