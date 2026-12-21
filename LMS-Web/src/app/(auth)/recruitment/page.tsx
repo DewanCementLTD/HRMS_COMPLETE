@@ -10,17 +10,16 @@ import {
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/Card";
 import { Spinner } from "@/components/ui/Spinner";
-import { Modal } from "@/components/ui/Modal";
 import {
   ResponsiveContainer, AreaChart, Area, XAxis, YAxis,
   CartesianGrid, Tooltip, PieChart, Pie, Cell, BarChart, Bar, LabelList,
 } from "recharts";
 import {
   listJobs, listApplications, listInterviews, listOffers,
-  fetchRecruitmentAnalytics, createJob,
+  fetchRecruitmentAnalytics,
 } from "@/services/recruitmentService";
 import type { Job, Application, Interview, RecruitmentAnalytics } from "@/models/recruitment";
-import { RecruitmentPanel } from "../hrms/RecruitmentPanel";
+import { RecruitmentPanel, JobEditor } from "../hrms/RecruitmentPanel";
 
 // ─── colour tokens ──────────────────────────────────────
 const PIPE_COLORS = ["#6366f1", "#10b981", "#f59e0b", "#3b82f6"];
@@ -59,77 +58,6 @@ function Av({ name, size = 8 }: { name: string; size?: number }) {
     <div className={`h-${size} w-${size} rounded-full ${AV[idx]} flex items-center justify-center text-white font-bold text-xs shrink-0`}>
       {init.toUpperCase() || "?"}
     </div>
-  );
-}
-
-// ─── Quick-create Job modal ──────────────────────────────
-function CreateJobModal({ adminCardNo, scope, onDone, onClose }: { adminCardNo: string; scope?: { compc?: string; brnch?: string }; onDone: () => void; onClose: () => void }) {
-  const [form, setForm] = useState({ job_title: "", open_positions: 1, job_desc: "", skills_req: "" });
-  const [saving, setSaving] = useState(false);
-  const [err, setErr] = useState("");
-
-  const submit = async () => {
-    if (!form.job_title.trim()) { setErr("Job title is required"); return; }
-    setSaving(true);
-    try {
-      await createJob(adminCardNo, { ...form }, scope);
-      onDone();
-    } catch (e: unknown) {
-      setErr(e instanceof Error ? e.message : "Failed to create job");
-    } finally { setSaving(false); }
-  };
-
-  return (
-    <Modal
-      title="Create Job Opening"
-      size="sm"
-      onClose={onClose}
-      footer={
-        <div className="flex gap-3 w-full">
-          <button onClick={onClose} className="flex-1 py-2 rounded-xl border border-gray-200 text-sm text-gray-600 hover:bg-gray-50 transition-colors">Cancel</button>
-          <button onClick={submit} disabled={saving}
-            className="flex-1 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 transition-colors disabled:opacity-50">
-            {saving ? "Creating…" : "Create Job"}
-          </button>
-        </div>
-      }
-    >
-      <div className="space-y-4">
-        {err && <p className="text-xs text-red-600 bg-red-50 rounded-lg px-3 py-2">{err}</p>}
-        <div className="space-y-3">
-          <div>
-            <label className="text-xs font-medium text-gray-600 mb-1 block">Job Title *</label>
-            <input
-              className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300"
-              value={form.job_title} onChange={e => setForm(f => ({ ...f, job_title: e.target.value }))}
-              placeholder="e.g. Software Engineer"
-            />
-          </div>
-          <div>
-            <label className="text-xs font-medium text-gray-600 mb-1 block">Open Positions</label>
-            <input type="number" min={1}
-              className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300"
-              value={form.open_positions} onChange={e => setForm(f => ({ ...f, open_positions: Number(e.target.value) }))}
-            />
-          </div>
-          <div>
-            <label className="text-xs font-medium text-gray-600 mb-1 block">Job Description</label>
-            <textarea rows={2}
-              className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300 resize-none"
-              value={form.job_desc} onChange={e => setForm(f => ({ ...f, job_desc: e.target.value }))}
-            />
-          </div>
-          <div>
-            <label className="text-xs font-medium text-gray-600 mb-1 block">Skills Required</label>
-            <input
-              className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300"
-              value={form.skills_req} onChange={e => setForm(f => ({ ...f, skills_req: e.target.value }))}
-              placeholder="e.g. React, Python, SQL"
-            />
-          </div>
-        </div>
-      </div>
-    </Modal>
   );
 }
 
@@ -267,23 +195,24 @@ export default function RecruitmentPage() {
         </button>
       </div>
 
-      {/* ── CREATE JOB MODAL ─────────────────────────────── */}
+      {/* ── CREATE JOB — same detailed screen as Manage → Jobs ── */}
       {showCreate && (
-        <CreateJobModal
+        <JobEditor
           adminCardNo={user.card_no}
           scope={scope}
-          onDone={() => { setShowCreate(false); load(); }}
-          onClose={() => setShowCreate(false)}
+          job={null}
+          onSaved={() => { setShowCreate(false); load(); }}
+          onCancel={() => setShowCreate(false)}
         />
       )}
 
       {/* ── MANAGE VIEW — full RecruitmentPanel ──────────── */}
-      {view === "manage" && (
+      {!showCreate && view === "manage" && (
         <RecruitmentPanel adminCardNo={user.card_no} />
       )}
 
       {/* ── DASHBOARD VIEW ───────────────────────────────── */}
-      {view === "dashboard" && (
+      {!showCreate && view === "dashboard" && (
         <>
           {/* KPI cards */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">

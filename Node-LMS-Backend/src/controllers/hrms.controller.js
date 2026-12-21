@@ -106,7 +106,7 @@ export const registerEmployee = async (req, res, next) => {
     const { admin_card_no } = res.locals.validated.query;
     const data = { ...res.locals.validated.body };
 
-    // BASIC is derived by TRG_HR_EMP_MASTER_BIU (gross / 1.55), so it is never
+    // BASIC is derived by TRG_HR_EMP_MASTER_BIU ((gross - FPO) / 1.55), so it is never
     // accepted from a client.
     delete data.basic;
 
@@ -150,7 +150,7 @@ export const editEmployee = async (req, res, next) => {
       if (v !== undefined && (v !== null || CLEARABLE.has(k))) data[k] = v;
     }
 
-    // BASIC is derived by the DB: TRG_HR_EMP_MASTER_BIU sets it to gross / 1.55
+    // BASIC is derived by the DB: TRG_HR_EMP_MASTER_BIU sets it to (gross - FPO) / 1.55
     // on insert and on every gross change. Accepting it here would let a stale
     // value stick on an update that doesn't touch gross.
     delete data.basic;

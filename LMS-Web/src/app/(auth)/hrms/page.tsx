@@ -2023,12 +2023,15 @@ export default function HRMSPage() {
           </CardHeader>
           <CardContent>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {/* Basic is derived by the database (TRG_HR_EMP_MASTER_BIU sets it to
-                  gross / 1.55 whenever gross changes), so it is shown but never
-                  edited — typing a value here would only diverge from payroll. */}
+              {/* Basic is shown as payroll computes it: (gross − designation FPO) ÷ 1.55.
+                  Never edited here — the stored BASIC column is set by the DB trigger. */}
               <Input
-                label="Basic Salary (auto — from gross)"
-                value={formatNumber(form.basic)}
+                label="Basic Salary (auto — (gross − FPO) ÷ 1.55)"
+                value={formatNumber(
+                  form.gross != null
+                    ? Math.max(0, (form.gross - (Number(refDesigs.find((d) => String(d.desg_cd) === String(form.desg_cd))?.fpo_amount) || 0)) / 1.55)
+                    : form.basic,
+                )}
                 readOnly
                 disabled
               />
