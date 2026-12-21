@@ -75,6 +75,18 @@ export const getPortalBySlug = async (slug) => {
   }
 };
 
+/** Enabled portals on this server, for a bare /apply link with no ?company=. */
+export const listEnabledPortals = async () => {
+  let c;
+  try {
+    c = await getDirectConnection();
+    const r = await c.execute(`${PORTAL_SQL} WHERE p.ENABLED = 'Y' ORDER BY p.SLUG`, {}, OUT);
+    return (r.rows || []).map(portalRow);
+  } finally {
+    await c?.close();
+  }
+};
+
 /** Source written on the application, e.g. "Dewan Cement Careers Website". */
 export const sourceLabel = (portal) =>
   String(portal.source_label || `${portal.display_name || portal.slug} Careers Website`).slice(0, 100);

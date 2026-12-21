@@ -13,7 +13,7 @@ import { Alert } from "@/components/ui/Alert";
 import { Spinner } from "@/components/ui/Spinner";
 import { CompanyLogo } from "@/components/ui/CompanyLogo";
 import {
-  getPortal, getPublicJob, uploadCv, submitApplication,
+  getPortal, getPublicJob, listPortals, uploadCv, submitApplication,
   type ApplicationForm, type ContactRow, type CvUploadResult, type EducationRow, type ExperienceRow,
   type PortalCompany, type PublicJob, type ReferenceRow, type TrainingRow,
 } from "@/services/careersService";
@@ -149,7 +149,10 @@ function JobDetails({ job }: { job: PublicJob }) {
 
 export function ApplyPortal() {
   const params = useSearchParams();
-  const slug = (params.get("company") || "").trim().toLowerCase();
+  // A bare /apply (no ?company=) uses this server's only enabled portal, or lets the candidate pick one.
+  const [picked, setPicked] = useState("");
+  const [choices, setChoices] = useState<PortalCompany[] | null>(null);
+  const slug = ((params.get("company") || "").trim() || picked).toLowerCase();
   const source = params.get("source");
   const jobParam = params.get("job");
 
@@ -179,9 +182,16 @@ export function ApplyPortal() {
   const companyName = company?.name || "our company";
 
   useEffect(() => {
-    if (!slug) { setFatal("This application link is incomplete. Please use the Apply Now button on the company careers page."); setLoading(false); return; }
     (async () => {
       try {
+        if (!slug) {
+          const { companies } = await listPortals();
+          if (companies.length === 1) { setPicked(companies[0].slug); return; }
+          if (companies.length > 1) setChoices(companies);
+          else setFatal("Online applications are not open at the moment.");
+          setLoading(false);
+          return;
+        }
         const res = await getPortal(slug);
         setCompany(res.company);
         setJobs(res.jobs);
@@ -339,6 +349,25 @@ export function ApplyPortal() {
         <AlertTriangle className="mx-auto h-10 w-10 text-amber-500" />
         <h1 className="mt-3 text-lg font-semibold text-ink">Portal unavailable</h1>
         <p className="mt-2 text-gray-600">{fatal}</p>
+      </div>,
+    );
+  }
+
+  if (!slug && choices) {
+    return shell(
+      <div className="mx-auto max-w-lg">
+        <h1 className="text-2xl font-semibold text-ink">Choose a company</h1>
+        <ul className="mt-4 space-y-3">
+          {choices.map((c) => (
+            <li key={c.slug}>
+              <button type="button" onClick={() => { setLoading(true); setPicked(c.slug); }}
+                className="flex w-full items-center gap-3 rounded-2xl border border-gray-200 bg-white p-4 text-left shadow-sm hover:border-brand">
+                <CompanyLogo compc={c.compc} className="h-9 w-auto max-w-[120px]" />
+                <span className="font-medium text-ink">{c.name || c.slug}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
       </div>,
     );
   }
