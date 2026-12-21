@@ -10,6 +10,7 @@ const browse = rateLimit({ windowMs: 60 * 1000, max: 120 });
 const cv = rateLimit({ windowMs: 15 * 60 * 1000, max: 10, message: 'Too many CV uploads. Please try again in a few minutes.' });
 const submit = rateLimit({ windowMs: 15 * 60 * 1000, max: 5, message: 'Too many applications from this connection. Please try again later.' });
 
+router.get('/', browse, careers.listPortals);
 router.get('/:slug', browse, careers.getPortal);
 router.get('/:slug/jobs/:job_id', browse, careers.getJob);
 router.post('/:slug/cv', cv, careers.cvUpload, careers.uploadCv);

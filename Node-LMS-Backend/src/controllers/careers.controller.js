@@ -45,6 +45,12 @@ export const applyUpload = multerJson(multer({
 // ------------------------------------------------------------------
 // Public
 // ------------------------------------------------------------------
+export const listPortals = async (req, res, next) => {
+  try {
+    res.json({ companies: (await portal.listEnabledPortals()).map(publicCompany) });
+  } catch (e) { next(e); }
+};
+
 export const getPortal = async (req, res, next) => {
   try {
     const p = await portalOr404(req, res);

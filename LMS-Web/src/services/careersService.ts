@@ -65,6 +65,9 @@ async function readJson<T>(res: Response): Promise<T> {
 
 const enc = encodeURIComponent;
 
+export const listPortals = () =>
+  fetch(BASE).then((r) => readJson<{ companies: PortalCompany[] }>(r));
+
 export const getPortal = (slug: string) =>
   fetch(`${BASE}/${enc(slug)}`).then((r) => readJson<{ company: PortalCompany; jobs: PublicJob[] }>(r));
 

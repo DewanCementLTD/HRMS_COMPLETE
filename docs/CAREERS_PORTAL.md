@@ -43,7 +43,7 @@ https://hrms.d-tech.com.pk/apply?company=<slug>&job=<job_id>&source=careers
 
 | Parameter | Required | Meaning |
 |---|---|---|
-| `company` | yes | Portal slug from the settings above (e.g. `dewan-cement`) |
+| `company` | no* | Portal slug from the settings above (e.g. `dewan-cement`). *A bare `/apply` opens the server's only enabled portal, or a company picker when several are enabled — add `company` once more than one company uses the portal |
 | `job` | no | HRMS Job ID (shown as `#id` in the Jobs list). Omit to show all open jobs |
 | `source` | no | Free label for the channel (e.g. `careers`, `linkedin`); stored with the form |
 
@@ -81,6 +81,7 @@ declaration are mandatory.
 
 | Method | Path | Limit |
 |---|---|---|
+| GET | `/careers` — enabled portals (slug, name) | 120/min/IP |
 | GET | `/careers/:slug` — company + open published jobs | 120/min/IP |
 | GET | `/careers/:slug/jobs/:job_id` | 120/min/IP |
 | POST | `/careers/:slug/cv` — multipart `file`; returns `upload_token` + extracted fields | 10/15 min/IP |
