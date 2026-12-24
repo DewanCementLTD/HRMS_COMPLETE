@@ -25,9 +25,12 @@ router.post('/masters/:kind', validate(s.createMasterSchema), requirePermission(
 router.put('/masters/:kind/:id', validate(s.updateMasterSchema), requirePermission('MD', 'MD_MASTERS', 'edit'), c.updateMaster);
 router.put('/masters/:kind/:id/status', validate(s.masterStatusSchema), requirePermission('MD', 'MD_MASTERS', 'edit'), c.setMasterStatus);
 
+// Dropdown lists for the report filters: view on any MD screen.
+router.get('/filters', c.anyScreenGate(c.MD_SCREENS), c.filterLists);
+
 router.get('/visits', validate(s.visitsQuerySchema), c.reportGate('MD_VISITS'), c.listVisits);
 router.get('/visits/:id', validate(s.visitParamSchema), requirePermission('MD', 'MD_VISITS', 'view'), c.visitDetail);
-router.get('/visits/:id/shops/:shop_id/photo', validate(s.visitPhotoSchema), requirePermission('MD', 'MD_VISITS', 'view'), c.visitPhoto);
+router.get('/visits/:id/shops/:shop_id/photo', validate(s.visitPhotoSchema), c.anyScreenGate(c.PHOTO_SCREENS), c.visitPhoto);
 
 // ?export=1 needs the export right and returns every row (the web builds CSV / PDF from it).
 router.get('/reports/daily', validate(s.dailyQuerySchema), c.reportGate('MD_DAILY_RPT'), c.dailyReport);

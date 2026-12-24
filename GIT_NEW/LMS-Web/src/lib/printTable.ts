@@ -22,6 +22,10 @@ export function printTablePdf(opts: {
   columns: (string | PdfColumn)[];
   rows: (string | number | null | undefined)[][];
   landscape?: boolean;
+  /** Optional: company logo URL (else the LMS mark), who downloaded it (adds page numbers), raw HTML instead of the table. */
+  logoUrl?: string;
+  by?: string;
+  bodyHtml?: string;
 }) {
   const cols: PdfColumn[] = opts.columns.map((c) => (typeof c === "string" ? { header: c } : c));
   const company = (opts.companyName || "").trim();
@@ -43,7 +47,8 @@ export function printTablePdf(opts: {
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{font-family:Arial,sans-serif;font-size:10px;color:#000;background:#fff}
-  @page{size:A4 ${opts.landscape ? "landscape" : "portrait"};margin:10mm 8mm}
+  @page{size:A4 ${opts.landscape ? "landscape" : "portrait"};margin:10mm 8mm${opts.by ? ";@bottom-right{content:'Page ' counter(page) ' of ' counter(pages);font:9px Arial;color:#555}" : ""}}
+  thead{display:table-header-group}
   .header{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #1a1a1a;padding-bottom:6px;margin-bottom:8px}
   .header-left{display:flex;align-items:center;gap:10px}
   .header-left img{height:34px;width:auto;object-fit:contain}
@@ -59,16 +64,16 @@ export function printTablePdf(opts: {
 </style></head><body>
   <div class="header">
     <div class="header-left">
-      <img src="/LMS_Black.png" alt="" onerror="this.style.display='none'">
+      <img src="${esc(opts.logoUrl || "/LMS_Black.png")}" alt="" onerror="this.style.display='none'">
       <div>
         <div class="header-title">${esc(company || "Report")}</div>
         <div class="header-subtitle">${esc(opts.title)}</div>
         ${opts.meta ? `<div class="header-meta">${esc(opts.meta)}</div>` : ""}
       </div>
     </div>
-    <div class="header-right">Report run on:&nbsp;&nbsp;${runTime}<br>${opts.rows.length} record(s)</div>
+    <div class="header-right">Report run on:&nbsp;&nbsp;${runTime}${opts.by ? `<br>Downloaded by: ${esc(opts.by)}` : ""}<br>${opts.rows.length} record(s)</div>
   </div>
-  <table class="data"><thead><tr>${thead}</tr></thead><tbody>${tbody}</tbody></table>
+  ${opts.bodyHtml ?? `<table class="data"><thead><tr>${thead}</tr></thead><tbody>${tbody}</tbody></table>`}
   <script>window.onload=function(){window.print();setTimeout(function(){window.close()},1000)}</script>
 </body></html>`;
 
@@ -85,7 +90,9 @@ export function printTablePdf(opts: {
 export type TableExport = Parameters<typeof printTablePdf>[0];
 
 const csvCell = (v: unknown) => {
-  const s = String(v ?? "");
+  let s = String(v ?? "");
+  // Text starting with = + - @ would run as an Excel formula; numbers stay numbers.
+  if (typeof v === "string" && /^[=+\-@\t\r]/.test(s) && !/^-?\d+(\.\d+)?$/.test(s)) s = `'${s}`;
   return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 };
 

@@ -3,7 +3,7 @@ import { MARKET_DATA_ENABLED } from '../config/tenant.js';
 import { getDirectConnection } from '../config/database.js';
 import { verifyEmployeeToken } from '../services/employeeSession.service.js';
 import { sessionTokenFrom } from '../middlewares/hrAdmin.middleware.js';
-import { requirePermission, NO_ACCESS } from '../middlewares/permission.middleware.js';
+import { requirePermission, requireAnyPermission, NO_ACCESS } from '../middlewares/permission.middleware.js';
 import { visitSubmitSchema, appVisitListSchema, placeNameSchema, masterFields } from '../models/marketData.schema.js';
 import * as visits from '../services/marketVisit.service.js';
 import * as web from '../services/marketWeb.service.js';
@@ -121,6 +121,18 @@ const scope = (res, modul, action, compc) => {
   return compc ? [compc] : list;
 };
 
+/** Screens that need the filter lists; holding view on any one opens them. */
+export const MD_SCREENS = ['MD_DAILY_RPT', 'MD_VISITS', 'MD_PRICE_CMP', 'MD_PRICE_TREND', 'MD_FEEDBACK', 'MD_ACTIVITY', 'MD_MASTERS'];
+export const anyScreenGate = (screens) => requireAnyPermission('MD', screens, 'view');
+
+/** Union of the companies the caller may view on any of these screens. */
+const companiesForAny = (res, screens) =>
+  [...new Set(screens.flatMap((m) => res.locals.access.companiesFor('MD', m, 'view')))];
+
+export const filterLists = async (req, res, next) => {
+  try { res.json(await web.filterLists(companiesForAny(res, MD_SCREENS))); } catch (err) { next(err); }
+};
+
 const actor = (res) => res.locals.access?.usrid ?? null;
 
 export const listMasters = async (req, res, next) => {
@@ -197,10 +209,13 @@ export const visitDetail = async (req, res, next) => {
   } catch (err) { next(err); }
 };
 
+export const PHOTO_SCREENS = ['MD_VISITS', 'MD_DAILY_RPT'];
+
 export const visitPhoto = async (req, res, next) => {
   try {
     const { id, shop_id: shopId } = res.locals.validated.params;
-    const abs = await web.visitShopPhoto(id, shopId, scope(res, 'MD_VISITS', 'view'));
+    // The daily report links photos too, so either right opens them.
+    const abs = await web.visitShopPhoto(id, shopId, companiesForAny(res, PHOTO_SCREENS));
     if (!abs || !fs.existsSync(abs)) {
       if (abs) logger.warn(`[MARKET] photo file missing on disk: ${abs}`);
       return res.status(404).json({ detail: 'No photo' });

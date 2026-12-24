@@ -240,14 +240,23 @@ Company rules:
 | `POST /market/masters/{kind}` | `MD_MASTERS` add |
 | `PUT /market/masters/{kind}/{id}` | `MD_MASTERS` edit |
 | `PUT /market/masters/{kind}/{id}/status` body `{ "active": false }` | `MD_MASTERS` edit |
+| `GET /market/filters` (dropdown lists for the report filters) | view on **any** MD screen |
 | `GET /market/visits` | `MD_VISITS` view (export with `export=1`) |
 | `GET /market/visits/{id}` | `MD_VISITS` view |
-| `GET /market/visits/{id}/shops/{shop_id}/photo` (image bytes) | `MD_VISITS` view |
+| `GET /market/visits/{id}/shops/{shop_id}/photo` (image bytes; the token may also come as `?session_token=` for `<img>`/links) | `MD_VISITS` or `MD_DAILY_RPT` view |
 | `GET /market/reports/daily?date=YYYY-MM-DD` | `MD_DAILY_RPT` |
 | `GET /market/reports/price-comparison` | `MD_PRICE_CMP` |
 | `GET /market/reports/price-trend?period=day\|week\|month` | `MD_PRICE_TREND` |
 | `GET /market/reports/feedback` | `MD_FEEDBACK` |
 | `GET /market/reports/activity` | `MD_ACTIVITY` |
+
+### Filter lists: `GET /market/filters`
+
+Lists for the report filters, limited to the companies where the user holds view on at least one MD screen:
+`{ companies: [{compc, name, has_market_data}], markets: [{id, compc, name, city_name, active}], retailers: [{id, compc, market_id, name, active}], brands: [{id, compc, product_id, name, is_own, is_others, active}], employees: [{empcode, name, compc}] }`.
+- Inactive items are included (old visits use them), marked `active: false`.
+- `has_market_data` is true when the company has a product set up; the report screens list only those companies.
+- Employees are everyone who has sent a visit, plus everyone with Mobile market entry on.
 
 ### Master lists
 
@@ -282,7 +291,7 @@ The visit list also takes `page` and `page_size` (at most 200) and returns `{ to
 - `visit_id`, `visit_date`, `received_at`;
 - `late`: true when it was received after its visit date;
 - `employee`, `company`, `branch_name`, `market_name`;
-- `place_name`, `gps_mocked`, `feedback_text`, `shops_count`.
+- `place_name`, `has_gps` (false = no GPS was sent), `gps_mocked`, `feedback_text`, `shops_count`.
 
 ### Daily Market Visit Report: `GET /market/reports/daily?date=2026-12-24&compc=1`
 
@@ -306,6 +315,7 @@ Every submission each employee made that day, merged into one list per employee,
 
 - `brands` gives the column order. It lists active brands, plus any retired brand that appears in that day's figures.
 - `figures` is keyed by `brand_id`. A brand that is missing from it was not recorded.
+- Each shop also has `lat` / `lng` (the shop's own GPS, else the visit's; `null` = no GPS) for a map link, and `late` (received after the visit date).
 
 ### Other reports
 
