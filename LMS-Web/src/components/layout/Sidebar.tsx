@@ -27,6 +27,13 @@ import {
   Presentation,
   Target,
   ClipboardPen,
+  Store,
+  ListChecks,
+  Scale,
+  TrendingUp,
+  MessageSquare,
+  Activity,
+  Database,
 } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useSidebar } from "./sidebar-context";
@@ -35,6 +42,7 @@ import { CompanyLogo } from "@/components/ui/CompanyLogo";
 import { fetchHodApprovals } from "@/services/leaveService";
 import { hodApi, trainerApi } from "@/services/trainingService";
 import { apprReviewApi } from "@/services/appraisalService";
+import { fetchUiConfig } from "@/services/uiConfigService";
 
 // Dashboard is shown to everyone who has either employee features OR hr_admin
 // (SEC_USERNAME-only admins see it as the HR dashboard).
@@ -77,6 +85,17 @@ const hrTalentNavItems = [
 ];
 const hrReportNavItems = [
   { href: "/reports", label: "Reports", icon: FileText },
+];
+
+// YDC Market Data: each item needs view on its own MD screen (RBAC), and the tenant flag.
+const marketNavItems: (NavItem & { screen: string })[] = [
+  { href: "/market-data/daily", label: "Daily Visit Report", icon: Store, screen: "MD_DAILY_RPT" },
+  { href: "/market-data/visits", label: "Market Visits", icon: ListChecks, screen: "MD_VISITS" },
+  { href: "/market-data/price-comparison", label: "Price Comparison", icon: Scale, screen: "MD_PRICE_CMP" },
+  { href: "/market-data/price-trend", label: "Price Trend", icon: TrendingUp, screen: "MD_PRICE_TREND" },
+  { href: "/market-data/feedback", label: "Feedback Summary", icon: MessageSquare, screen: "MD_FEEDBACK" },
+  { href: "/market-data/activity", label: "Employee Activity", icon: Activity, screen: "MD_ACTIVITY" },
+  { href: "/market-data/masters", label: "Market Lists", icon: Database, screen: "MD_MASTERS" },
 ];
 
 /** Pages behind the "HR admin pages" right (HW.HW_HR_ADMIN) when RBAC is on. */
@@ -148,6 +167,9 @@ export function Sidebar() {
     return () => { cancelled = true; };
   }, [user?.card_no, user?.session_token]);
 
+  const [marketOn, setMarketOn] = useState(false);
+  useEffect(() => { fetchUiConfig().then((c) => setMarketOn(!!c.market_data_enabled)); }, []);
+
   const access = useAccess();
   const isHr = access.rbac ? access.can("HW", "HW_HR_ADMIN") : !!user?.hr_admin;
   const navGroups: { title: string; items: NavItem[] }[] = [
@@ -166,6 +188,7 @@ export function Sidebar() {
     { title: "Payroll & Benefits", items: isHr ? hrPayNavItems : [] },
     { title: "Talent", items: isHr ? hrTalentNavItems : [] },
     { title: "Analytics", items: isHr ? hrReportNavItems : [] },
+    { title: "Market Data", items: marketOn && access.rbac ? marketNavItems.filter((i) => access.can("MD", i.screen)) : [] },
   ].filter((g) => g.items.length > 0);
 
   const companyCompc = user?.selected_company?.code ?? "";

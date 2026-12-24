@@ -160,6 +160,40 @@ export const visitWhere = (f, companies) => {
   return { sql: parts.join(' AND '), binds };
 };
 
+// ── Filter lists (report screens) ──
+
+/** Dropdown lists for the report filters: companies, markets, retailers, brands and employees. */
+export const filterLists = (companies) => withConnection(async (connection) => {
+  if (!companies.length) return { companies: [], markets: [], retailers: [], brands: [], employees: [] };
+  const l = inList('c', companies);
+  const q = async (sql) => (await connection.execute(sql, l.binds, OBJ)).rows;
+  const [cos, markets, retailers, brands, emps] = await Promise.all([
+    q(`SELECT ci.COMPC, ci.DESCR, CASE WHEN EXISTS (SELECT 1 FROM MD_PRODUCT p WHERE p.COMPC = ci.COMPC) THEN 'Y' ELSE 'N' END AS HAS_MD
+         FROM COMPANY_INFO ci WHERE ci.COMPC IN (${l.sql}) ORDER BY ci.COMPC`),
+    q(`SELECT MARKET_ID, COMPC, NAME, CITY_NAME, STATS FROM MD_MARKET WHERE COMPC IN (${l.sql}) ORDER BY COMPC, SORT_ORDER, NAME`),
+    q(`SELECT RETAILER_ID, COMPC, MARKET_ID, NAME, STATS FROM MD_RETAILER WHERE COMPC IN (${l.sql}) ORDER BY COMPC, SORT_ORDER, NAME`),
+    q(`SELECT b.BRAND_ID, b.COMPC, b.PRODUCT_ID, b.NAME, b.IS_OWN, b.IS_OTHERS, b.STATS FROM MD_BRAND b
+        WHERE b.COMPC IN (${l.sql}) ORDER BY b.COMPC, b.SORT_ORDER, b.NAME`),
+    // Anyone who has sent a visit, plus anyone allowed to (so a new person shows before the first visit).
+    q(`SELECT x.EMPCODE, MAX(h.NAME) AS NAME, MAX(x.COMPC) AS COMPC FROM (
+         SELECT EMPCODE, COMPC FROM MD_VISIT WHERE COMPC IN (${l.sql})
+         UNION SELECT EMPCODE, TO_CHAR(UNIT_ID) FROM HR_EMP_MASTER WHERE MARKET_ENTRY = 'Y' AND TO_CHAR(UNIT_ID) IN (${l.sql})
+       ) x LEFT JOIN HR_EMP_MASTER h ON h.EMPCODE = x.EMPCODE
+       GROUP BY x.EMPCODE ORDER BY 2`),
+  ]);
+  return {
+    // has_market_data: the company has a product set up (reports list only those; the lists screen shows all).
+    companies: cos.map((r) => ({ compc: r.COMPC, name: r.DESCR, has_market_data: r.HAS_MD === 'Y' })),
+    markets: markets.map((r) => ({ id: r.MARKET_ID, compc: r.COMPC, name: r.NAME, city_name: r.CITY_NAME, active: r.STATS === 'A' })),
+    retailers: retailers.map((r) => ({ id: r.RETAILER_ID, compc: r.COMPC, market_id: r.MARKET_ID, name: r.NAME, active: r.STATS === 'A' })),
+    brands: brands.map((r) => ({
+      id: r.BRAND_ID, compc: r.COMPC, product_id: r.PRODUCT_ID, name: r.NAME,
+      is_own: r.IS_OWN === 'Y', is_others: r.IS_OTHERS === 'Y', active: r.STATS === 'A',
+    })),
+    employees: emps.map((r) => ({ empcode: r.EMPCODE, name: r.NAME, compc: r.COMPC })),
+  };
+});
+
 // ── Visit list / detail / photo ──
 
 export const listVisits = (f, companies, { page, pageSize, all }) => withConnection(async (connection) => {
@@ -172,6 +206,7 @@ export const listVisits = (f, companies, { page, pageSize, all }) => withConnect
             CASE WHEN TRUNC(CAST(v.RECEIVED_AT AS DATE)) > v.VISIT_DATE THEN 'Y' ELSE 'N' END AS LATE,
             v.EMPCODE, h.NAME AS EMP_NAME, v.COMPC, ci.DESCR AS COMPANY_NAME, l.DESCR AS BRANCH_NAME,
             m.NAME AS MARKET_NAME, v.PLACE_NAME, v.GPS_MOCKED, v.FEEDBACK_TEXT,
+            CASE WHEN v.GPS_LAT IS NULL THEN 'N' ELSE 'Y' END AS HAS_GPS,
             (SELECT COUNT(*) FROM MD_VISIT_SHOP s WHERE s.VISIT_ID = v.VISIT_ID) AS SHOPS
        FROM MD_VISIT v
        LEFT JOIN HR_EMP_MASTER h ON h.EMPCODE = v.EMPCODE
@@ -187,7 +222,7 @@ export const listVisits = (f, companies, { page, pageSize, all }) => withConnect
     visits: rows.map((r) => ({
       visit_id: r.VISIT_ID, visit_date: r.VISIT_DATE, received_at: iso(r.RECEIVED_AT), late: r.LATE === 'Y',
       employee: { empcode: r.EMPCODE, name: r.EMP_NAME }, company: { compc: r.COMPC, name: r.COMPANY_NAME },
-      branch_name: r.BRANCH_NAME, market_name: r.MARKET_NAME, place_name: r.PLACE_NAME,
+      branch_name: r.BRANCH_NAME, market_name: r.MARKET_NAME, place_name: r.PLACE_NAME, has_gps: r.HAS_GPS === 'Y',
       gps_mocked: r.GPS_MOCKED == null ? null : r.GPS_MOCKED === 'Y',
       feedback_text: r.FEEDBACK_TEXT, shops_count: r.SHOPS,
     })),
@@ -220,6 +255,8 @@ export const dailyReport = (f, companies) => withConnection(async (connection) =
   const visits = (await connection.execute(
     `SELECT v.VISIT_ID, v.COMPC, ci.DESCR AS COMPANY_NAME, v.EMPCODE, h.NAME AS EMP_NAME, l.DESCR AS BRANCH_NAME,
             v.RECEIVED_AT, m.NAME AS MARKET_NAME, v.PLACE_NAME, v.FEEDBACK_TEXT, v.PRODUCT_ID,
+            v.GPS_LAT, v.GPS_LNG, v.GPS_MOCKED,
+            CASE WHEN TRUNC(CAST(v.RECEIVED_AT AS DATE)) > v.VISIT_DATE THEN 'Y' ELSE 'N' END AS LATE,
             p.NAME AS PRODUCT_NAME, p.UNIT_NAME
        FROM MD_VISIT v
        JOIN MD_PRODUCT p ON p.PRODUCT_ID = v.PRODUCT_ID
@@ -236,7 +273,7 @@ export const dailyReport = (f, companies) => withConnection(async (connection) =
   const ids = inList('v', visits.map((v) => v.VISIT_ID));
   const shops = (await connection.execute(
     `SELECT s.SHOP_ID, s.VISIT_ID, s.SEQ, r.NAME AS RETAILER_NAME, s.TYPED_LOCATION, s.NOTE, s.PLACE_NAME,
-            s.GPS_MOCKED, CASE WHEN s.PHOTO_FILE IS NULL THEN 'N' ELSE 'Y' END AS HAS_PHOTO
+            s.GPS_MOCKED, s.GPS_LAT, s.GPS_LNG, CASE WHEN s.PHOTO_FILE IS NULL THEN 'N' ELSE 'Y' END AS HAS_PHOTO
        FROM MD_VISIT_SHOP s LEFT JOIN MD_RETAILER r ON r.RETAILER_ID = s.RETAILER_ID
       WHERE s.VISIT_ID IN (${ids.sql}) ORDER BY s.VISIT_ID, s.SEQ`, ids.binds, OBJ,
   )).rows;
@@ -275,7 +312,10 @@ export const dailyReport = (f, companies) => withConnection(async (connection) =
         visit_id: v.VISIT_ID, shop_id: s.SHOP_ID, received_at: iso(v.RECEIVED_AT),
         market_name: v.MARKET_NAME, retailer_name: s.RETAILER_NAME, typed_location: s.TYPED_LOCATION,
         place_name: s.PLACE_NAME ?? v.PLACE_NAME, note: s.NOTE, has_photo: s.HAS_PHOTO === 'Y',
-        gps_mocked: s.GPS_MOCKED == null ? null : s.GPS_MOCKED === 'Y',
+        // The shop's own fix, else the visit's (where the form was sent from).
+        lat: s.GPS_LAT ?? v.GPS_LAT, lng: s.GPS_LAT != null ? s.GPS_LNG : v.GPS_LNG,
+        gps_mocked: (s.GPS_MOCKED ?? v.GPS_MOCKED) == null ? null : (s.GPS_MOCKED ?? v.GPS_MOCKED) === 'Y',
+        late: v.LATE === 'Y',
         total_qty: qtys.length ? qtys.reduce((a, b) => a + b, 0) : null,
         figures: Object.fromEntries(fig.map((x) => [x.BRAND_ID, {
           qty: x.QTY, wholesale_price: x.WHOLESALE_PRICE, retail_price: x.RETAIL_PRICE, other_brand_name: x.OTHER_BRAND_NAME,

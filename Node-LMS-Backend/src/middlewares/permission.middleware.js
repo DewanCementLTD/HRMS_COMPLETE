@@ -16,7 +16,10 @@ export const requireRbac = (req, res, next) =>
  * The access object is left in res.locals.access for company checks:
  * res.locals.access.can(systm, modul, action, compc) / companiesFor(...).
  */
-export const requirePermission = (systm, modul, action) => async (req, res, next) => {
+export const requirePermission = (systm, modul, action) => requireAnyPermission(systm, [modul], action);
+
+/** Same gate, passing when the user has the action on any one of these screens. */
+export const requireAnyPermission = (systm, moduls, action) => async (req, res, next) => {
   if (!RBAC_ENABLED) return res.status(404).json({ detail: 'Not found' });
   const session = verifyEmployeeToken(sessionTokenFrom(req));
   if (!session) {
@@ -24,7 +27,7 @@ export const requirePermission = (systm, modul, action) => async (req, res, next
   }
   try {
     const access = await accessForCard(session.card_no);
-    if (!access.can(systm, modul, action)) return res.status(403).json({ detail: NO_ACCESS });
+    if (!moduls.some((m) => access.can(systm, m, action))) return res.status(403).json({ detail: NO_ACCESS });
     res.locals.access = access;
     next();
   } catch (err) {

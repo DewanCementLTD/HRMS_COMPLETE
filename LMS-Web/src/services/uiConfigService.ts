@@ -8,6 +8,8 @@ export interface UiConfig {
   approver_picker_scope: "company" | "all";
   /** Religion / marital-status codes: "text" (ISLM, S/M/W/D) or the YDC ERP's "numeric" ones. */
   emp_code_style: "text" | "numeric";
+  /** YDC Market Data module (menu + screens). */
+  market_data_enabled?: boolean;
 }
 
 // Original behaviour; used until the config arrives and if it cannot be read.

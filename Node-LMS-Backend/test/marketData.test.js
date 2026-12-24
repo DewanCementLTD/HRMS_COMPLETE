@@ -92,3 +92,16 @@ test('no route can change or delete a submitted visit', () => {
     ['/app/visits', '/app/visits/:client_ref/shops/:line_id/photo'],
   );
 });
+
+test('filter lists and photos open with view on any MD screen; RBAC off -> 404', async () => {
+  const { MD_SCREENS, PHOTO_SCREENS } = await import('../src/controllers/marketData.controller.js');
+  const { requireAnyPermission } = await import('../src/middlewares/permission.middleware.js');
+  assert.deepEqual([...MD_SCREENS].sort(), ['MD_ACTIVITY', 'MD_DAILY_RPT', 'MD_FEEDBACK', 'MD_MASTERS', 'MD_PRICE_CMP', 'MD_PRICE_TREND', 'MD_VISITS']);
+  assert.deepEqual(PHOTO_SCREENS, ['MD_VISITS', 'MD_DAILY_RPT']); // the daily report links photos too
+  const paths = marketRoutes.stack.filter((l) => l.route).map((l) => l.route.path);
+  assert.ok(paths.includes('/filters'));
+  let status = 0;
+  const res = { status(s) { status = s; return this; }, json() { return this; } };
+  await requireAnyPermission('MD', MD_SCREENS, 'view')({ headers: {}, query: {} }, res, () => assert.fail('must not pass'));
+  assert.equal(status, 404); // tests run without RBAC_ENABLED, like sysnovix
+});
