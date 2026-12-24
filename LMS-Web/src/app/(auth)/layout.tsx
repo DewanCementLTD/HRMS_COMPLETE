@@ -8,6 +8,9 @@ import { TopBar } from "@/components/layout/TopBar";
 import { SidebarProvider, useSidebar } from "@/components/layout/sidebar-context";
 import { Spinner } from "@/components/ui/Spinner";
 import { CompanyRequired } from "@/components/layout/CompanyRequired";
+import { AccessProvider, useAccess } from "@/components/layout/access-context";
+import { NoAccess } from "@/components/layout/NoAccess";
+import { HR_ADMIN_ROUTES } from "@/components/layout/Sidebar";
 
 // Pages that require an employee record in HR_EMP_MASTER.
 // Note: /dashboard is intentionally NOT in this list — SEC_USERNAME-only HR
@@ -48,9 +51,11 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
   if (!user) return null;
 
   return (
-    <SidebarProvider>
-      <AuthShell>{children}</AuthShell>
-    </SidebarProvider>
+    <AccessProvider>
+      <SidebarProvider>
+        <AuthShell>{children}</AuthShell>
+      </SidebarProvider>
+    </AccessProvider>
   );
 }
 
@@ -58,6 +63,17 @@ function AuthShell({ children }: { children: React.ReactNode }) {
   const { collapsed, resetKey } = useSidebar();
   const pathname = usePathname();
   const singleCompany = SINGLE_COMPANY_ROUTES.some((r) => pathname === r || pathname.startsWith(`${r}/`));
+  const access = useAccess();
+  const hrPage = HR_ADMIN_ROUTES.some((r) => pathname === r || pathname.startsWith(`${r}/`));
+  // With RBAC an HR page renders only after the right is confirmed, so a
+  // forbidden page never mounts and never loads data (the API refuses anyway).
+  const page = !hrPage || (!access.loading && !access.rbac)
+    ? (singleCompany ? <CompanyRequired>{children}</CompanyRequired> : children)
+    : access.loading
+      ? <div className="py-24 flex justify-center"><Spinner /></div>
+      : access.can("HW", "HW_HR_ADMIN")
+        ? (singleCompany ? <CompanyRequired>{children}</CompanyRequired> : children)
+        : <NoAccess />;
   return (
     <div className="min-h-screen relative bg-background">
       {/* Content */}
@@ -74,7 +90,7 @@ function AuthShell({ children }: { children: React.ReactNode }) {
           {/* Keyed on resetKey so re-pressing the active sidebar item remounts
               the page and returns it to its own home view. */}
           <div key={resetKey} className="p-4 sm:p-6 lg:p-8 max-w-[1440px] mx-auto min-w-0">
-            {singleCompany ? <CompanyRequired>{children}</CompanyRequired> : children}
+            {page}
           </div>
         </main>
       </div>

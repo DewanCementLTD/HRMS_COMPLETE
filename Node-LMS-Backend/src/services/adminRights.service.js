@@ -21,7 +21,7 @@ const mobileVariants = (mobile) => {
 
 // Looks up the admin's mobile/empcode plus their own UNIT_ID/LOCATION, used both
 // to resolve SEC_USERNAME rights and as a fallback if no rights are configured.
-const lookupAdminIdentity = async (connection, adminCardNo) => {
+export const lookupAdminIdentity = async (connection, adminCardNo) => {
   const result = await connection.execute(
     `
     SELECT
@@ -52,7 +52,7 @@ const lookupAdminIdentity = async (connection, adminCardNo) => {
   };
 };
 
-const lookupSecUserId = async (connection, mobile, empcode) => {
+export const lookupSecUserId = async (connection, mobile, empcode) => {
   if (mobile) {
     const [m1, m2, m3] = mobileVariants(mobile);
     const result = await connection.execute(

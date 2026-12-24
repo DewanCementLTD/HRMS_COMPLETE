@@ -2,11 +2,13 @@ import { getDirectConnection } from "../config/database.js";
 import { verifyEmployeeToken, sessionOwnsCard } from "../services/employeeSession.service.js";
 
 import { logger } from '../utils/logger.js';
+import { RBAC_ENABLED } from '../config/tenant.js';
+import { loadAccess, secUsridFor } from '../services/access.service.js';
 
 // The signed session token issued at login (see employeeSession.service.js).
 // Read from the Authorization header, or from ?session_token= for URLs the
 // browser loads itself (<img src>, download links) and so cannot add a header.
-const sessionTokenFrom = (req) => {
+export const sessionTokenFrom = (req) => {
   const header = String(req.headers.authorization ?? '');
   if (header.toLowerCase().startsWith('bearer ')) return header.slice(7).trim();
   return String(req.query?.session_token ?? '').trim();
@@ -84,6 +86,18 @@ export const requireHrAdmin = async (req, res, next) => {
     } catch (err) {
       logger.error({ err }, "[HR_ADMIN] employee lookup failed");
       mobile = admin_card_no;
+    }
+
+    // With RBAC (YDC) the account also needs the "HR admin pages" right, and a
+    // disabled account or Left employee is refused (see access.service.js).
+    if (RBAC_ENABLED) {
+      const usrid = await secUsridFor(connection, mobile, empcode);
+      const access = usrid ? await loadAccess(connection, usrid) : null;
+      if (access?.can('HW', 'HW_HR_ADMIN', 'view')) {
+        res.locals.access = access;
+        return next();
+      }
+      return res.status(403).json({ detail: "HR admin access required" });
     }
 
     // --------------------------------

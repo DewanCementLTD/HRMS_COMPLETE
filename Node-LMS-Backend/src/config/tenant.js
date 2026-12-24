@@ -42,7 +42,13 @@ export const PF_CONTRIB_BASIS =
 export const MOBILE_EMP_CODE =
   String(process.env.MOBILE_EMP_CODE ?? '').trim().toLowerCase() === 'atdtcard' ? 'atdtcard' : 'empno';
 
+// Role-based access control (SEC_ROLE / SEC_USERPERM, sql/2026-12-23_rbac.sql).
+// YDC only. Off (default) = the original rule: any enabled SEC_USERNAME account
+// is an HR admin, and the RBAC / Market Data endpoints do not exist (404).
+export const RBAC_ENABLED = flag('RBAC_ENABLED', false);
+
 export const uiConfig = () => ({
+  rbac_enabled: RBAC_ENABLED,
   hod1_required: HOD1_REQUIRED,
   approver_picker_scope: APPROVER_PICKER_SCOPE,
   emp_code_style: EMP_CODE_STYLE,
