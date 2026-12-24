@@ -30,6 +30,8 @@ const brand = z.object({
 const shop = z.object({
   line_id: z.string().trim().min(1).max(64),
   retailer_id: id.nullable().optional(),
+  // A trader not in the list yet: saved to the visit's market (found by name, else added).
+  new_retailer_name: text(100),
   typed_location: text(200),
   note: text(1000),
   gps,
@@ -41,14 +43,25 @@ export const visitSubmitSchema = z.object({
   visit_date: day,
   product_id: id.nullable().optional(),
   market_id: id.nullable().optional(),
+  // A market not in the list yet: found by name in the company, else added.
+  new_market_name: text(100),
   feedback_text: text(2000),
   reason_ids: z.array(id).max(50).default([]),
   gps,
   app_version: text(30),
   shops: z.array(shop).max(100).default([]),
 }).superRefine((v, ctx) => {
+  const filled = (t) => typeof t === 'string' && t.trim() !== '';
+  if (v.market_id != null && filled(v.new_market_name)) {
+    ctx.addIssue({ code: 'custom', path: ['new_market_name'], message: 'Send market_id or new_market_name, not both' });
+  }
+  const hasMarket = v.market_id != null || filled(v.new_market_name);
   const lines = new Set();
   v.shops.forEach((s, i) => {
+    if (filled(s.new_retailer_name)) {
+      if (s.retailer_id != null) ctx.addIssue({ code: 'custom', path: ['shops', i, 'new_retailer_name'], message: 'Send retailer_id or new_retailer_name, not both' });
+      if (!hasMarket) ctx.addIssue({ code: 'custom', path: ['shops', i, 'new_retailer_name'], message: 'Choose or add the market before adding a new retailer' });
+    }
     if (lines.has(s.line_id)) ctx.addIssue({ code: 'custom', path: ['shops', i, 'line_id'], message: 'line_id is repeated' });
     lines.add(s.line_id);
     const brands = new Set();

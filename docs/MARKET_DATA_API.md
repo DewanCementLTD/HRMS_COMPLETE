@@ -28,7 +28,7 @@ Field employees record market visits (competitor prices per shop) in the YDC mob
   "detail": { "code": "EMPTY_VISIT", "message": "..." } }
 ```
 
-Read `message` and show it to the user. A 422 `INVALID` error also has an `issues` array that lists every field problem.
+Read `message` and show it to the user. A 422 `INVALID` error also has an `issues` array that lists every field problem. When the first problem is inside a shop, the body also has `line_id` (that shop's `line_id`), so the app can open that shop. The new fields (`new_market_name`, `new_retailer_name`) have no codes of their own: their problems come as `INVALID`.
 
 | Status | Code | What the app should do |
 |---|---|---|
@@ -126,7 +126,10 @@ The request body is JSON. Only `client_ref`, `visit_date` and each shop's `line_
 | `visit_date` | The day the form was filled, in the phone's date. Older dates are accepted, because an offline visit can arrive late. Future dates get 422 `FUTURE_DATE`. |
 | `product_id` | Optional when the company has only one active product. Otherwise it is required (422 `PRODUCT_REQUIRED`). |
 | `market_id`, `retailer_id`, `reason_ids`, `brand_id` | Must belong to the employee's company (422 `UNKNOWN_ITEM`). Brands must also belong to the visit's product. Deactivated items are still accepted, because a draft may be older than the change. |
-| Retailer | `retailer_id: null` means a shop not in the list; put its name in `note`. |
+| `new_market_name` | Up to 100 characters. A market that is not in the list yet: send its name **instead of** `market_id` (both together get 422). The server looks for a market with that name in the employee's company, ignoring case and extra spaces. If it finds one, the visit uses it; otherwise it adds the market. |
+| `new_retailer_name` | Up to 100 characters, per shop. A trader that is not in the list yet: send its name **instead of** `retailer_id`. It is matched or added in the visit's market the same way, so the visit must have a `market_id` or a `new_market_name` (422 otherwise). If two shops of one visit send the same new name, both use the same trader. |
+| New items | Added in the same save as the visit, so a refused visit adds nothing. They are active straight away, appear in the next `GET /market/app/form`, and show on the web's Market Lists with the employee's code as "added by". A matching name that HR has deactivated is reused but stays deactivated. |
+| Retailer | A shop with neither `retailer_id` nor `new_retailer_name` is still accepted (older drafts); it shows as an unnamed shop, described by `note` or `typed_location`. |
 | `gps` | Optional at visit and shop level. `latitude` and `longitude` are required whenever `gps` is sent. `accuracy` is in metres. `mocked: true` is stored and shown on the reports. |
 | `brands` | Send a brand row only if something was entered. Rows whose four values are all blank are dropped. The same `brand_id` twice in one shop is refused. |
 | `other_brand_name` | Use it on the "Others" brand (`is_others: true`). |
@@ -142,9 +145,11 @@ The request body is JSON. Only `client_ref`, `visit_date` and each shop's `line_
 
 ```json
 { "visit_id": 57, "client_ref": "3f2b9c1e-...", "visit_date": "2026-12-24",
-  "received_at": "2026-12-24T05:44:17.000Z", "duplicate": false,
-  "shops": [ { "line_id": "shop-1", "shop_id": 91 } ] }
+  "received_at": "2026-12-24T05:44:17.000Z", "duplicate": false, "market_id": 1,
+  "shops": [ { "line_id": "shop-1", "shop_id": 91, "retailer_id": 1 } ] }
 ```
+
+`market_id` and each shop's `retailer_id` are the ids the visit was saved with, including ones just added from `new_market_name` / `new_retailer_name`. Either may be `null`.
 
 **Same `client_ref` sent again:** the answer is **200** with the first result and `"duplicate": true`. Nothing new is saved, even if the body differs. The app should treat 200 and 201 alike as success.
 

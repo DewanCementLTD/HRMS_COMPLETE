@@ -9,6 +9,12 @@ export const cleanText = (v) => {
   return s ? s : null;
 };
 
+/** A typed name: trimmed, inner spaces collapsed, null when empty. */
+export const cleanName = (v) => {
+  const s = cleanText(v);
+  return s ? s.replace(/\s+/g, ' ') : null;
+};
+
 const num = (v) => (v === undefined || v === null ? null : v);
 
 const cleanGps = (g) => (g ? {
@@ -31,6 +37,7 @@ export const normalizeVisit = (v) => ({
   visit_date: v.visit_date,
   product_id: num(v.product_id),
   market_id: num(v.market_id),
+  new_market_name: cleanName(v.new_market_name),
   feedback_text: cleanText(v.feedback_text),
   reason_ids: [...new Set(v.reason_ids ?? [])],
   gps: cleanGps(v.gps),
@@ -38,6 +45,7 @@ export const normalizeVisit = (v) => ({
   shops: (v.shops ?? []).map((s) => ({
     line_id: s.line_id,
     retailer_id: num(s.retailer_id),
+    new_retailer_name: cleanName(s.new_retailer_name),
     typed_location: cleanText(s.typed_location),
     note: cleanText(s.note),
     gps: cleanGps(s.gps),

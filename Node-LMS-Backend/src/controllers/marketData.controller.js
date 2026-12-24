@@ -60,7 +60,13 @@ export const appForm = async (req, res, next) => {
 export const appSubmit = async (req, res, next) => {
   try {
     const parsed = visitSubmitSchema.safeParse(req.body ?? {});
-    if (!parsed.success) return appError(res, 422, 'INVALID', firstIssue(parsed.error), { issues: parsed.error.issues });
+    if (!parsed.success) {
+      // Shop-level problem: name the shop so the app can open it.
+      const [top, idx] = parsed.error.issues[0].path;
+      const line = top === 'shops' ? req.body?.shops?.[idx]?.line_id : undefined;
+      return appError(res, 422, 'INVALID', firstIssue(parsed.error),
+        { issues: parsed.error.issues, ...(typeof line === 'string' ? { line_id: line } : {}) });
+    }
     const out = await visits.submitVisit(res.locals.mdEmployee, parsed.data);
     if (out.error) return fromResult(res, out);
     res.status(out.created ? 201 : 200).json(out.result);
