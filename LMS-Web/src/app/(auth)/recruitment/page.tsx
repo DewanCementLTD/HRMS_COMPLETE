@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useRouter } from "next/navigation";
 import {
-  Users, Briefcase, CalendarCheck, UserCheck, Plus, Search,
+  Users, Briefcase, CalendarCheck, UserCheck, Search,
   TrendingUp, Clock, CheckCircle, BarChart2,
   UserX, AlertCircle,
 } from "lucide-react";
@@ -184,15 +184,6 @@ export default function RecruitmentPage() {
             Manage
           </button>
         </div>
-
-        {/* Create Job */}
-        <button
-          onClick={() => setShowCreate(true)}
-          className="flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 transition-colors shadow-sm"
-        >
-          <Plus className="h-4 w-4" />
-          Create Job
-        </button>
       </div>
 
       {/* ── CREATE JOB — same detailed screen as Manage → Jobs ── */}
