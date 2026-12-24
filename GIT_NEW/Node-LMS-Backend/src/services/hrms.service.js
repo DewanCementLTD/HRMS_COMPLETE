@@ -236,14 +236,17 @@ const ydcEmpcdSql = async (connection, alias) =>
  * Refuse a new employee whose mobile or NIC belongs to an active employee.
  * Former employees can be rehired with the same identity details.
  *
- * Only enforced on create: the existing data already carries shared mobiles
- * (many of them card numbers parked in MOBILE#), so applying this to updates
- * would lock HR out of editing those records entirely.
+ * On update only the mobile is checked, only when it is being CHANGED, and the
+ * employee's own record is excluded: the existing data already carries shared
+ * mobiles (many of them card numbers parked in MOBILE#), so checking unchanged
+ * values would lock HR out of editing those records entirely.
  *
  * Compared on digits alone — a mobile is stored with and without its leading
  * zero or +92.
  */
-const findDuplicateIdentity = async (connection, data) => {
+const findDuplicateIdentity = async (connection, data, exceptEmpcode = null) => {
+  const notSelf = exceptEmpcode ? ' AND EMPCODE <> :ex' : '';
+  const self = exceptEmpcode ? { ex: exceptEmpcode } : {};
   const digits = (v) => String(v ?? '').replace(/\D/g, '');
   const mobile = digits(data.mobile);
   const mobileKey = mobile.length > 10 ? mobile.slice(-10) : mobile;
@@ -252,9 +255,9 @@ const findDuplicateIdentity = async (connection, data) => {
     const r = await connection.execute(
       `SELECT EMPCODE, NAME FROM HR_EMP_MASTER
         WHERE (STATUS = 'A' OR STATUS IS NULL)
-          AND SUBSTR(REGEXP_REPLACE(NVL(TO_CHAR("MOBILE#"), 'x'), '[^0-9]', ''), -10) = :k
+          AND SUBSTR(REGEXP_REPLACE(NVL(TO_CHAR("MOBILE#"), 'x'), '[^0-9]', ''), -10) = :k${notSelf}
         FETCH FIRST 1 ROWS ONLY`,
-      { k: mobileKey },
+      { k: mobileKey, ...self },
       { outFormat: OUT_OBJECT },
     );
     const row = r.rows?.[0];
@@ -268,9 +271,9 @@ const findDuplicateIdentity = async (connection, data) => {
     const r = await connection.execute(
       `SELECT EMPCODE, NAME FROM HR_EMP_MASTER
         WHERE (STATUS = 'A' OR STATUS IS NULL)
-          AND REGEXP_REPLACE(NVL(TO_CHAR(NICNO), 'x'), '[^0-9]', '') = :nic
+          AND REGEXP_REPLACE(NVL(TO_CHAR(NICNO), 'x'), '[^0-9]', '') = :nic${notSelf}
         FETCH FIRST 1 ROWS ONLY`,
-      { nic },
+      { nic, ...self },
       { outFormat: OUT_OBJECT },
     );
     const row = r.rows?.[0];
@@ -867,6 +870,21 @@ export const updateEmployee = async (empcode, input) => {
   let connection;
   try {
     connection = await getDirectConnection();
+
+    // A changed mobile must not belong to another active employee: login is by
+    // mobile, and two records with one number open whichever is found first.
+    // (CNIC is not checked: the same person can be rehired or in two companies.)
+    if (strOrNone(data.mobile)) {
+      const cur = (await connection.execute(
+        `SELECT "MOBILE#" AS M FROM HR_EMP_MASTER WHERE EMPCODE = :e`,
+        { e: empcode }, { outFormat: OUT_OBJECT },
+      )).rows?.[0];
+      const key = (v) => String(v ?? '').replace(/\D/g, '').slice(-10);
+      if (key(data.mobile) !== key(cur?.M)) {
+        const duplicate = await findDuplicateIdentity(connection, { mobile: data.mobile }, empcode);
+        if (duplicate) return { status: "error", message: duplicate };
+      }
+    }
 
     // EOBI # only where this schema has the column (tenants differ).
     if ("eobi_no" in params) {

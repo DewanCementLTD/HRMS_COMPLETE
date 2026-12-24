@@ -139,6 +139,20 @@ const dropBlankHods = (body) => {
   return out;
 };
 
+// One person cannot be both HOD 1 and HOD 2 (or HOD 3) of the same employee:
+// leave would then be "approved twice" by the same approver.
+const distinctHods = (body, ctx) => {
+  const key = (v) => String(v ?? "").replace(/\D/g, "").slice(-10);
+  const seen = new Map();
+  for (const k of ["hod1", "hod2", "hod3"]) {
+    const v = key(body[k]);
+    if (!v) continue;
+    if (seen.has(v)) {
+      ctx.addIssue({ code: "custom", path: [k], message: `${k.toUpperCase()} cannot be the same person as ${seen.get(v).toUpperCase()}` });
+    } else seen.set(v, k);
+  }
+};
+
 // POST /hrms/employees
 export const createEmployeeSchema = z.object({
   query: z.object({
@@ -147,7 +161,7 @@ export const createEmployeeSchema = z.object({
   body: z.preprocess(dropBlankHods, z.object({
     ...employeeBody,
     name: z.string().min(1, "Employee name is required"),
-  })),
+  }).superRefine(distinctHods)),
 });
 
 // PUT /hrms/employees/:empcode
@@ -158,7 +172,7 @@ export const updateEmployeeSchema = z.object({
   query: z.object({
     admin_card_no: z.string().min(1, "admin_card_no is required"),
   }),
-  body: z.preprocess(dropBlankHods, z.object(employeeBody)),
+  body: z.preprocess(dropBlankHods, z.object(employeeBody).superRefine(distinctHods)),
 });
 
 // GET /hrms/roster-defaults

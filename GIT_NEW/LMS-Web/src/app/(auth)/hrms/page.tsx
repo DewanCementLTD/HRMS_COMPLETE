@@ -2127,14 +2127,14 @@ export default function HRMSPage() {
                 value={hodKey(form.hod1)}
                 onChange={(v) => updateField("hod1", hodKey(v) || null)}
                 placeholder="Search employee…"
-                options={hodOptions}
+                options={hodOptions.filter((o) => !form.hod2 || o.value !== hodKey(form.hod2))}
               />
               <SearchableSelect
                 label="HOD 2 (second approval)"
                 value={hodKey(form.hod2)}
                 onChange={(v) => updateField("hod2", hodKey(v) || null)}
                 placeholder="Search employee…"
-                options={hodOptions}
+                options={hodOptions.filter((o) => !form.hod1 || o.value !== hodKey(form.hod1))}
               />
             </div>
           </CardContent>
