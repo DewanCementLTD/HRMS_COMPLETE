@@ -4,6 +4,8 @@ import 'dotenv/config';
 import app from './app.js';
 import { getDirectConnection, closePool } from './config/database.js';
 import { startRosterDefaultsSchedule } from './services/rosterDefaults.service.js';
+import { startPlaceNameSchedule } from './services/placeName.service.js';
+import { MARKET_DATA_ENABLED } from './config/tenant.js';
 
 import { logger, installProcessHandlers } from './utils/logger.js';
 
@@ -32,6 +34,9 @@ const startServer = async () => {
     // Keep days the ERP generates on its own in line with each branch's
     // configured shift and off days.
     startRosterDefaultsSchedule();
+
+    // Market visits filled offline: fill in place names the lookup could not reach.
+    if (MARKET_DATA_ENABLED) startPlaceNameSchedule();
 
     // 4. Graceful shutdown — stop accepting new requests, let in-flight ones
     // finish, then hand the Oracle sessions back. Without this, a restart drops
