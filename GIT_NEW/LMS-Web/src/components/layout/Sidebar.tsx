@@ -30,6 +30,7 @@ import {
 } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useSidebar } from "./sidebar-context";
+import { useAccess } from "./access-context";
 import { CompanyLogo } from "@/components/ui/CompanyLogo";
 import { fetchHodApprovals } from "@/services/leaveService";
 import { hodApi, trainerApi } from "@/services/trainingService";
@@ -77,6 +78,10 @@ const hrTalentNavItems = [
 const hrReportNavItems = [
   { href: "/reports", label: "Reports", icon: FileText },
 ];
+
+/** Pages behind the "HR admin pages" right (HW.HW_HR_ADMIN) when RBAC is on. */
+export const HR_ADMIN_ROUTES = [...hrPeopleNavItems, ...hrPayNavItems, ...hrTalentNavItems, ...hrReportNavItems]
+  .map((i) => i.href);
 
 type NavItem = { href: string; label: string; icon: React.ElementType };
 
@@ -143,7 +148,8 @@ export function Sidebar() {
     return () => { cancelled = true; };
   }, [user?.card_no, user?.session_token]);
 
-  const isHr = !!user?.hr_admin;
+  const access = useAccess();
+  const isHr = access.rbac ? access.can("HW", "HW_HR_ADMIN") : !!user?.hr_admin;
   const navGroups: { title: string; items: NavItem[] }[] = [
     { title: "Overview", items: showDashboard ? [dashboardNavItem, orgChartNavItem] : [] },
     { title: "My Workspace", items: showEmployeeNav ? employeeNavItems : [] },

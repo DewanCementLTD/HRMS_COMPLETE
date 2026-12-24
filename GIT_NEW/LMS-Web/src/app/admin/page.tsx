@@ -1,19 +1,31 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { KeyRound, LogOut, Plus, Search, ShieldCheck, UserCog } from "lucide-react";
+import { KeyRound, LogOut, Plus, Search, ShieldCheck, UserCog, Users } from "lucide-react";
 
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Modal } from "@/components/ui/Modal";
 import { Spinner } from "@/components/ui/Spinner";
-import { clearToken, getToken, superAdminService } from "@/services/superAdminService";
-import type { AdminUser, BranchOption, ScopeOption } from "@/services/superAdminService";
+import { clearToken, getToken, rbacService, superAdminService } from "@/services/superAdminService";
+import type { AdminUser, BranchOption, RbacCatalog, RbacRole, ScopeOption } from "@/services/superAdminService";
 
 import { AdminLogin } from "./AdminLogin";
 import { NewUserModal } from "./NewUserModal";
 import { ScopePicker, effectiveBranches } from "./ScopePicker";
+import { RolesPanel } from "./RolesPanel";
+import { UserAccessModal } from "./UserAccessModal";
+import { EffectivePanel, HistoryPanel, MarketEntryPanel } from "./AccessPanels";
+
+type Tab = "accounts" | "roles" | "effective" | "history" | "market";
+const TABS: { id: Tab; label: string }[] = [
+  { id: "accounts", label: "Accounts" },
+  { id: "roles", label: "Roles" },
+  { id: "effective", label: "Effective access" },
+  { id: "history", label: "Change history" },
+  { id: "market", label: "Mobile market entry" },
+];
 
 /**
  * Administrator panel — reached at /admin, outside the (auth) group so it has
@@ -40,6 +52,15 @@ export default function AdminPage() {
   const [newPassword, setNewPassword] = useState("");
   const [creating, setCreating] = useState(false);
 
+  // Access management exists only with RBAC (YDC) and for an account holding
+  // HRMS Admin rights; otherwise the panel stays the accounts list it was.
+  const [tab, setTab] = useState<Tab>("accounts");
+  const [catalog, setCatalog] = useState<RbacCatalog | null>(null);
+  const [roles, setRoles] = useState<RbacRole[]>([]);
+  const [rolesUser, setRolesUser] = useState<AdminUser | null>(null);
+  const showError = useCallback((m: string) => setError(m), []);
+  const showNotice = useCallback((m: string) => setNotice(m), []);
+
   const load = useCallback(async () => {
     setLoading(true);
     setError("");
@@ -51,6 +72,13 @@ export default function AdminPage() {
       setUsers(u.items);
       setCompanies(s.companies);
       setBranches(s.branches);
+      try {
+        const [c, r] = await Promise.all([rbacService.catalog(), rbacService.roles()]);
+        setCatalog(c);
+        setRoles(r.items);
+      } catch {
+        setCatalog(null);
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not load the panel");
       // The service clears the token on a 401, so a dropped session returns to
@@ -213,6 +241,30 @@ export default function AdminPage() {
         {error && <Alert type="error" message={error} onClose={() => setError("")} />}
         {notice && <Alert type="success" message={notice} onClose={() => setNotice("")} />}
 
+        {catalog && (
+          <nav className="flex flex-wrap gap-1 border-b border-gray-200">
+            {TABS.map((t) => (
+              <button
+                key={t.id}
+                onClick={() => setTab(t.id)}
+                className={`px-3 py-2 text-sm -mb-px border-b-2 ${tab === t.id ? "border-indigo-600 text-indigo-700" : "border-transparent text-gray-500 hover:text-gray-800"}`}
+              >
+                {t.label}
+              </button>
+            ))}
+          </nav>
+        )}
+
+        {catalog && tab === "roles" && (
+          <RolesPanel catalog={catalog} roles={roles} onError={showError} onChanged={(m) => { setNotice(m); load(); }} />
+        )}
+        {catalog && tab === "effective" && (
+          <EffectivePanel users={users} catalog={catalog} companies={companies} onError={showError} />
+        )}
+        {catalog && tab === "history" && <HistoryPanel onError={showError} />}
+        {catalog && tab === "market" && <MarketEntryPanel onError={showError} onNotice={showNotice} />}
+
+        {(!catalog || tab === "accounts") && (<>
         <div className="flex flex-wrap items-center gap-3">
           <div className="relative flex-1 min-w-[220px]">
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
@@ -312,6 +364,12 @@ export default function AdminPage() {
                             <UserCog className="h-3.5 w-3.5 mr-1" />
                             Access
                           </Button>
+                          {catalog && (
+                            <Button size="sm" variant="secondary" onClick={() => setRolesUser(u)}>
+                              <Users className="h-3.5 w-3.5 mr-1" />
+                              Roles
+                            </Button>
+                          )}
                           <Button size="sm" variant="secondary" onClick={() => setPwUser(u)}>
                             <KeyRound className="h-3.5 w-3.5 mr-1" />
                             Password
@@ -331,7 +389,19 @@ export default function AdminPage() {
             </table>
           </div>
         </div>
+        </>)}
       </main>
+
+      {rolesUser && catalog && (
+        <UserAccessModal
+          usrid={rolesUser.usrid}
+          catalog={catalog}
+          roles={roles}
+          companies={companies}
+          onClose={() => setRolesUser(null)}
+          onSaved={(m) => { setRolesUser(null); setNotice(m); load(); }}
+        />
+      )}
 
       {editing && (
         <Modal

@@ -65,3 +65,6 @@ LMS-Face-Backend/logs/face_identify.log
 
 # ── Report format docs ──
 HR_Report_Format.xlsx
+
+# ── Planning prompts (local only) ──
+/LMS-Backend/new hrms prompts/

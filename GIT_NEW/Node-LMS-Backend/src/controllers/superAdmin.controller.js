@@ -1,5 +1,19 @@
 import * as svc from '../services/superAdmin.service.js';
 import { logger } from '../utils/logger.js';
+import { RBAC_ENABLED } from '../config/tenant.js';
+import { auditStandalone, canDisableAccount } from '../services/rbacAdmin.service.js';
+
+// With RBAC (YDC) account / company / branch changes are access changes too,
+// so they go to the same append-only history. A failed history write is
+// logged, not fatal: the change itself has already been saved.
+const audit = async (req, res, result, target, type, newValue) => {
+  if (!RBAC_ENABLED || result?.status === 'error') return;
+  try {
+    await auditStandalone({ actor: res.locals.superAdmin, target, type, newValue, ip: req.ip });
+  } catch (e) {
+    logger.error(`[ADMIN] history write failed for ${type} ${target}: ${e.message}`);
+  }
+};
 
 const send = (res, result) =>
   result.status === 'error'
@@ -47,7 +61,9 @@ export const setCompanies = async (req, res, next) => {
     const { usrid } = res.locals.validated.params;
     const { companies } = res.locals.validated.body;
     logger.info(`[ADMIN] ${res.locals.superAdmin} set companies for ${usrid}: ${companies.join(',') || '(none)'}`);
-    send(res, await svc.setUserCompanies(usrid, companies));
+    const result = await svc.setUserCompanies(usrid, companies);
+    await audit(req, res, result, `user:${String(usrid).toUpperCase()}`, 'USER_COMPANIES', { companies });
+    send(res, result);
   } catch (err) { next(err); }
 };
 
@@ -57,7 +73,9 @@ export const setBranches = async (req, res, next) => {
     const { usrid } = res.locals.validated.params;
     const { branches } = res.locals.validated.body;
     logger.info(`[ADMIN] ${res.locals.superAdmin} set branches for ${usrid}: ${branches.join(',') || '(none)'}`);
-    send(res, await svc.setUserBranches(usrid, branches));
+    const result = await svc.setUserBranches(usrid, branches);
+    await audit(req, res, result, `user:${String(usrid).toUpperCase()}`, 'USER_BRANCHES', { branches });
+    send(res, result);
   } catch (err) { next(err); }
 };
 
@@ -70,8 +88,14 @@ export const setStatus = async (req, res, next) => {
     if (!enabled && String(usrid).toUpperCase() === String(res.locals.superAdmin).toUpperCase()) {
       return res.status(400).json({ detail: 'You cannot disable your own account' });
     }
+    if (!enabled && RBAC_ENABLED) {
+      const check = await canDisableAccount(usrid);
+      if (!check.ok) return res.status(409).json({ detail: check.message });
+    }
     logger.info(`[ADMIN] ${res.locals.superAdmin} ${enabled ? 'enabled' : 'disabled'} ${usrid}`);
-    send(res, await svc.setUserStatus(usrid, enabled));
+    const result = await svc.setUserStatus(usrid, enabled);
+    await audit(req, res, result, `user:${String(usrid).toUpperCase()}`, 'USER_STATUS', { enabled });
+    send(res, result);
   } catch (err) { next(err); }
 };
 
@@ -90,6 +114,9 @@ export const createUser = async (req, res, next) => {
   try {
     const body = res.locals.validated.body;
     logger.info(`[ADMIN] ${res.locals.superAdmin} created HR user ${body.usrid}`);
-    send(res, await svc.createHrUser(body));
+    const result = await svc.createHrUser(body);
+    const { password: _pw, ...safe } = body;
+    await audit(req, res, result, `user:${String(body.usrid).toUpperCase()}`, 'USER_CREATE', safe);
+    send(res, result);
   } catch (err) { next(err); }
 };
