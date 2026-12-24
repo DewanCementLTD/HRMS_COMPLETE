@@ -105,16 +105,16 @@ export const getFormLists = async (emp) => {
 
 const submitResult = async (connection, visitId, duplicate) => {
   const v = (await connection.execute(
-    `SELECT VISIT_ID, CLIENT_REF, TO_CHAR(VISIT_DATE, 'YYYY-MM-DD') AS VISIT_DATE, RECEIVED_AT
+    `SELECT VISIT_ID, CLIENT_REF, TO_CHAR(VISIT_DATE, 'YYYY-MM-DD') AS VISIT_DATE, RECEIVED_AT, MARKET_ID
        FROM MD_VISIT WHERE VISIT_ID = :id`, { id: visitId }, OBJ,
   )).rows[0];
   const shops = (await connection.execute(
-    `SELECT LINE_REF, SHOP_ID FROM MD_VISIT_SHOP WHERE VISIT_ID = :id ORDER BY SEQ`, { id: visitId }, OBJ,
+    `SELECT LINE_REF, SHOP_ID, RETAILER_ID FROM MD_VISIT_SHOP WHERE VISIT_ID = :id ORDER BY SEQ`, { id: visitId }, OBJ,
   )).rows;
   return {
     visit_id: v.VISIT_ID, client_ref: v.CLIENT_REF, visit_date: v.VISIT_DATE,
-    received_at: iso(v.RECEIVED_AT), duplicate,
-    shops: shops.map((s) => ({ line_id: s.LINE_REF, shop_id: s.SHOP_ID })),
+    received_at: iso(v.RECEIVED_AT), duplicate, market_id: v.MARKET_ID ?? null,
+    shops: shops.map((s) => ({ line_id: s.LINE_REF, shop_id: s.SHOP_ID, retailer_id: s.RETAILER_ID ?? null })),
   };
 };
 
@@ -132,6 +132,36 @@ const ownedIds = async (connection, table, key, ids, compc, extra = '', extraBin
     { ...binds, c: compc, ...extraBinds }, OBJ,
   )).rows;
   return new Set(rows.map((r) => r.ID));
+};
+
+/**
+ * Id of the market / retailer with this name (case and extra spaces ignored),
+ * adding it when there is none. Runs inside the visit's transaction, so a
+ * visit that fails adds nothing. An inactive match is reused, not revived.
+ */
+const findOrAdd = async (connection, kind, name, emp, marketId = null) => {
+  const t = kind === 'market'
+    ? { table: 'MD_MARKET', key: 'MARKET_ID', scope: 'COMPC = :c', binds: { c: emp.compc }, cols: 'COMPC', vals: ':c' }
+    : { table: 'MD_RETAILER', key: 'RETAILER_ID', scope: 'MARKET_ID = :m', binds: { m: marketId }, cols: 'COMPC, MARKET_ID', vals: ':c, :m' };
+  const find = async () => (await connection.execute(
+    `SELECT ${t.key} AS ID FROM ${t.table} WHERE ${t.scope} AND UPPER(NAME) = UPPER(:n)`,
+    { ...t.binds, n: name }, OBJ,
+  )).rows[0]?.ID ?? null;
+  const found = await find();
+  if (found != null) return found;
+  try {
+    const r = await connection.execute(
+      `INSERT INTO ${t.table} (${t.cols}, NAME, SORT_ORDER, CREATED_BY)
+       VALUES (${t.vals}, :n, (SELECT NVL(MAX(SORT_ORDER), 0) + 10 FROM ${t.table} WHERE ${t.scope}), :cby)
+       RETURNING ${t.key} INTO :out_id`,
+      { c: emp.compc, ...t.binds, n: name, cby: emp.empcode, out_id: { dir: oracledb.BIND_OUT, type: oracledb.NUMBER } },
+    );
+    return r.outBinds.out_id[0];
+  } catch (err) {
+    // Someone added the same name a moment ago: use theirs.
+    if (err.errorNum === 1) { const again = await find(); if (again != null) return again; }
+    throw err;
+  }
 };
 
 const gpsBinds = (g, prefix = '') => ({
@@ -183,6 +213,12 @@ export const submitVisit = async (emp, input) => {
     const brandIds = [...new Set(nv.shops.flatMap((s) => s.brands.map((b) => b.brand_id)))];
     if ((await ownedIds(connection, 'MD_BRAND', 'BRAND_ID', brandIds, emp.compc, 'AND PRODUCT_ID = :pid', { pid: productId })).size !== brandIds.length) return bad('brand');
 
+    // New market / traders typed on the phone (schema: never with an id; a new trader needs a market).
+    const marketId = nv.new_market_name ? await findOrAdd(connection, 'market', nv.new_market_name, emp) : nv.market_id;
+    for (const s of nv.shops) {
+      if (s.new_retailer_name) s.retailer_id = await findOrAdd(connection, 'retailer', s.new_retailer_name, emp, marketId);
+    }
+
     const ins = await connection.execute(
       `INSERT INTO MD_VISIT (CLIENT_REF, EMPCODE, COMPC, BRANCH_CODE, PRODUCT_ID, MARKET_ID, VISIT_DATE,
                              FEEDBACK_TEXT, GPS_LAT, GPS_LNG, GPS_ACCURACY, GPS_AT, GPS_MOCKED, PLACE_STATUS, APP_VERSION)
@@ -191,7 +227,7 @@ export const submitVisit = async (emp, input) => {
        RETURNING VISIT_ID INTO :out_id`,
       {
         ref: nv.client_ref, emp: emp.empcode, c: emp.compc, br: emp.branch ?? null, pid: productId,
-        mid: nv.market_id, vd: nv.visit_date, fb: nv.feedback_text, appv: nv.app_version,
+        mid: marketId, vd: nv.visit_date, fb: nv.feedback_text, appv: nv.app_version,
         ...gpsBinds(nv.gps),
         out_id: { dir: oracledb.BIND_OUT, type: oracledb.NUMBER },
       },

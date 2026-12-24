@@ -105,3 +105,27 @@ test('filter lists and photos open with view on any MD screen; RBAC off -> 404',
   await requireAnyPermission('MD', MD_SCREENS, 'view')({ headers: {}, query: {} }, res, () => assert.fail('must not pass'));
   assert.equal(status, 404); // tests run without RBAC_ENABLED, like sysnovix
 });
+
+test('new market / retailer typed on the phone: never with an id, a new retailer needs a market, spaces tidied', () => {
+  const shop = (s) => ({ line_id: 'L1', brands: [], ...s });
+  assert.equal(parse({ market_id: 1, new_market_name: 'Saddar' }).success, false);
+  assert.equal(parse({ shops: [shop({ new_retailer_name: 'Ali Traders' })] }).success, false, 'no market');
+  assert.equal(parse({ market_id: 1, shops: [shop({ retailer_id: 2, new_retailer_name: 'Ali Traders' })] }).success, false);
+  assert.equal(parse({ new_market_name: 'Saddar', shops: [shop({ new_retailer_name: 'Ali Traders' })] }).success, true);
+  assert.equal(parse({ market_id: 1, shops: [shop({ new_retailer_name: 'Ali Traders' })] }).success, true);
+  assert.equal(parse({ new_market_name: 'x'.repeat(101) }).success, false);
+  const v = clean({ new_market_name: '  Saddar   Bazar ', shops: [shop({ new_retailer_name: ' Ali  Traders ' })] });
+  assert.equal(v.new_market_name, 'Saddar Bazar');
+  assert.equal(v.shops[0].new_retailer_name, 'Ali Traders');
+  assert.equal(clean({ new_market_name: '   ' }).new_market_name, null);
+});
+
+test('a 422 about a shop names its line_id', async () => {
+  const { appSubmit } = await import('../src/controllers/marketData.controller.js');
+  let status, body;
+  const res = { locals: {}, status(s) { status = s; return this; }, json(b) { body = b; return this; } };
+  await appSubmit({ body: { client_ref: 'ref-0001-abcd', visit_date: '2026-12-20', shops: [{ line_id: 'L9', new_retailer_name: 'Ali' }] } }, res, (e) => { throw e; });
+  assert.equal(status, 422);
+  assert.equal(body.code, 'INVALID');
+  assert.equal(body.line_id, 'L9');
+});
