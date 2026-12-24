@@ -99,7 +99,7 @@ const PUBLIC_JOB_SQL = `
          d.DEPT_NAME,
          (SELECT l.DESCR FROM COM_LOCATION l WHERE TO_CHAR(l.LCODE) = TO_CHAR(j.BRNCH) AND ROWNUM = 1) AS LOCATION,
          j.EMPLOYMENT_TYPE, j.WORK_MODE, j.JOB_DESC, j.SKILLS_REQ, j.NICE_TO_HAVE_SKILLS,
-         j.MIN_EXPERIENCE_YEARS, j.EDUCATION_REQ, j.OPEN_POSITIONS,
+         j.MIN_EXPERIENCE_YEARS, j.EDUCATION_REQ,
          TO_CHAR(p.PUBLISHED_AT, 'YYYY-MM-DD') AS POSTED_ON
   FROM RECRUITMENT_JOBS j
   JOIN RECRUITMENT_PORTAL_JOBS p ON p.JOB_ID = j.JOB_ID
@@ -119,7 +119,6 @@ const publicJob = (r) => ({
   nice_to_have_skills: r.NICE_TO_HAVE_SKILLS || null,
   min_experience_years: r.MIN_EXPERIENCE_YEARS ?? null,
   education_req: r.EDUCATION_REQ || null,
-  open_positions: r.OPEN_POSITIONS ?? null,
   posted_on: r.POSTED_ON || null,
 });
 

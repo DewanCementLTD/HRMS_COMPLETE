@@ -131,7 +131,6 @@ function JobDetails({ job }: { job: PublicJob }) {
     ["Nice to have", job.nice_to_have_skills],
     ["Qualification", job.education_req],
     ["Experience", job.min_experience_years != null ? `${job.min_experience_years}+ years` : null],
-    ["Open positions", job.open_positions != null ? String(job.open_positions) : null],
   ];
   return (
     <dl className="space-y-4">

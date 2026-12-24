@@ -16,7 +16,6 @@ export interface PublicJob {
   nice_to_have_skills: string | null;
   min_experience_years: number | null;
   education_req: string | null;
-  open_positions: number | null;
   posted_on: string | null;
 }
 
