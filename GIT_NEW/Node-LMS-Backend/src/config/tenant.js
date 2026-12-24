@@ -47,8 +47,13 @@ export const MOBILE_EMP_CODE =
 // is an HR admin, and the RBAC / Market Data endpoints do not exist (404).
 export const RBAC_ENABLED = flag('RBAC_ENABLED', false);
 
+// Market Data (field market visits, sql/2026-12-24_market_data.sql). YDC only.
+// Off (default) = every /market route is a plain 404.
+export const MARKET_DATA_ENABLED = flag('MARKET_DATA_ENABLED', false);
+
 export const uiConfig = () => ({
   rbac_enabled: RBAC_ENABLED,
+  market_data_enabled: MARKET_DATA_ENABLED,
   hod1_required: HOD1_REQUIRED,
   approver_picker_scope: APPROVER_PICKER_SCOPE,
   emp_code_style: EMP_CODE_STYLE,

@@ -21,6 +21,7 @@ import superAdminRoutes from './superAdmin.routes.js';
 import uploadRoutes from './upload.routes.js';
 import careersRoutes from './careers.routes.js';
 import accessRoutes from './access.routes.js';
+import marketDataRoutes from './marketData.routes.js';
 
 const router = Router();
 
@@ -72,6 +73,7 @@ router.use('/training', reqLogger('training'), trainingRoutes);
 router.use('/appraisal', reqLogger('appraisal'), appraisalRoutes);
 router.use('/admin', reqLogger('admin'), superAdminRoutes);
 router.use('/access', reqLogger('access'), accessRoutes);
+router.use('/market', reqLogger('market'), marketDataRoutes); // YDC only (MARKET_DATA_ENABLED), else 404
 router.use('/upload', reqLogger('upload'), uploadRoutes);
 router.use('/careers', reqLogger('careers'), careersRoutes); // public: external job applications
 

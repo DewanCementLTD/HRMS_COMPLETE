@@ -1,0 +1,94 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+
+import { normalizeVisit, hasContent, totalQty, isRealDate, labelFromNominatim } from '../src/services/marketRules.js';
+import { visitSubmitSchema } from '../src/models/marketData.schema.js';
+import { featureGate } from '../src/controllers/marketData.controller.js';
+import marketRoutes from '../src/routes/marketData.routes.js';
+
+const base = { client_ref: 'ref-0001-abcd', visit_date: '2026-12-20' };
+const parse = (body) => visitSubmitSchema.safeParse({ ...base, ...body });
+const clean = (body) => normalizeVisit(parse(body).data);
+
+test('blank and zero stay different; brand rows with nothing entered are dropped', () => {
+  const v = clean({
+    shops: [{
+      line_id: 'L1',
+      brands: [
+        { brand_id: 1, qty: 0, wholesale_price: 1390, retail_price: null },
+        { brand_id: 2 },
+        { brand_id: 3, qty: null, wholesale_price: null, retail_price: null, other_brand_name: '  ' },
+      ],
+    }],
+  });
+  assert.deepEqual(v.shops[0].brands, [{ brand_id: 1, qty: 0, wholesale_price: 1390, retail_price: null, other_brand_name: null }]);
+});
+
+test('a visit with only one price is content; an empty one (or only a market / shop picked) is not', () => {
+  assert.equal(hasContent(clean({ shops: [{ line_id: 'L1', brands: [{ brand_id: 1, retail_price: 1450 }] }] })), true);
+  assert.equal(hasContent(clean({})), false);
+  assert.equal(hasContent(clean({ market_id: 3, shops: [{ line_id: 'L1', retailer_id: 4, brands: [{ brand_id: 1 }] }] })), false);
+  assert.equal(hasContent(clean({ feedback_text: '   ' })), false);
+  assert.equal(hasContent(clean({ reason_ids: [2] })), true);
+  assert.equal(hasContent(clean({ shops: [{ line_id: 'L1', typed_location: 'Mansehra City' }] })), true);
+});
+
+test('total quantity: sum of entered quantities, blank when all are blank, 0 when 0', () => {
+  assert.equal(totalQty([{ qty: null }, { qty: null }]), null);
+  assert.equal(totalQty([]), null);
+  assert.equal(totalQty([{ qty: 0 }, { qty: null }]), 0);
+  assert.equal(totalQty([{ qty: 10 }, { qty: 5 }, { qty: null }]), 15);
+});
+
+test('values must be sensible: no negatives, whole quantities, prices to 2 decimals', () => {
+  const shop = (b) => ({ shops: [{ line_id: 'L1', brands: [{ brand_id: 1, ...b }] }] });
+  assert.equal(parse(shop({ qty: -1 })).success, false);
+  assert.equal(parse(shop({ qty: 2.5 })).success, false);
+  assert.equal(parse(shop({ wholesale_price: -5 })).success, false);
+  assert.equal(parse(shop({ retail_price: 1450.125 })).success, false);
+  assert.equal(parse(shop({ retail_price: 1450.25 })).success, true);
+  assert.equal(parse(shop({ qty: '10' })).success, false); // numbers only
+});
+
+test('repeated line ids or brands in one shop are refused; GPS must be a real point', () => {
+  assert.equal(parse({ shops: [{ line_id: 'A' }, { line_id: 'A' }] }).success, false);
+  assert.equal(parse({ shops: [{ line_id: 'A', brands: [{ brand_id: 1, qty: 1 }, { brand_id: 1, qty: 2 }] }] }).success, false);
+  assert.equal(parse({ gps: { latitude: 120, longitude: 73 } }).success, false);
+  const g = clean({ gps: { latitude: 34.33, longitude: 73.2, accuracy: 12, mocked: true, captured_at: '2026-12-20T10:00:00+05:00' } }).gps;
+  assert.equal(g.mocked, true);
+  assert.ok(g.captured_at instanceof Date);
+  assert.equal(clean({}).gps, null); // missing location is accepted
+});
+
+test('client_ref is required and safe; dates must be real', () => {
+  assert.equal(visitSubmitSchema.safeParse({ visit_date: '2026-12-20' }).success, false);
+  assert.equal(parse({ client_ref: 'bad ref with spaces' }).success, false);
+  assert.equal(isRealDate('2026-02-30'), false);
+  assert.equal(isRealDate('2026-12-20'), true);
+});
+
+test('place name label matches the web LocationPanel', () => {
+  assert.equal(labelFromNominatim({ address: { road: 'Abbottabad Rd', suburb: 'Shinkiari', city: 'Mansehra' } }), 'Abbottabad Rd, Shinkiari, Mansehra');
+  assert.equal(labelFromNominatim({ display_name: 'A, B, C, D' }), 'A, B, C');
+  assert.equal(labelFromNominatim({}), null);
+});
+
+test('without MARKET_DATA_ENABLED (sysnovix) every /market route is a 404', () => {
+  let status = 0;
+  let nextCalled = false;
+  const res = { status(s) { status = s; return this; }, json() { return this; } };
+  featureGate({}, res, () => { nextCalled = true; });
+  assert.equal(status, 404);
+  assert.equal(nextCalled, false);
+});
+
+test('no route can change or delete a submitted visit', () => {
+  const routes = marketRoutes.stack.filter((l) => l.route).map((l) => ({ path: l.route.path, methods: Object.keys(l.route.methods) }));
+  const visitWrites = routes.filter((r) => /visits/.test(r.path) && r.methods.some((m) => ['put', 'patch', 'delete'].includes(m)));
+  assert.deepEqual(visitWrites, []);
+  // the only POSTs on visits are submit and the shop photo
+  assert.deepEqual(
+    routes.filter((r) => /visits/.test(r.path) && r.methods.includes('post')).map((r) => r.path).sort(),
+    ['/app/visits', '/app/visits/:client_ref/shops/:line_id/photo'],
+  );
+});
