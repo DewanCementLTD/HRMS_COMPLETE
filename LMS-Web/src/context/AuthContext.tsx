@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useState, useEffect, ReactNode } from "react";
+import { caseData } from "@/lib/textCase";
 import { User, CompanyItem, BranchItem } from "@/models/auth";
 
 interface AuthContextType {
@@ -31,7 +32,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const stored = localStorage.getItem("lms_user");
     if (stored) {
       try {
-        setUserState(JSON.parse(stored));
+        setUserState(caseData(JSON.parse(stored)));
       } catch {
         localStorage.removeItem("lms_user");
       }
@@ -40,7 +41,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   function setUser(u: User | null) {
-    setUserState(u);
+    setUserState(u && caseData(u));
     if (u) {
       localStorage.setItem("lms_user", JSON.stringify(u));
     }

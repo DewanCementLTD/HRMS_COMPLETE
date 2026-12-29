@@ -127,7 +127,7 @@ export function PfMembersPanel({ adminCardNo }: { adminCardNo: string }) {
   function printList() {
     printTablePdf({
       companyName: user?.selected_company?.name,
-      title: "Provident Fund Balances",
+      title: "Provident fund balances",
       meta: `${filtered.length} employee(s) · Total balance ${pfMoney(totals.balance)}`,
       landscape: true,
       columns: [
@@ -257,7 +257,7 @@ export function PfMembersPanel({ adminCardNo }: { adminCardNo: string }) {
       </Card>
 
       {statementFor && (
-        <Modal title="PF Statement" size="xl" onClose={() => setStatementFor(null)}
+        <Modal title="PF statement" size="xl" onClose={() => setStatementFor(null)}
           subtitle={`${statementFor.name || "Not on employee master"} · ${statementFor.empcode}${statementFor.dept_name ? ` · ${statementFor.dept_name}` : ""}`}>
           {statementErr ? <p className="text-sm text-red-600">{statementErr}</p>
             : !statement ? <Spinner />
@@ -283,7 +283,7 @@ export function PfMembersPanel({ adminCardNo }: { adminCardNo: string }) {
       )}
 
       {enrolFor && (
-        <Modal title="Enrol in Provident Fund" size="sm" onClose={() => setEnrolFor(null)}
+        <Modal title="Enrol in provident fund" size="sm" onClose={() => setEnrolFor(null)}
           subtitle={`${enrolFor.name} · ${enrolFor.empcode}`}
           footer={<>
             <Button variant="secondary" onClick={() => setEnrolFor(null)}>Cancel</Button>

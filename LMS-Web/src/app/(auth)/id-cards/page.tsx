@@ -120,7 +120,7 @@ export default function IDCardsPage() {
       <div className="flex items-center justify-center min-h-[60vh]">
         <div className="text-center">
           <IdCard className="h-12 w-12 text-gray-300 mx-auto mb-4" />
-          <h2 className="text-xl font-semibold text-gray-900">Access Denied</h2>
+          <h2 className="text-xl font-semibold text-gray-900">Access denied</h2>
           <p className="text-gray-500 mt-2">You don&apos;t have HR admin privileges.</p>
         </div>
       </div>
@@ -132,7 +132,7 @@ export default function IDCardsPage() {
       {card && <EmployeeIDCard card={card} adminCardNo={user.card_no} onClose={() => setCard(null)} />}
       {bulkCards && <BulkCardSheet cards={bulkCards} adminCardNo={user.card_no} onClose={() => setBulkCards(null)} />}
 
-      <PageHeader title="Employee ID Cards" subtitle="Generate, preview and print employee ID cards" />
+      <PageHeader title="Employee ID cards" subtitle="Generate, preview and print employee ID cards" />
 
       <Card>
         <CardContent className="py-4">
@@ -149,11 +149,11 @@ export default function IDCardsPage() {
             <div className="ml-auto flex items-center gap-2">
               <Button size="sm" variant="secondary" onClick={printAll} disabled={filtered.length === 0 || bulkBusy}>
                 <Printer className="h-4 w-4 mr-1.5" />
-                {bulkBusy ? "Preparing…" : `Print All (${filtered.length})`}
+                {bulkBusy ? "Preparing…" : `Print all (${filtered.length})`}
               </Button>
               <Button size="sm" onClick={printSelected} disabled={selected.size === 0 || bulkBusy}>
                 <Printer className="h-4 w-4 mr-1.5" />
-                Print Selected ({selected.size})
+                Print selected ({selected.size})
               </Button>
             </div>
           </div>

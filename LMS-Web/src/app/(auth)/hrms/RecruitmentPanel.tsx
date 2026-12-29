@@ -91,9 +91,9 @@ type RecTab = "jobs" | "candidates" | "applications" | "ai-ranking" | "interview
 
 const REC_TABS: { value: RecTab; label: string; icon: React.ReactNode }[] = [
   { value: "jobs", label: "Jobs", icon: <Briefcase className="h-4 w-4" /> },
-  { value: "candidates", label: "Talent Pool", icon: <Users className="h-4 w-4" /> },
+  { value: "candidates", label: "Talent pool", icon: <Users className="h-4 w-4" /> },
   { value: "applications", label: "Applications", icon: <FileText className="h-4 w-4" /> },
-  { value: "ai-ranking", label: "AI Ranking", icon: <Sparkles className="h-4 w-4" /> },
+  { value: "ai-ranking", label: "AI ranking", icon: <Sparkles className="h-4 w-4" /> },
   { value: "interviews", label: "Interviews", icon: <ClipboardList className="h-4 w-4" /> },
   { value: "offers", label: "Offers", icon: <Gift className="h-4 w-4" /> },
   { value: "analytics", label: "Analytics", icon: <TrendingUp className="h-4 w-4" /> },
@@ -101,7 +101,7 @@ const REC_TABS: { value: RecTab; label: string; icon: React.ReactNode }[] = [
 
 const JOB_STATUS_OPTS = [
   { value: "OPEN", label: "Open" },
-  { value: "ON_HOLD", label: "On Hold" },
+  { value: "ON_HOLD", label: "On hold" },
   { value: "CLOSED", label: "Closed" },
 ];
 
@@ -600,12 +600,12 @@ export function JobEditor({ adminCardNo, scope, job, onCancel, onSaved }: {
               <p className="text-sm font-semibold text-gray-900 mb-3">Basic information</p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="sm:col-span-2">
-                  <Input label="Job Title *" value={form.job_title} onChange={(e) => setForm({ ...form, job_title: e.target.value })} placeholder="e.g. Senior Software Engineer" />
+                  <Input label="Job title *" value={form.job_title} onChange={(e) => setForm({ ...form, job_title: e.target.value })} placeholder="e.g. Senior software engineer" />
                 </div>
                 <SearchableSelect label="Department" value={form.dept_no} onChange={(v) => setForm({ ...form, dept_no: v })} placeholder="Search department…" options={deptOptions} />
-                <Input label="Open Positions" type="number" value={form.open_positions} onChange={(e) => setForm({ ...form, open_positions: e.target.value })} min={1} />
-                <Select label="Employment Type" options={EMPLOYMENT_TYPE_OPTS} value={form.employment_type} onChange={(e) => setForm({ ...form, employment_type: e.target.value })} />
-                <Select label="Work Mode" options={WORK_MODE_OPTS} value={form.work_mode} onChange={(e) => setForm({ ...form, work_mode: e.target.value })} />
+                <Input label="Open positions" type="number" value={form.open_positions} onChange={(e) => setForm({ ...form, open_positions: e.target.value })} min={1} />
+                <Select label="Employment type" options={EMPLOYMENT_TYPE_OPTS} value={form.employment_type} onChange={(e) => setForm({ ...form, employment_type: e.target.value })} />
+                <Select label="Work mode" options={WORK_MODE_OPTS} value={form.work_mode} onChange={(e) => setForm({ ...form, work_mode: e.target.value })} />
               </div>
             </div>
 
@@ -616,7 +616,7 @@ export function JobEditor({ adminCardNo, scope, job, onCancel, onSaved }: {
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-3">
                 <div className="sm:col-span-2">
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Job Description</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Job description</label>
                   <textarea
                     className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300"
                     rows={3}
@@ -632,7 +632,7 @@ export function JobEditor({ adminCardNo, scope, job, onCancel, onSaved }: {
                     rows={2}
                     value={form.skills_req}
                     onChange={(e) => setForm({ ...form, skills_req: e.target.value })}
-                    placeholder="e.g. Python, Oracle ERP, SQL"
+                    placeholder="e.g. Python, oracle ERP, SQL"
                   />
                 </div>
                 <div className="sm:col-span-2">
@@ -646,7 +646,7 @@ export function JobEditor({ adminCardNo, scope, job, onCancel, onSaved }: {
                   />
                 </div>
                 <Input label="Min. Experience (years)" type="number" min={0} value={form.min_experience_years} onChange={(e) => setForm({ ...form, min_experience_years: e.target.value })} placeholder="e.g. 3" />
-                <Input label="Education Requirement" value={form.education_req} onChange={(e) => setForm({ ...form, education_req: e.target.value })} placeholder="e.g. Bachelor's, Computer Science" />
+                <Input label="Education requirement" value={form.education_req} onChange={(e) => setForm({ ...form, education_req: e.target.value })} placeholder="e.g. Bachelor's, computer science" />
               </div>
             </div>
 
@@ -654,8 +654,8 @@ export function JobEditor({ adminCardNo, scope, job, onCancel, onSaved }: {
             <div className="border-t border-gray-200 pt-6">
               <p className="text-sm font-semibold text-gray-900 mb-3">Compensation and status</p>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <Input label="Salary Min" amount value={form.salary_min} onChange={(e) => setForm({ ...form, salary_min: e.target.value })} placeholder="e.g. 150000" />
-                <Input label="Salary Max" amount value={form.salary_max} onChange={(e) => setForm({ ...form, salary_max: e.target.value })} placeholder="e.g. 220000" />
+                <Input label="Salary min" amount value={form.salary_min} onChange={(e) => setForm({ ...form, salary_min: e.target.value })} placeholder="e.g. 150000" />
+                <Input label="Salary max" amount value={form.salary_max} onChange={(e) => setForm({ ...form, salary_max: e.target.value })} placeholder="e.g. 220000" />
                 {job && (
                   <Select label="Status" options={JOB_STATUS_OPTS} value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })} />
                 )}
@@ -738,15 +738,15 @@ function JobsTab({ adminCardNo, scope }: { adminCardNo: string; scope?: { compc?
       )}
       <div className="flex justify-end gap-2 mb-4">
         <Button variant="secondary" onClick={() => (scope?.compc ? setShowPortal(true) : setError("Select a company in the top bar to configure its careers portal"))}>
-          <Send className="h-4 w-4 mr-1.5" />Careers Portal
+          <Send className="h-4 w-4 mr-1.5" />Careers portal
         </Button>
-        <Button onClick={openNew}><Plus className="h-4 w-4 mr-1.5" />New Job</Button>
+        <Button onClick={openNew}><Plus className="h-4 w-4 mr-1.5" />New job</Button>
       </div>
       <Card>
         <CardHeader>
           <div className="flex items-center gap-2">
             <Briefcase className="h-5 w-5 text-indigo-600" />
-            <h2 className="text-lg font-semibold text-gray-900">Open Positions</h2>
+            <h2 className="text-lg font-semibold text-gray-900">Open positions</h2>
           </div>
         </CardHeader>
         <CardContent>
@@ -766,7 +766,7 @@ function JobsTab({ adminCardNo, scope }: { adminCardNo: string; scope?: { compc?
                     <th className="pb-3 pr-4 text-center">Filled</th>
                     <th className="pb-3 pr-4 text-center">Remaining</th>
                     <th className="pb-3 pr-4">Status</th>
-                    <th className="pb-3 pr-4" title="Shown on the public careers portal while Open">On careers portal</th>
+                    <th className="pb-3 pr-4" title="Shown on the public careers portal while open">On careers portal</th>
                     <th className="pb-3">Actions</th>
                   </tr>
                 </thead>
@@ -1025,13 +1025,13 @@ function CandidatesTab({
           <CardHeader><h3 className="text-sm font-semibold text-gray-700">Profile</h3></CardHeader>
           <CardContent>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <Input label="Full Name *" value={form.candidate_name} onChange={(e) => setForm({ ...form, candidate_name: e.target.value })} placeholder="e.g. Ahmed Khan" />
-              <Input label="Preferred Job Title" value={form.preferred_job_title} onChange={(e) => setForm({ ...form, preferred_job_title: e.target.value })} placeholder="e.g. Backend Engineer" />
+              <Input label="Full name *" value={form.candidate_name} onChange={(e) => setForm({ ...form, candidate_name: e.target.value })} placeholder="e.g. Ahmed khan" />
+              <Input label="Preferred job title" value={form.preferred_job_title} onChange={(e) => setForm({ ...form, preferred_job_title: e.target.value })} placeholder="e.g. Backend engineer" />
               <Input label="Email" type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="name@example.com" />
               <Input label="Mobile" value={form.mobile} onChange={(e) => setForm({ ...form, mobile: e.target.value })} placeholder="03xx-xxxxxxx" />
               <Input label="Location" value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} placeholder="e.g. Karachi" />
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">CV / Resume {editId ? "(replace)" : ""}</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">CV / resume {editId ? "(replace)" : ""}</label>
                 <input
                   type="file"
                   accept=".pdf,.doc,.docx,.txt,.rtf"
@@ -1040,7 +1040,7 @@ function CandidatesTab({
                 />
               </div>
               <div className="sm:col-span-2">
-                <label className="block text-sm font-medium text-gray-700 mb-1">Profile Summary</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Profile summary</label>
                 <textarea
                   className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300"
                   rows={3}
@@ -1056,7 +1056,7 @@ function CandidatesTab({
                   rows={2}
                   value={form.skills}
                   onChange={(e) => setForm({ ...form, skills: e.target.value })}
-                  placeholder="e.g. Python, Oracle, FastAPI, React"
+                  placeholder="e.g. Python, oracle, FastAPI, react"
                 />
               </div>
             </div>
@@ -1084,10 +1084,10 @@ function CandidatesTab({
               <div key={i} className="grid grid-cols-1 sm:grid-cols-[1fr_1fr_120px_36px] gap-2 mb-2 items-end">
                 <Input label={i === 0 ? "Institution" : ""} value={edu.institution}
                   onChange={(e) => setForm({ ...form, education: form.education.map((x, xi) => xi === i ? { ...x, institution: e.target.value } : x) })}
-                  placeholder="University / College" />
+                  placeholder="University / college" />
                 <Input label={i === 0 ? "Degree" : ""} value={edu.degree}
                   onChange={(e) => setForm({ ...form, education: form.education.map((x, xi) => xi === i ? { ...x, degree: e.target.value } : x) })}
-                  placeholder="e.g. BS Computer Science" />
+                  placeholder="e.g. BS computer science" />
                 <Input label={i === 0 ? "Year" : ""} value={edu.graduation_year}
                   onChange={(e) => setForm({ ...form, education: form.education.map((x, xi) => xi === i ? { ...x, graduation_year: e.target.value } : x) })}
                   placeholder="2022" />
@@ -1125,7 +1125,7 @@ function CandidatesTab({
                     placeholder="Company name" />
                   <Input label={i === 0 ? "Role" : ""} value={exp.role}
                     onChange={(e) => setForm({ ...form, experience: form.experience.map((x, xi) => xi === i ? { ...x, role: e.target.value } : x) })}
-                    placeholder="e.g. Software Engineer" />
+                    placeholder="e.g. Software engineer" />
                   <Input label={i === 0 ? "Duration" : ""} value={exp.duration}
                     onChange={(e) => setForm({ ...form, experience: form.experience.map((x, xi) => xi === i ? { ...x, duration: e.target.value } : x) })}
                     placeholder="e.g. 2 years" />
@@ -1171,7 +1171,7 @@ function CandidatesTab({
           <h2 className="text-xl font-semibold text-gray-900">{detail.candidate_name}</h2>
           <span className="text-sm text-gray-400">#{detail.candidate_id}</span>
           <div className="ml-auto flex gap-2">
-            <Button variant="secondary" size="sm" onClick={() => openEdit(detail)}>Edit Profile</Button>
+            <Button variant="secondary" size="sm" onClick={() => openEdit(detail)}>Edit profile</Button>
           </div>
         </div>
         {alerts}
@@ -1352,7 +1352,7 @@ function CandidatesTab({
                 )}
                 <div className="flex flex-col sm:flex-row gap-2 sm:items-end border-t border-gray-100 pt-4">
                   <div className="flex-1">
-                    <Select label="Apply to Job" options={applyOptions} value={applyJobId}
+                    <Select label="Apply to job" options={applyOptions} value={applyJobId}
                       onChange={(e) => setApplyJobId(e.target.value)} />
                   </div>
                   <Button onClick={handleApply} loading={applying} disabled={!applyJobId}>
@@ -1416,11 +1416,11 @@ function CandidatesTab({
         <div className="flex items-center justify-between gap-3 bg-indigo-50 border border-indigo-100 rounded-xl px-4 py-3 mb-4">
           <p className="text-sm text-indigo-800">
             To shortlist or rank CVs for a specific position, apply a candidate to that job
-            (from their profile) — the <span className="font-medium">AI Ranking</span> tab then
+            (from their profile) — the <span className="font-medium">AI ranking</span> tab then
             sorts every applicant for that job by AI match score.
           </p>
           <Button variant="secondary" size="sm" onClick={onGoToRanking}>
-            <Sparkles className="h-4 w-4 mr-1.5" />Go to AI Ranking
+            <Sparkles className="h-4 w-4 mr-1.5" />Go to AI ranking
           </Button>
         </div>
       )}
@@ -1429,7 +1429,7 @@ function CandidatesTab({
         <CardHeader>
           <div className="flex items-center gap-2">
             <Users className="h-5 w-5 text-indigo-600" />
-            <h2 className="text-lg font-semibold text-gray-900">Talent Pool</h2>
+            <h2 className="text-lg font-semibold text-gray-900">Talent pool</h2>
             <span className="text-sm text-gray-400">({candidates.length})</span>
           </div>
         </CardHeader>
@@ -1449,7 +1449,7 @@ function CandidatesTab({
                     <th className="pb-3 pr-4">Candidate</th>
                     <th className="pb-3 pr-4">Contact</th>
                     <th className="pb-3 pr-4">Location</th>
-                    <th className="pb-3 pr-4">Preferred Job</th>
+                    <th className="pb-3 pr-4">Preferred job</th>
                     <th className="pb-3 pr-4">Skills</th>
                     <th className="pb-3 pr-4 text-center">CV</th>
                     <th className="pb-3 pr-4 text-center">Apps</th>
@@ -1847,9 +1847,9 @@ function ApplicationsTab({ adminCardNo, scope, onOpenCandidate }: {
     }
   }
 
-  const jobOptions = [{ value: "", label: "All Jobs" }, ...jobs.map((j) => ({ value: String(j.job_id), label: j.job_title }))];
+  const jobOptions = [{ value: "", label: "All jobs" }, ...jobs.map((j) => ({ value: String(j.job_id), label: j.job_title }))];
   const statusOptions = [
-    { value: "", label: "All Status" },
+    { value: "", label: "All status" },
     { value: "PENDING", label: "Pending" },
     { value: "SHORTLISTED", label: "Shortlisted" },
     { value: "REJECTED", label: "Rejected" },
@@ -1878,11 +1878,11 @@ function ApplicationsTab({ adminCardNo, scope, onOpenCandidate }: {
 
       {showForm && (
         <Card className="mb-6">
-          <CardHeader><h2 className="text-lg font-semibold text-gray-900">New Application</h2></CardHeader>
+          <CardHeader><h2 className="text-lg font-semibold text-gray-900">New application</h2></CardHeader>
           <CardContent>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Select
-                label="Candidate (from Talent Pool) *"
+                label="Candidate (from talent pool) *"
                 options={[
                   { value: "", label: pool.length ? "Select candidate…" : "Talent pool is empty" },
                   ...pool.map((c) => ({
@@ -1893,16 +1893,16 @@ function ApplicationsTab({ adminCardNo, scope, onOpenCandidate }: {
                 value={form.candidate_id}
                 onChange={(e) => setForm({ ...form, candidate_id: e.target.value })}
               />
-              <Select label="Applied For *" options={jobOptions.filter(o => o.value)} value={form.job_id} onChange={(e) => setForm({ ...form, job_id: e.target.value })} />
+              <Select label="Applied for *" options={jobOptions.filter(o => o.value)} value={form.job_id} onChange={(e) => setForm({ ...form, job_id: e.target.value })} />
               <Select label="Source" options={SOURCE_OPTS} value={form.source} onChange={(e) => setForm({ ...form, source: e.target.value })} />
               <Input label="Notes" value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} />
             </div>
             <p className="text-xs text-gray-400 mt-3">
               Contact details come from the candidate&apos;s permanent profile. New person?
-              Add them in the <span className="font-medium text-indigo-600">Talent Pool</span> tab first — one profile, reusable for every job.
+              Add them in the <span className="font-medium text-indigo-600">Talent pool</span> tab first — one profile, reusable for every job.
             </p>
             <div className="flex gap-3 mt-4">
-              <Button onClick={handleAdd} loading={saving}>Add Application</Button>
+              <Button onClick={handleAdd} loading={saving}>Add application</Button>
               <Button variant="ghost" onClick={() => setShowForm(false)}>Cancel</Button>
             </div>
           </CardContent>
@@ -1913,7 +1913,7 @@ function ApplicationsTab({ adminCardNo, scope, onOpenCandidate }: {
         <Select options={jobOptions} value={filterJob} onChange={(e) => setFilterJob(e.target.value)} />
         <Select options={statusOptions} value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)} />
         <div className="sm:ml-auto">
-          <Button onClick={() => setShowForm(true)}><Plus className="h-4 w-4 mr-1.5" />New Application</Button>
+          <Button onClick={() => setShowForm(true)}><Plus className="h-4 w-4 mr-1.5" />New application</Button>
         </div>
       </div>
 
@@ -1921,7 +1921,7 @@ function ApplicationsTab({ adminCardNo, scope, onOpenCandidate }: {
         <CardHeader>
           <div className="flex items-center gap-2">
             <FileText className="h-5 w-5 text-indigo-600" />
-            <h2 className="text-lg font-semibold text-gray-900">Applications Received</h2>
+            <h2 className="text-lg font-semibold text-gray-900">Applications received</h2>
           </div>
         </CardHeader>
         <CardContent>
@@ -1936,7 +1936,7 @@ function ApplicationsTab({ adminCardNo, scope, onOpenCandidate }: {
                   <tr className="border-b border-gray-100 text-left text-xs text-gray-500 uppercase tracking-wide">
                     <th className="pb-3 pr-4">Candidate</th>
                     <th className="pb-3 pr-4">Contact</th>
-                    <th className="pb-3 pr-4">Applied For</th>
+                    <th className="pb-3 pr-4">Applied for</th>
                     <th className="pb-3 pr-4">Date</th>
                     <th className="pb-3 pr-4">Source</th>
                     <th className="pb-3 pr-4">Status</th>
@@ -1950,7 +1950,7 @@ function ApplicationsTab({ adminCardNo, scope, onOpenCandidate }: {
                         {a.candidate_id && onOpenCandidate ? (
                           <button onClick={() => onOpenCandidate(a.candidate_id!)}
                             className="hover:text-indigo-700 text-left font-medium"
-                            title="Open Talent Pool profile">
+                            title="Open talent pool profile">
                             {a.candidate_name}
                           </button>
                         ) : a.candidate_name}
@@ -1981,7 +1981,7 @@ function ApplicationsTab({ adminCardNo, scope, onOpenCandidate }: {
                             </button>
                           )}
                           {a.status !== "PENDING" && (
-                            <button onClick={() => updateStatus(a.app_id, "PENDING")} title="Reset to Pending" className="text-gray-400 hover:text-gray-600">
+                            <button onClick={() => updateStatus(a.app_id, "PENDING")} title="Reset to pending" className="text-gray-400 hover:text-gray-600">
                               <Clock className="h-4 w-4" />
                             </button>
                           )}
@@ -2009,10 +2009,10 @@ function ApplicationsTab({ adminCardNo, scope, onOpenCandidate }: {
 // Saving persists the choices to APPLICATION_NOTIFICATION_SELECTIONS.
 
 const NOTIF_KINDS = [
-  { key: "EMAIL|INTERVIEWER", label: "Email to Interviewer", ntype: "EMAIL", rtype: "INTERVIEWER" },
-  { key: "EMAIL|CANDIDATE", label: "Email to Candidate", ntype: "EMAIL", rtype: "CANDIDATE" },
-  { key: "WHATSAPP|INTERVIEWER", label: "WhatsApp to Interviewer", ntype: "WHATSAPP", rtype: "INTERVIEWER" },
-  { key: "WHATSAPP|CANDIDATE", label: "WhatsApp to Candidate", ntype: "WHATSAPP", rtype: "CANDIDATE" },
+  { key: "EMAIL|INTERVIEWER", label: "Email to interviewer", ntype: "EMAIL", rtype: "INTERVIEWER" },
+  { key: "EMAIL|CANDIDATE", label: "Email to candidate", ntype: "EMAIL", rtype: "CANDIDATE" },
+  { key: "WHATSAPP|INTERVIEWER", label: "WhatsApp to interviewer", ntype: "WHATSAPP", rtype: "INTERVIEWER" },
+  { key: "WHATSAPP|CANDIDATE", label: "WhatsApp to candidate", ntype: "WHATSAPP", rtype: "CANDIDATE" },
 ] as const;
 
 // Tailwind needs the class names statically; index = # of active previews.
@@ -2087,7 +2087,7 @@ function NotificationDialog({
 
   return (
     <Modal
-      title="Send Notifications"
+      title="Send notifications"
       subtitle={`${ctx.eventType} — ${ctx.title}`}
       size="xl"
       onClose={() => onClose(false)}
@@ -2095,7 +2095,7 @@ function NotificationDialog({
         <>
           <Button variant="ghost" onClick={() => onClose(false)}>Skip</Button>
           <Button onClick={save} loading={saving} disabled={active.length === 0}>
-            <Send className="h-4 w-4 mr-1.5" />Save Selections
+            <Send className="h-4 w-4 mr-1.5" />Save selections
           </Button>
         </>
       }
@@ -2361,7 +2361,7 @@ function PanelPoolModal({
 
   return (
     <Modal
-      title="Interview Panel Pool"
+      title="Interview panel pool"
       subtitle={allBranchView
         ? "All Branches view — adding or removing an employee applies to every branch of the company (branches created later are not included automatically)."
         : "Only pool members can be assigned to interviews for this company/branch."}
@@ -2399,7 +2399,7 @@ function PanelPoolModal({
               )}
               <div className="mt-3">
                 <Button onClick={savePool} loading={saving} disabled={!selected.length}>
-                  <Plus className="h-4 w-4 mr-1.5" />Save Pool
+                  <Plus className="h-4 w-4 mr-1.5" />Save pool
                 </Button>
               </div>
 
@@ -2408,7 +2408,7 @@ function PanelPoolModal({
               </p>
               {grouped.size === 0 ? (
                 <p className="text-sm text-gray-400 py-4 text-center border border-dashed border-gray-200 rounded-lg">
-                  No pool members yet — the Schedule Interview button stays disabled until the pool is set.
+                  No pool members yet — the schedule interview button stays disabled until the pool is set.
                 </p>
               ) : (
                 <ul className="divide-y divide-gray-50 border border-gray-100 rounded-lg">
@@ -2421,7 +2421,7 @@ function PanelPoolModal({
                           <span className="text-sm font-medium text-gray-900">{g.name || code} ({code})</span>
                           <div className="mt-0.5">
                             {coversAll && allBranchCodes.length > 1 ? (
-                              <span className="text-xs bg-emerald-50 text-emerald-700 px-1.5 py-0.5 rounded">All Branches</span>
+                              <span className="text-xs bg-emerald-50 text-emerald-700 px-1.5 py-0.5 rounded">All branches</span>
                             ) : (
                               <span className="text-xs text-gray-500">{g.branchNames.join(", ")}</span>
                             )}
@@ -2656,18 +2656,18 @@ function InterviewsTab({ adminCardNo, scope }: { adminCardNo: string; scope?: { 
 
       {showForm && (
         <Card className="mb-6">
-          <CardHeader><h2 className="text-lg font-semibold text-gray-900">Schedule Interview</h2></CardHeader>
+          <CardHeader><h2 className="text-lg font-semibold text-gray-900">Schedule interview</h2></CardHeader>
           <CardContent>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="sm:col-span-2">
                 <Select label="Candidate *" options={appOptions} value={form.app_id} onChange={(e) => setForm({ ...form, app_id: e.target.value })} />
               </div>
-              <Input label="Interview Date *" type="date" value={form.interview_date} onChange={(e) => setForm({ ...form, interview_date: e.target.value })} />
+              <Input label="Interview date *" type="date" value={form.interview_date} onChange={(e) => setForm({ ...form, interview_date: e.target.value })} />
               <Select label="Type *" options={typeOpts} value={form.interview_type} onChange={(e) => setForm({ ...form, interview_type: e.target.value })} />
-              <Input label="Start Time *" type="time" value={form.start_time} onChange={(e) => setForm({ ...form, start_time: e.target.value })} />
-              <Input label="End Time" type="time" value={form.end_time} onChange={(e) => setForm({ ...form, end_time: e.target.value })} placeholder="Defaults to start + 1h" />
+              <Input label="Start time *" type="time" value={form.start_time} onChange={(e) => setForm({ ...form, start_time: e.target.value })} />
+              <Input label="End time" type="time" value={form.end_time} onChange={(e) => setForm({ ...form, end_time: e.target.value })} placeholder="Defaults to start + 1h" />
               <Select label="Mode" options={INTERVIEW_MODE_OPTS} value={form.interview_mode} onChange={(e) => setForm({ ...form, interview_mode: e.target.value })} />
-              <Input label="Location / Link" value={form.location_or_link} onChange={(e) => setForm({ ...form, location_or_link: e.target.value })} placeholder="Office address or meeting URL" />
+              <Input label="Location / link" value={form.location_or_link} onChange={(e) => setForm({ ...form, location_or_link: e.target.value })} placeholder="Office address or meeting URL" />
               <div className="sm:col-span-2">
                 <MultiCheckSelect
                   label="Interviewers * (panel pool only)"
@@ -2710,11 +2710,11 @@ function InterviewsTab({ adminCardNo, scope }: { adminCardNo: string; scope?: { 
 
       <div className="flex items-center justify-end gap-2 mb-4">
         <Button variant="secondary" onClick={() => setShowPoolModal(true)}>
-          <Users className="h-4 w-4 mr-1.5" />Panel Pool{poolCount ? ` (${poolCount})` : ""}
+          <Users className="h-4 w-4 mr-1.5" />Panel pool{poolCount ? ` (${poolCount})` : ""}
         </Button>
         <span title={poolCount === 0 ? "Set up the interview panel pool for this company/branch first" : undefined}>
           <Button onClick={() => setShowForm(true)} disabled={poolCount === 0}>
-            <Plus className="h-4 w-4 mr-1.5" />Schedule Interview
+            <Plus className="h-4 w-4 mr-1.5" />Schedule interview
           </Button>
         </span>
       </div>
@@ -2807,17 +2807,17 @@ function InterviewsTab({ adminCardNo, scope }: { adminCardNo: string; scope?: { 
                                 {iv.interview_type ? ` · ${iv.interview_type} round` : ""}
                               </p>
                               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                <Input label="Interview Date" type="date" value={rf.interview_date}
+                                <Input label="Interview date" type="date" value={rf.interview_date}
                                   onChange={(e) => setRf({ ...rf, interview_date: e.target.value })} />
                                 <Select label="Mode" options={INTERVIEW_MODE_OPTS} value={rf.interview_mode}
                                   onChange={(e) => setRf({ ...rf, interview_mode: e.target.value })} />
-                                <Input label="Start Time *" type="time" value={rf.start_time}
+                                <Input label="Start time *" type="time" value={rf.start_time}
                                   onChange={(e) => setRf({ ...rf, start_time: e.target.value })} />
-                                <Input label="End Time" type="time" value={rf.end_time}
+                                <Input label="End time" type="time" value={rf.end_time}
                                   onChange={(e) => setRf({ ...rf, end_time: e.target.value })}
                                   placeholder="e.g. 15 min after start" />
                                 <div className="sm:col-span-2">
-                                  <Input label="Location / Link" value={rf.location_or_link}
+                                  <Input label="Location / link" value={rf.location_or_link}
                                     onChange={(e) => setRf({ ...rf, location_or_link: e.target.value })} />
                                 </div>
                               </div>
@@ -3001,17 +3001,17 @@ function OffersTab({ adminCardNo, scope }: { adminCardNo: string; scope?: { comp
 
       {showForm && (
         <Card className="mb-6">
-          <CardHeader><h2 className="text-lg font-semibold text-gray-900">Send Offer</h2></CardHeader>
+          <CardHeader><h2 className="text-lg font-semibold text-gray-900">Send offer</h2></CardHeader>
           <CardContent>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="sm:col-span-2">
                 <Select label="Candidate *" options={appOptions} value={form.app_id} onChange={(e) => setForm({ ...form, app_id: e.target.value })} />
               </div>
-              <Input label="Salary Offered" amount value={form.salary_offered} onChange={(e) => setForm({ ...form, salary_offered: e.target.value })} placeholder="e.g. 50000" />
+              <Input label="Salary offered" amount value={form.salary_offered} onChange={(e) => setForm({ ...form, salary_offered: e.target.value })} placeholder="e.g. 50000" />
               <Input label="Notes" value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} placeholder="Any remarks..." />
             </div>
             <div className="flex gap-3 mt-4">
-              <Button onClick={handleSend} loading={saving}>Send Offer</Button>
+              <Button onClick={handleSend} loading={saving}>Send offer</Button>
               <Button variant="ghost" onClick={() => setShowForm(false)}>Cancel</Button>
             </div>
           </CardContent>
@@ -3019,7 +3019,7 @@ function OffersTab({ adminCardNo, scope }: { adminCardNo: string; scope?: { comp
       )}
 
       <div className="flex justify-end mb-4">
-        <Button onClick={() => setShowForm(true)}><Plus className="h-4 w-4 mr-1.5" />Send Offer</Button>
+        <Button onClick={() => setShowForm(true)}><Plus className="h-4 w-4 mr-1.5" />Send offer</Button>
       </div>
 
       <Card>
@@ -3041,7 +3041,7 @@ function OffersTab({ adminCardNo, scope }: { adminCardNo: string; scope?: { comp
                   <tr className="border-b border-gray-100 text-left text-xs text-gray-500 uppercase tracking-wide">
                     <th className="pb-3 pr-4">Candidate</th>
                     <th className="pb-3 pr-4">Job</th>
-                    <th className="pb-3 pr-4">Offer Date</th>
+                    <th className="pb-3 pr-4">Offer date</th>
                     <th className="pb-3 pr-4">Salary</th>
                     <th className="pb-3 pr-4">Status</th>
                     <th className="pb-3">Actions</th>
@@ -3100,13 +3100,13 @@ function AnalyticsTab({ adminCardNo, scope }: { adminCardNo: string; scope?: { c
   if (!data) return null;
 
   const kpis = [
-    { label: "Open Jobs", value: data.open_jobs, icon: <Briefcase className="h-6 w-6 text-indigo-500" />, color: "indigo" },
-    { label: "Total Applications", value: data.total_applications, icon: <FileText className="h-6 w-6 text-blue-500" />, color: "blue" },
+    { label: "Open jobs", value: data.open_jobs, icon: <Briefcase className="h-6 w-6 text-indigo-500" />, color: "indigo" },
+    { label: "Total applications", value: data.total_applications, icon: <FileText className="h-6 w-6 text-blue-500" />, color: "blue" },
     { label: "Shortlisted", value: data.shortlisted, icon: <CheckCircle className="h-6 w-6 text-green-500" />, color: "green" },
     { label: "Interviews", value: data.total_interviews, icon: <ClipboardList className="h-6 w-6 text-purple-500" />, color: "purple" },
-    { label: "Hires This Month", value: data.hires_this_month, icon: <Users className="h-6 w-6 text-emerald-500" />, color: "emerald" },
-    { label: "Avg Time to Hire", value: `${data.avg_time_to_hire_days} days`, icon: <Clock className="h-6 w-6 text-orange-500" />, color: "orange" },
-    { label: "Avg Cost per Hire", value: data.avg_cost_per_hire ? `PKR ${data.avg_cost_per_hire.toLocaleString("en-US")}` : "—", icon: <BarChart2 className="h-6 w-6 text-red-400" />, color: "red" },
+    { label: "Hires this month", value: data.hires_this_month, icon: <Users className="h-6 w-6 text-emerald-500" />, color: "emerald" },
+    { label: "Avg time to hire", value: `${data.avg_time_to_hire_days} days`, icon: <Clock className="h-6 w-6 text-orange-500" />, color: "orange" },
+    { label: "Avg cost per hire", value: data.avg_cost_per_hire ? `PKR ${data.avg_cost_per_hire.toLocaleString("en-US")}` : "—", icon: <BarChart2 className="h-6 w-6 text-red-400" />, color: "red" },
   ];
 
   const maxHires = Math.max(...data.monthly_hires.map((m) => m.hires), 1);
@@ -3135,7 +3135,7 @@ function AnalyticsTab({ adminCardNo, scope }: { adminCardNo: string; scope?: { c
         <CardHeader>
           <div className="flex items-center gap-2">
             <TrendingUp className="h-5 w-5 text-indigo-600" />
-            <h2 className="text-lg font-semibold text-gray-900">Monthly Hires (Last 6 Months)</h2>
+            <h2 className="text-lg font-semibold text-gray-900">Monthly hires (last 6 months)</h2>
           </div>
         </CardHeader>
         <CardContent>
@@ -3161,7 +3161,7 @@ function AnalyticsTab({ adminCardNo, scope }: { adminCardNo: string; scope?: { c
       {/* Application Status Breakdown */}
       <Card>
         <CardHeader>
-          <h2 className="text-lg font-semibold text-gray-900">Application Breakdown</h2>
+          <h2 className="text-lg font-semibold text-gray-900">Application breakdown</h2>
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-3 gap-4">

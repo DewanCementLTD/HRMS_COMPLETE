@@ -324,7 +324,7 @@ function HrDetail({ h, id, onBack }: { h: Hr; id: number; onBack: () => void }) 
             <RecommendationsForm a={a} designations={lk.designations} courses={lk.courses}
               onSave={(body) => apprHrApi.recommendations(h, id, body).then(load)} />
           ) : <RecommendationsView a={a} showPay />}
-          {a.promotion_case && <p className="text-sm">Promotion evaluation: <b>{a.promotion_case.status_label}</b>{a.promotion_case.decision_band ? ` · ${a.promotion_case.decision_band}` : ""} — open it in the Promotions tab.</p>}
+          {a.promotion_case && <p className="text-sm">Promotion evaluation: <b>{a.promotion_case.status_label}</b>{a.promotion_case.decision_band ? ` · ${a.promotion_case.decision_band}` : ""} — open it in the promotions tab.</p>}
         </CardContent></Card>
       )}
 

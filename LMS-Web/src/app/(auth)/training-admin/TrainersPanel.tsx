@@ -168,7 +168,7 @@ export function TrainersPanel({ h }: { h: Hr }) {
               </div>
             )}
             {edit.f.trainer_type === "I" && (
-              <p className="text-xs text-gray-500 -mt-2">Internal trainers can also update their own details, rate and free slots from the Trainer Portal.</p>
+              <p className="text-xs text-gray-500 -mt-2">Internal trainers can also update their own details, rate and free slots from the trainer portal.</p>
             )}
             <div className="grid gap-3 sm:grid-cols-2">
               <Input label="Phone" value={edit.f.phone} onChange={(e) => set({ phone: e.target.value })} />
@@ -188,7 +188,7 @@ export function TrainersPanel({ h }: { h: Hr }) {
                 </div>
               )}
             </div>
-            <Input label="Expertise" placeholder="e.g. Leadership, Excel, Fire safety" value={edit.f.expertise} onChange={(e) => set({ expertise: e.target.value })} />
+            <Input label="Expertise" placeholder="e.g. Leadership, Excel, fire safety" value={edit.f.expertise} onChange={(e) => set({ expertise: e.target.value })} />
             <TextArea label="About the trainer" value={edit.f.bio} onChange={(v) => set({ bio: v })} rows={3} />
             <TextArea label="Qualifications & certifications" value={edit.f.qualifications} onChange={(v) => set({ qualifications: v })} rows={2} />
             <label className="inline-flex items-center gap-2 text-sm"><input type="checkbox" checked={edit.f.is_active} onChange={(e) => set({ is_active: e.target.checked })} />Active</label>
@@ -196,7 +196,7 @@ export function TrainersPanel({ h }: { h: Hr }) {
         </Modal>
       )}
       {slotsFor && (
-        <Modal size="sm" title={`Free slots — ${slotsFor.t.name}`} subtitle="Published by the trainer from the Trainer Portal" onClose={() => setSlotsFor(null)}>
+        <Modal size="sm" title={`Free slots — ${slotsFor.t.name}`} subtitle="Published by the trainer from the trainer portal" onClose={() => setSlotsFor(null)}>
           {!slotsFor.items ? <Spinner /> : slotsFor.items.length === 0 ? <Empty>No upcoming free slots.</Empty> : (
             <ul className="divide-y divide-gray-100">
               {slotsFor.items.map((s) => (

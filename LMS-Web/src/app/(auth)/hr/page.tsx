@@ -21,7 +21,7 @@ export default function HRAdminPage() {
       <div className="flex items-center justify-center min-h-[60vh]">
         <div className="text-center">
           <Users className="h-12 w-12 text-gray-300 mx-auto mb-4" />
-          <h2 className="text-xl font-semibold text-gray-900">Access Denied</h2>
+          <h2 className="text-xl font-semibold text-gray-900">Access denied</h2>
           <p className="text-gray-500 mt-2">You don't have HR admin privileges.</p>
         </div>
       </div>
@@ -36,7 +36,7 @@ export default function HRAdminPage() {
   return (
     <div className="animate-fade-in">
       <PageHeader
-        title="HR Administration"
+        title="HR administration"
         subtitle="Search and manage employee records"
       />
 
@@ -70,7 +70,7 @@ export default function HRAdminPage() {
         <CardHeader>
           <div className="flex items-center gap-2">
             <Users className="h-5 w-5 text-indigo-600" />
-            <h2 className="text-lg font-semibold text-gray-900">Employee Directory</h2>
+            <h2 className="text-lg font-semibold text-gray-900">Employee directory</h2>
             {employees.length > 0 && (
               <span className="text-sm text-gray-400">({employees.length} results)</span>
             )}
@@ -122,7 +122,7 @@ export default function HRAdminPage() {
                           </span>
                         ) : (
                           <span className="flex items-center gap-1 text-gray-400 text-sm">
-                            <UserX className="h-4 w-4" /> Not Registered
+                            <UserX className="h-4 w-4" /> Not registered
                           </span>
                         )}
                       </td>

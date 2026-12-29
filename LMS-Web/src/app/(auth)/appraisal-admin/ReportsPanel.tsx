@@ -13,14 +13,14 @@ import { ErrorBox, Empty } from "@/components/training/TrainingUi";
 import { CompanyPicker, ALL_COMPANIES } from "../reports/ReportFilterBar";
 
 const REPORTS: { id: string; label: string; desc: string; dept?: boolean; noCycle?: boolean }[] = [
-  { id: "employees", label: "Employee performance", desc: "Every task sheet of the cycle: self total, agreed Total \"A\", HOD grade, HR grade, final grade, sign-off", dept: true },
-  { id: "departments", label: "Department performance", desc: "Average, lowest and highest Total \"A\" per department, ranked" },
+  { id: "employees", label: "Employee performance", desc: "Every task sheet of the cycle: self total, agreed total \"A\", HOD grade, HR grade, final grade, sign-off", dept: true },
+  { id: "departments", label: "Department performance", desc: "Average, lowest and highest total \"A\" per department, ranked" },
   { id: "distribution", label: "Bell curve", desc: "Grade distribution against the company standard, with the HODs' grades", dept: true },
   { id: "promotion_cases", label: "Promotion evaluations", desc: "Eligibility, competency %, performance %, overall %, decision band and status" },
   { id: "promotions", label: "Promotion recommendations", desc: "Proposed designations and their status" },
   { id: "increments", label: "Increment summary", desc: "Recommended increments, new gross and status" },
-  { id: "top", label: "Top performers", desc: "Highest Total \"A\"" },
-  { id: "low", label: "Low performers", desc: "Lowest Total \"A\"" },
+  { id: "top", label: "Top performers", desc: "Highest total \"A\"" },
+  { id: "low", label: "Low performers", desc: "Lowest total \"A\"" },
   { id: "trend", label: "Performance trend", desc: "Each employee's grades across all completed cycles", dept: true, noCycle: true },
 ];
 

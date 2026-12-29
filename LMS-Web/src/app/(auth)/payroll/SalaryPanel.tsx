@@ -168,7 +168,7 @@ export function SalaryPanel({ adminCardNo, onViewPayRegister }: { adminCardNo: s
           beyond the request. */}
       {finalOpen && (
         <Modal
-          title="Run Final Payroll"
+          title="Run final payroll"
           subtitle={`${selected?.label ?? "This period"} — posting is permanent`}
           size="sm"
           onClose={() => { if (!finalizing) { setFinalOpen(false); setFinalPassword(""); setFinalError(null); } }}
@@ -215,7 +215,7 @@ export function SalaryPanel({ adminCardNo, onViewPayRegister }: { adminCardNo: s
           <span>{processMsg}</span>
           {onViewPayRegister && processedPeriod != null && (
             <Button size="sm" variant="secondary" onClick={() => onViewPayRegister(processedPeriod)}>
-              <FileSpreadsheet className="h-3.5 w-3.5 mr-1.5" /> View Pay Register
+              <FileSpreadsheet className="h-3.5 w-3.5 mr-1.5" /> View pay register
             </Button>
           )}
         </div>
@@ -226,17 +226,17 @@ export function SalaryPanel({ adminCardNo, onViewPayRegister }: { adminCardNo: s
         <CardContent className="py-4">
           <div className="flex flex-wrap items-center gap-3">
             <div>
-              <h3 className="font-semibold text-gray-900 flex items-center gap-2"><Cog className="h-4 w-4 text-indigo-600" /> Salary Process</h3>
+              <h3 className="font-semibold text-gray-900 flex items-center gap-2"><Cog className="h-4 w-4 text-indigo-600" /> Salary process</h3>
               <p className="text-xs text-gray-500 mt-0.5">
                 Builds the full salary breakdown for the open period.
               </p>
             </div>
             {openPeriod ? (
               <span className="inline-flex items-center gap-1.5 text-xs bg-emerald-50 text-emerald-700 border border-emerald-100 rounded-full px-2.5 py-1">
-                <CalendarRange className="h-3.5 w-3.5" /> Open Period: {openPeriod.label}
+                <CalendarRange className="h-3.5 w-3.5" /> Open period: {openPeriod.label}
               </span>
             ) : (
-              <span className="text-xs bg-amber-50 text-amber-700 border border-amber-100 rounded-full px-2.5 py-1">No open period — open one in Period Opening</span>
+              <span className="text-xs bg-amber-50 text-amber-700 border border-amber-100 rounded-full px-2.5 py-1">No open period — open one in period opening</span>
             )}
             {openPeriod && selected && !selected.is_open && (
               <span className="inline-flex items-center gap-1.5 text-xs bg-gray-100 text-gray-600 border border-gray-200 rounded-full px-2.5 py-1">
@@ -284,9 +284,9 @@ export function SalaryPanel({ adminCardNo, onViewPayRegister }: { adminCardNo: s
 
           {openPeriod && selected && !selected.is_open && (
             <p className="text-xs text-gray-500 mt-2">
-              Salary can only be processed for the open period. Switch the Processed Salary selector
+              Salary can only be processed for the open period. Switch the processed salary selector
               back to <span className="font-semibold">{openPeriod.label}</span>, or reopen{" "}
-              {selected.label} under Configuration → Period Opening.
+              {selected.label} under configuration → period opening.
             </p>
           )}
         </CardContent>
@@ -295,7 +295,7 @@ export function SalaryPanel({ adminCardNo, onViewPayRegister }: { adminCardNo: s
       <Card>
         <CardContent className="py-4">
           <div className="flex flex-wrap items-center gap-3 mb-4">
-            <h3 className="font-semibold text-gray-900 flex items-center gap-2"><FileText className="h-4 w-4 text-indigo-600" /> Processed Salary</h3>
+            <h3 className="font-semibold text-gray-900 flex items-center gap-2"><FileText className="h-4 w-4 text-indigo-600" /> Processed salary</h3>
             <div className="flex items-center gap-2">
               <select value={period ?? ""} onChange={(e) => setPeriod(Number(e.target.value))}
                 className="border border-gray-200 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300">
@@ -348,8 +348,8 @@ export function SalaryPanel({ adminCardNo, onViewPayRegister }: { adminCardNo: s
                 <thead className="bg-gray-50 text-gray-500 text-xs uppercase">
                   <tr>
                     <th className="px-3 py-2 text-left">Name</th><th className="px-3 py-2 text-left">Code</th>
-                    <th className="px-3 py-2 text-left">Department</th>{/* code = empcode */}<th className="px-3 py-2 text-right">Actual Gross</th>
-                    <th className="px-3 py-2 text-right">Earned Gross</th><th className="px-3 py-2 text-right">Total Earning</th>
+                    <th className="px-3 py-2 text-left">Department</th>{/* code = empcode */}<th className="px-3 py-2 text-right">Actual gross</th>
+                    <th className="px-3 py-2 text-right">Earned gross</th><th className="px-3 py-2 text-right">Total earning</th>
                     <th className="px-3 py-2 text-right">Deductions</th><th className="px-3 py-2 text-right">Net</th>
                     <th className="px-3 py-2 text-right">Payslip</th>
                   </tr>

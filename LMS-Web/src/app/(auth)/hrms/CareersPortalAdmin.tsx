@@ -87,8 +87,8 @@ export function CareersPortalSettings({ adminCardNo, compc, onClose, onSaved }: 
             </div>
           )}
           <p className="text-xs text-gray-500">
-            Only jobs that are <strong>Open</strong> and marked <strong>On careers portal</strong> in the Jobs list are shown publicly.
-            Applications arrive in the normal Applications list with the source label above.
+            Only jobs that are <strong>Open</strong> and marked <strong>On careers portal</strong> in the jobs list are shown publicly.
+            Applications arrive in the normal applications list with the source label above.
           </p>
         </div>
       )}

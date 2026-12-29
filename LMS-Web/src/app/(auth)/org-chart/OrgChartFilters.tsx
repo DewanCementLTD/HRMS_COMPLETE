@@ -44,7 +44,7 @@ export function OrgChartFilters({
       {isHrAdmin && companies.length > 0 && (
         <Field icon={Building2}>
           <select className={SELECT} value={activeCompany} onChange={(e) => onCompanyChange(e.target.value)}>
-            {companies.length > 1 && <option value={ALL_COMPANIES}>All Companies</option>}
+            {companies.length > 1 && <option value={ALL_COMPANIES}>All companies</option>}
             {companies.map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}
           </select>
         </Field>
@@ -52,7 +52,7 @@ export function OrgChartFilters({
       {isHrAdmin && activeCompany !== ALL_COMPANIES && (
         <Field icon={MapPin}>
           <select className={SELECT} value={activeBranch} onChange={(e) => onBranchChange(e.target.value)}>
-            <option value="">All Branches</option>
+            <option value="">All branches</option>
             {branches.map((b) => <option key={b.code} value={b.code}>{b.name}</option>)}
           </select>
         </Field>
@@ -60,7 +60,7 @@ export function OrgChartFilters({
       {departments.length > 1 && (
         <Field icon={Layers}>
           <select className={SELECT} value={selectedDept} onChange={(e) => onDeptChange(e.target.value)}>
-            <option value="">All Departments</option>
+            <option value="">All departments</option>
             {departments.map((d) => <option key={d.code} value={d.code}>{d.name}</option>)}
           </select>
         </Field>
@@ -80,7 +80,7 @@ export function OrgChartFilters({
       </Field>
 
       <Button className="ml-auto" onClick={onPrint} disabled={printDisabled}>
-        <Printer className="h-4 w-4 mr-2" /> Print Organogram
+        <Printer className="h-4 w-4 mr-2" /> Print organogram
       </Button>
     </div>
   );

@@ -39,15 +39,15 @@ export default function MyAppraisalPage() {
 
   return (
     <div className="animate-fade-in">
-      <PageHeader title="My Appraisal" subtitle="Employee Task Setting & Performance Appraisal — objectives, mid-year review and year-end result" />
+      <PageHeader title="My appraisal" subtitle="Employee task setting & performance appraisal — objectives, mid-year review and year-end result" />
       {!token ? <Card><SignInAgain /></Card> : open ? (
         <AppraisalDetail card={card} token={token} id={open} companyName={user.selected_company?.name} onBack={() => setOpen(null)} />
       ) : (
         <>
           <Tabs<Tab> value={tab} onChange={setTab} tabs={[
-            { id: "appraisals", label: "My Appraisals", icon: Target },
+            { id: "appraisals", label: "My appraisals", icon: Target },
             ...(cases.length ? [{ id: "promotion" as Tab, label: "Promotion evaluation", icon: Award, badge: cases.filter((c) => c.my_turn).length }] : []),
-            { id: "history", label: "History & Development", icon: TrendingUp },
+            { id: "history", label: "History & development", icon: TrendingUp },
           ]} />
           {tab === "appraisals" && <MyList card={card} token={token} onOpen={setOpen} />}
           {tab === "promotion" && <MyCases card={card} token={token} cases={cases} />}

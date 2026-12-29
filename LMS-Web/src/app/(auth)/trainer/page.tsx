@@ -47,14 +47,14 @@ export default function TrainerPortalPage() {
   useEffect(loadProfile, [loadProfile]);
 
   if (!user) return null;
-  if (!token) return <div className="animate-fade-in"><PageHeader title="Trainer Portal" /><Card><SignInAgain /></Card></div>;
+  if (!token) return <div className="animate-fade-in"><PageHeader title="Trainer portal" /><Card><SignInAgain /></Card></div>;
 
   return (
     <div className="animate-fade-in">
-      <PageHeader title="Trainer Portal" subtitle="Your training sessions, availability, tests and trainer profile" />
+      <PageHeader title="Trainer portal" subtitle="Your training sessions, availability, tests and trainer profile" />
       <ErrorBox error={error} />
       {!profile && !error ? <Spinner /> : profile && !profile.is_trainer ? (
-        <Card><Empty>You are not set up as a trainer. HR can add you as an internal trainer from Training → Trainers.</Empty></Card>
+        <Card><Empty>You are not set up as a trainer. HR can add you as an internal trainer from training → trainers.</Empty></Card>
       ) : profile?.trainer && (
         <>
           <div className="grid gap-4 grid-cols-2 lg:grid-cols-4 mb-5">
@@ -64,10 +64,10 @@ export default function TrainerPortalPage() {
             <Stat icon={Star} label="Trainer rating" value={profile.trainer.avg_rating != null ? `${profile.trainer.avg_rating} / 5` : "—"} />
           </div>
           <Tabs<Tab> value={tab} onChange={setTab} tabs={[
-            { id: "sessions", label: "My Sessions", icon: Presentation },
-            { id: "slots", label: "Free Slots", icon: CalendarDays },
+            { id: "sessions", label: "My sessions", icon: Presentation },
+            { id: "slots", label: "Free slots", icon: CalendarDays },
             { id: "tests", label: "Tests", icon: ListChecks },
-            { id: "profile", label: "Trainer Profile", icon: UserCircle2 },
+            { id: "profile", label: "Trainer profile", icon: UserCircle2 },
           ]} />
           {tab === "sessions" && <SessionsTab card={card} token={token} />}
           {tab === "slots" && <SlotsTab card={card} token={token} />}
@@ -415,7 +415,7 @@ function ProfileTab({ card, token, profile, onSaved }: Auth & { profile: Trainer
           <span className="font-semibold text-ink">{t.name}</span><span>· {t.empcode}</span>
           <Pill tone="blue">Internal trainer</Pill><Pill tone={t.is_free ? "green" : "gray"}>{rateText(t)}</Pill>
         </div>
-        <Input label="Expertise" placeholder="e.g. Excel, Leadership, Fire safety" value={f.expertise} onChange={(e) => setF({ ...f, expertise: e.target.value })} />
+        <Input label="Expertise" placeholder="e.g. Excel, leadership, fire safety" value={f.expertise} onChange={(e) => setF({ ...f, expertise: e.target.value })} />
         <TextArea label="About me (shown to HR)" value={f.bio} onChange={(v) => setF({ ...f, bio: v })} rows={4} placeholder="Experience, topics you train on, training style…" />
         <TextArea label="Qualifications & certifications" value={f.qualifications} onChange={(v) => setF({ ...f, qualifications: v })} rows={2} />
         <div className="grid gap-3 sm:grid-cols-2">

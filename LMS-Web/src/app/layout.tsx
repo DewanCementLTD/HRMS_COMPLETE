@@ -14,8 +14,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "LMS - Leave Management System",
-  description: "Enterprise Leave & Attendance Management System",
+  title: "LMS - leave management system",
+  description: "Enterprise leave & attendance management system",
 };
 
 export default function RootLayout({

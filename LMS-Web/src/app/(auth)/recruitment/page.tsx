@@ -109,7 +109,7 @@ export default function RecruitmentPage() {
       <div className="flex items-center justify-center min-h-[60vh]">
         <div className="text-center">
           <AlertCircle className="h-12 w-12 text-gray-300 mx-auto mb-4" />
-          <h2 className="text-xl font-semibold text-gray-900">Access Denied</h2>
+          <h2 className="text-xl font-semibold text-gray-900">Access denied</h2>
           <p className="text-gray-500 mt-2">You don&apos;t have HR admin privileges.</p>
         </div>
       </div>
@@ -138,10 +138,10 @@ export default function RecruitmentPage() {
   const monthlyHires = analytics?.monthly_hires ?? [];
 
   const kpis = [
-    { label: "Total Candidates",    value: analytics?.total_applications ?? 0, sub: "Across all jobs",    icon: Users,         bg: "bg-indigo-50",  ic: "text-indigo-600" },
-    { label: "New Candidates",      value: `+${analytics?.pending ?? 0}`,       sub: "Pending review",    icon: UserCheck,     bg: "bg-blue-50",    ic: "text-blue-600" },
-    { label: "Upcoming Interviews", value: scheduled.length,                    sub: "This week",         icon: CalendarCheck, bg: "bg-amber-50",   ic: "text-amber-600" },
-    { label: "Candidates Hired",    value: analytics?.hires_this_month ?? 0,    sub: "This month",        icon: CheckCircle,   bg: "bg-emerald-50", ic: "text-emerald-600" },
+    { label: "Total candidates",    value: analytics?.total_applications ?? 0, sub: "Across all jobs",    icon: Users,         bg: "bg-indigo-50",  ic: "text-indigo-600" },
+    { label: "New candidates",      value: `+${analytics?.pending ?? 0}`,       sub: "Pending review",    icon: UserCheck,     bg: "bg-blue-50",    ic: "text-blue-600" },
+    { label: "Upcoming interviews", value: scheduled.length,                    sub: "This week",         icon: CalendarCheck, bg: "bg-amber-50",   ic: "text-amber-600" },
+    { label: "Candidates hired",    value: analytics?.hires_this_month ?? 0,    sub: "This month",        icon: CheckCircle,   bg: "bg-emerald-50", ic: "text-emerald-600" },
   ];
 
   return (
@@ -231,7 +231,7 @@ export default function RecruitmentPage() {
               <CardContent className="py-4 px-4">
                 <div className="flex items-center justify-between mb-4">
                   <div>
-                    <p className="text-sm font-bold text-gray-900">Job Analysis</p>
+                    <p className="text-sm font-bold text-gray-900">Job analysis</p>
                     <p className="text-xs text-gray-400">Hires per month</p>
                   </div>
                   <div className="flex items-center gap-1.5 text-xs text-gray-500 bg-gray-50 border border-gray-100 rounded-lg px-3 py-1.5">
@@ -284,7 +284,7 @@ export default function RecruitmentPage() {
               <CardContent className="py-4 px-4">
                 <div className="flex items-center justify-between mb-3">
                   <p className="text-sm font-bold text-gray-900">Schedule</p>
-                  <button onClick={() => setView("manage")} className="text-[11px] text-indigo-600 font-semibold hover:underline">View All</button>
+                  <button onClick={() => setView("manage")} className="text-[11px] text-indigo-600 font-semibold hover:underline">View all</button>
                 </div>
                 {/* Mini week strip */}
                 <div className="flex justify-around mb-4">
@@ -402,7 +402,7 @@ export default function RecruitmentPage() {
                           {/* Legend */}
                           <div className="space-y-1 text-[11px]">
                             {[
-                              { label: "In Review", val: pending },
+                              { label: "In review", val: pending },
                               { label: "Interview", val: jobIvs },
                               { label: "Offered",   val: Math.max(job.filled_positions - hired, 0) },
                               { label: "Hired",     val: job.filled_positions },
@@ -438,8 +438,8 @@ export default function RecruitmentPage() {
             <Card>
               <CardContent className="py-4 px-4">
                 <div className="flex items-center justify-between mb-3">
-                  <p className="text-sm font-bold text-gray-900">Recently Applied</p>
-                  <button onClick={() => setView("manage")} className="text-[11px] text-indigo-600 font-semibold hover:underline">View All</button>
+                  <p className="text-sm font-bold text-gray-900">Recently applied</p>
+                  <button onClick={() => setView("manage")} className="text-[11px] text-indigo-600 font-semibold hover:underline">View all</button>
                 </div>
 
                 {search.trim() ? (
@@ -470,11 +470,11 @@ export default function RecruitmentPage() {
           {analytics && (
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
               {[
-                { label: "Open Jobs",          value: analytics.open_jobs,            color: "text-indigo-600" },
-                { label: "Total Applications", value: analytics.total_applications,   color: "text-blue-600" },
+                { label: "Open jobs",          value: analytics.open_jobs,            color: "text-indigo-600" },
+                { label: "Total applications", value: analytics.total_applications,   color: "text-blue-600" },
                 { label: "Shortlisted",        value: analytics.shortlisted,          color: "text-emerald-600" },
                 { label: "Interviews",         value: analytics.total_interviews,     color: "text-amber-600" },
-                { label: "Avg Time to Hire",   value: `${analytics.avg_time_to_hire_days ?? 0}d`, color: "text-violet-600" },
+                { label: "Avg time to hire",   value: `${analytics.avg_time_to_hire_days ?? 0}d`, color: "text-violet-600" },
                 { label: "Rejected",           value: analytics.rejected,             color: "text-red-500" },
               ].map(({ label, value, color }) => (
                 <Card key={label}>

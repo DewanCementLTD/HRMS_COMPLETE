@@ -12,9 +12,9 @@ import {
 import { mdApi, mapUrl, type DailyCompany, type DailyEmployee, type DailyReport, type MdFilters } from "@/services/marketDataService";
 
 const DETAILS = [
-  { key: "qty", label: "Qty Available" },
-  { key: "wholesale_price", label: "Wholesale Price" },
-  { key: "retail_price", label: "Retail Price" },
+  { key: "qty", label: "Qty available" },
+  { key: "wholesale_price", label: "Wholesale price" },
+  { key: "retail_price", label: "Retail price" },
 ] as const;
 
 const esc = (v: unknown) => String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -44,7 +44,7 @@ function DailyReportScreen() {
     if (!all.companies.length) return null;
     const head = companyHeading(f, lists, all.companies.map((c) => c.compc));
     return {
-      companyName: head.name, logoUrl: head.logo, title: "Market Visit Report", meta: filtersMeta(f, lists),
+      companyName: head.name, logoUrl: head.logo, title: "Market visit report", meta: filtersMeta(f, lists),
       columns: ["Date", "Company", "Employee code", "Employee", "Market", "Retailer", "Location (typed)", "Current location (GPS)",
         "Received", "Brand", "Other brand name", "Quantity", "Wholesale price", "Retail price", "Flags"],
       rows: csvRows(all),
@@ -55,7 +55,7 @@ function DailyReportScreen() {
   return (
     <div>
       <PageHeader
-        title="Daily Market Visit Report"
+        title="Daily market visit report"
         subtitle="Every submission of the day, retailers listed together per employee"
         actions={<MdExport screen="MD_DAILY_RPT" build={build} />}
       />
@@ -84,11 +84,11 @@ function EmployeeSheet({ co, e, date }: { co: DailyCompany; e: DailyEmployee; da
     <Card className="p-5 overflow-x-auto">
       <div className="text-center mb-3">
         <p className="text-lg font-bold text-ink">{co.name}{e.branch_name ? ` - ${e.branch_name}` : ""}</p>
-        <p className="text-sm font-semibold text-slate-600">Market Visit Report</p>
+        <p className="text-sm font-semibold text-slate-600">Market visit report</p>
       </div>
       <div className="flex flex-wrap justify-between gap-3 text-sm mb-3">
-        <span><b>Visiting Person:</b> {e.name ?? e.empcode} ({e.empcode})</span>
-        <span><b>Visiting Market:</b> {marketsOf(e)}</span>
+        <span><b>Visiting person:</b> {e.name ?? e.empcode} ({e.empcode})</span>
+        <span><b>Visiting market:</b> {marketsOf(e)}</span>
         <span><b>Date:</b> {date}</span>
         <span className="text-slate-500">{e.submissions} submission(s){co.unit ? ` · Qty in ${co.unit}` : ""}</span>
       </div>
@@ -96,7 +96,7 @@ function EmployeeSheet({ co, e, date }: { co: DailyCompany; e: DailyEmployee; da
         <thead>
           <tr>
             <th className={head} rowSpan={2}>S/#</th>
-            <th className={head} rowSpan={2}>Retailer&apos;s Info</th>
+            <th className={head} rowSpan={2}>Retailer&apos;s info</th>
             <th className={head} rowSpan={2}>Location (typed)</th>
             <th className={head} rowSpan={2}>Current location (GPS)</th>
             <th className={head} rowSpan={2}>Details</th>
@@ -150,7 +150,7 @@ function EmployeeSheet({ co, e, date }: { co: DailyCompany; e: DailyEmployee; da
         </tbody>
       </table>
       <div className="mt-4 text-sm space-y-2">
-        <p className="font-semibold">Market Feedback:</p>
+        <p className="font-semibold">Market feedback:</p>
         {e.feedback.length ? e.feedback.map((fb) => (
           <div key={fb.visit_id} className="border-b border-dashed border-slate-300 pb-1">
             {fb.market_name && <span className="text-slate-500">[{fb.market_name}] </span>}

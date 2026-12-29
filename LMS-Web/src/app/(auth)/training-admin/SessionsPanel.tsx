@@ -146,7 +146,7 @@ export function SessionsPanel({ h, openSessionId, onOpened }: { h: Hr; openSessi
                   <tr>
                     <th className="px-3 py-2 text-left">Session</th>
                     <th className="px-3 py-2 text-left">Dates</th>
-                    <th className="px-3 py-2 text-left">Trainer / Venue</th>
+                    <th className="px-3 py-2 text-left">Trainer / venue</th>
                     <th className="px-3 py-2 text-center">Seats</th>
                     <th className="px-3 py-2 text-right">Cost</th>
                     <th className="px-3 py-2 text-center">Status</th>
@@ -361,7 +361,7 @@ function SessionDetailModal({ h, sessionId, onClose }: { h: Hr; sessionId: numbe
           {tab === "feedback" && <FeedbackTab h={h} data={data} reload={load} />}
           {tab === "outline" && (
             <div className="space-y-2">
-              <p className="text-xs text-gray-500">{s.trainer_empcode ? "Written by the trainer from the Trainer Portal; HR can edit it too." : "External trainer — HR maintains the outline."} Participants see it in My Training.</p>
+              <p className="text-xs text-gray-500">{s.trainer_empcode ? "Written by the trainer from the Trainer Portal; HR can edit it too." : "External trainer — HR maintains the outline."} Participants see it in my training.</p>
               <OutlineEditor key={s.outline_updated_at ?? "none"} outline={s} readOnly={s.status === "CANCELLED"}
                 onSaveText={async (text) => { await hrApi.saveOutline(h, sessionId, text); await load(); }}
                 onUpload={async (f) => { await hrApi.uploadOutline(h, sessionId, f); await load(); }}
@@ -404,7 +404,7 @@ function ParticipantsTab({ h, data, reload }: { h: Hr; data: SessionDetail; relo
         {editable && <Button size="sm" className="ml-auto" disabled={s.seats_left <= 0} onClick={() => setAdding(true)}>
           <UserPlus className="h-4 w-4 mr-1" />Assign employees{s.seats_left <= 0 ? " (full)" : ""}</Button>}
       </div>
-      {data.participants.length === 0 ? <Empty>Nobody is booked yet. Book approved requests from the Requests tab, or assign employees directly.</Empty> : (
+      {data.participants.length === 0 ? <Empty>Nobody is booked yet. Book approved requests from the requests tab, or assign employees directly.</Empty> : (
         <div className="overflow-x-auto rounded-xl border border-gray-100">
           <table className="w-full text-sm">
             <thead className="bg-gray-50 text-gray-500 text-xs uppercase">

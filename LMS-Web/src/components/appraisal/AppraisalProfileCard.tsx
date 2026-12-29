@@ -29,7 +29,7 @@ export function AppraisalProfileCard({ card, token }: { card: string; token: str
           <Target className="h-5 w-5 text-indigo-600" />
           <h3 className="font-semibold text-ink">Performance appraisal</h3>
           <Link href="/appraisal" className="ml-auto inline-flex items-center gap-1 text-sm text-indigo-600 hover:underline">
-            Open My Appraisal<ArrowRight className="h-4 w-4" /></Link>
+            Open my appraisal<ArrowRight className="h-4 w-4" /></Link>
         </div>
       </CardHeader>
       <CardContent className="space-y-2 text-sm">

@@ -197,9 +197,9 @@ export function AttScreenHead({ type, columns, stickyId }: { type: AttFormat; co
   return (
     <>
       <th className={`${STH} w-14`}>Sr.#</th>
-      <th className={STH}>Card No</th>
-      <th className={`${STH} ${stickyId}`}>Emp No</th>
-      <th className={STH}>Emp Name</th>
+      <th className={STH}>Card no</th>
+      <th className={`${STH} ${stickyId}`}>Emp no</th>
+      <th className={STH}>Emp name</th>
       <th className={STH}>Designation</th>
       <th className={STH}>Department</th>
       {columns.map((d) => (
@@ -290,7 +290,7 @@ export function AttLegend({ type }: { type: AttFormat }) {
         </span>
       ))}
       {(type === "monthly-attendance" || type === "time-sheet") && (
-        <span>· <b style={DED_STYLE}>DED</b> = absent + ½ half days · <b style={EDAYS_STYLE}>E Days</b> = days − DED</span>
+        <span>· <b style={DED_STYLE}>DED</b> = absent + ½ half days · <b style={EDAYS_STYLE}>E days</b> = days − DED</span>
       )}
     </div>
   );
@@ -374,19 +374,19 @@ function GridSheet({ type, data, companyName, compc }: {
                 </colgroup>
                 <thead>
                   <tr>
-                    <th colSpan={5} className={`${PTH} text-[8px] font-serif`}>Employee Information</th>
+                    <th colSpan={5} className={`${PTH} text-[8px] font-serif`}>Employee information</th>
                     {days.map((d) => <th key={d.date} className={`${PTH} px-0`}>{d.date.slice(8, 10)}</th>)}
                     <th colSpan={summaryCols} className={`${PTH} text-[9px] font-serif`}>Summary</th>
                   </tr>
                   <tr>
                     <th className={`${PTH} px-0.5 font-serif`}>Sr. #</th>
-                    <th className={`${PTH} px-0.5 font-serif`}>Card No</th>
-                    <th className={`${PTH} px-0.5 font-serif`}>Emp No</th>
-                    <th className={`${PTH} px-0.5 font-serif`}>Emp Name</th>
+                    <th className={`${PTH} px-0.5 font-serif`}>Card no</th>
+                    <th className={`${PTH} px-0.5 font-serif`}>Emp no</th>
+                    <th className={`${PTH} px-0.5 font-serif`}>Emp name</th>
                     <th className={`${PTH} px-0.5 font-serif`}>Designation</th>
                     {days.map((d) => <th key={d.date} className={`${PTH} px-0 text-[8px]`}>{d.dow}</th>)}
                     <th className={`${PTH} px-0 font-serif`}>DED</th>
-                    {full && <th className={`${PTH} px-0 font-serif`}>E Days</th>}
+                    {full && <th className={`${PTH} px-0 font-serif`}>E days</th>}
                     <th className={`${PTH} px-0 font-serif`}>Remarks</th>
                   </tr>
                 </thead>
@@ -454,15 +454,15 @@ function LateTimesSheet({ data, companyName, compc }: { data: MonthlyAttendanceR
                 </colgroup>
                 <thead>
                   <tr>
-                    <th colSpan={5} className={`${PTH} text-[8px] font-serif`}>Employee Information</th>
+                    <th colSpan={5} className={`${PTH} text-[8px] font-serif`}>Employee information</th>
                     {days.map((d) => <th key={d.date} className={`${PTH} px-0 font-serif`}>{d.date.slice(8, 10)}</th>)}
                     <th className={PTH}></th>
                   </tr>
                   <tr>
                     <th className={`${PTH} px-0.5 font-serif`}>Sr. #</th>
-                    <th className={`${PTH} px-0.5 font-serif`}>Card No</th>
-                    <th className={`${PTH} px-0.5 font-serif`}>Emp No</th>
-                    <th className={`${PTH} px-0.5 font-serif`}>Emp Name</th>
+                    <th className={`${PTH} px-0.5 font-serif`}>Card no</th>
+                    <th className={`${PTH} px-0.5 font-serif`}>Emp no</th>
+                    <th className={`${PTH} px-0.5 font-serif`}>Emp name</th>
                     <th className={`${PTH} px-0.5 font-serif`}>Designation</th>
                     {days.map((d) => <th key={d.date} className={`${PTH} px-0 font-serif text-[8px]`}>{d.dow}</th>)}
                     <th className={`${PTH} px-0 font-serif`}>Late</th>
@@ -515,14 +515,14 @@ function LateArrivalSheet({ data, companyName }: { data: MonthlyAttendanceReport
         <div className="text-right text-[11px] pt-6 italic">Report run on: {runOn(data.meta?.generated_at)}</div>
       </div>
       <div className="text-[12px] font-bold mb-1.5">
-        From Date : {dmy(data.meta?.filters?.from_date)}&nbsp; and To Date :&nbsp; {dmy(data.meta?.filters?.to_date)}
+        From date : {dmy(data.meta?.filters?.from_date)}&nbsp; and to date :&nbsp; {dmy(data.meta?.filters?.to_date)}
       </div>
       <table className={`border-collapse ${B} text-[8px] leading-tight`} style={{ borderColor: "#1e3a8a" }}>
         <thead>
           <tr>
             <th className={`${PTH} px-1`}>Sno</th>
-            <th className={`${PTH} px-1`}>EMP No</th>
-            <th className={`${PTH} px-1 w-[110px]`}>Employee Name</th>
+            <th className={`${PTH} px-1`}>EMP no</th>
+            <th className={`${PTH} px-1 w-[110px]`}>Employee name</th>
             <th className={`${PTH} px-1 w-[60px]`}>Dept.</th>
             {cols.map((d) => <th key={d.date} className={`${PTH} px-1 w-[34px]`}>{Number(d.date.slice(8, 10))}</th>)}
             <th className={`${PTH} px-2`}>Total</th>
@@ -561,18 +561,18 @@ function TimeSheetSheet({ data, companyName }: { data: MonthlyAttendanceReport; 
           className={i < rows.length - 1 ? "mb-10 print:mb-0" : ""}>
           <div className="text-[18px] font-bold italic uppercase leading-tight">{r.company || companyName}</div>
           <div className="flex items-end justify-between">
-            <div className="text-[16px] font-bold italic">Time Sheet</div>
+            <div className="text-[16px] font-bold italic">Time sheet</div>
             <div className="text-[11px] pr-24">Report run on:&nbsp;&nbsp; {runOn(meta?.generated_at)}</div>
           </div>
           <div className="h-[6px] border border-black bg-gray-300 mt-1 mb-3" />
           <div className="border border-black rounded-[18px] px-8 py-2 mb-4 grid grid-cols-2 gap-x-8 text-[11px] font-bold leading-[1.9]">
             <div>Name :&nbsp; {nameOf(r).toUpperCase()}</div>
-            <div>Card No :&nbsp; {r.code}</div>
+            <div>Card no :&nbsp; {r.code}</div>
             <div>EMP # :&nbsp; {r.card_no}</div>
             <div>Cadre :&nbsp; {r.grade}</div>
-            <div>Date of Join :&nbsp; {dmy(r.doj)}</div>
+            <div>Date of join :&nbsp; {dmy(r.doj)}</div>
             <div>Designation :&nbsp; {r.designation.toUpperCase()}</div>
-            <div>From :&nbsp; {dmy(meta?.filters?.from_date)}&nbsp;&nbsp;&nbsp; To :&nbsp; {dmy(meta?.filters?.to_date)}</div>
+            <div>From :&nbsp; {dmy(meta?.filters?.from_date)}&nbsp;&nbsp;&nbsp; to :&nbsp; {dmy(meta?.filters?.to_date)}</div>
             <div>Department :&nbsp; {r.department.toUpperCase()}</div>
             <div>Type : {r.emp_type}</div>
             <div>Company :&nbsp; {(r.company || companyName).toUpperCase()}</div>
@@ -617,9 +617,9 @@ function TimeSheetSheet({ data, companyName }: { data: MonthlyAttendanceReport; 
           </table>
           <div className="mt-2 text-[10px] font-bold flex gap-6">
             <span>Late : {r.pl_days}</span>
-            <span>Half Days : {r.half_days}</span>
-            <span style={DED_STYLE}>Deduction Days : {r.ded_days}</span>
-            <span style={EDAYS_STYLE}>Earned Days : {r.e_days}</span>
+            <span>Half days : {r.half_days}</span>
+            <span style={DED_STYLE}>Deduction days : {r.ded_days}</span>
+            <span style={EDAYS_STYLE}>Earned days : {r.e_days}</span>
           </div>
         </div>
       ))}

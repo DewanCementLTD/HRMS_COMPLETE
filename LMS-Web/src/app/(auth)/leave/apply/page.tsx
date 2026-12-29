@@ -77,7 +77,7 @@ export default function ApplyLeavePage() {
   return (
     <div className="animate-fade-in">
       <PageHeader
-        title="Apply for Leave"
+        title="Apply for leave"
         subtitle="Submit a new leave request"
       />
 
@@ -86,7 +86,7 @@ export default function ApplyLeavePage() {
           <CardHeader>
             <div className="flex items-center gap-2">
               <CalendarPlus className="h-5 w-5 text-indigo-600" />
-              <h2 className="text-lg font-semibold text-gray-900">Leave Application Form</h2>
+              <h2 className="text-lg font-semibold text-gray-900">Leave application form</h2>
             </div>
           </CardHeader>
           <CardContent>
@@ -103,7 +103,7 @@ export default function ApplyLeavePage() {
 
             <form onSubmit={onSubmit} className="space-y-5">
               <Select
-                label="Leave Type"
+                label="Leave type"
                 options={leaveOptions}
                 value={leaveType}
                 onChange={(e) => setLeaveType(e.target.value)}
@@ -144,7 +144,7 @@ export default function ApplyLeavePage() {
                   />
                 ) : (
                   <Input
-                    label="To Date"
+                    label="To date"
                     type="date"
                     value={toDate}
                     onChange={(e) => setToDate(e.target.value)}
@@ -174,7 +174,7 @@ export default function ApplyLeavePage() {
                   Reset
                 </Button>
                 <Button type="submit" loading={submitting}>
-                  Submit Application
+                  Submit application
                 </Button>
               </div>
             </form>
@@ -184,7 +184,7 @@ export default function ApplyLeavePage() {
         {/* Live balances — same feed the status page uses. */}
         <Card>
           <CardHeader>
-            <h2 className="text-lg font-semibold text-gray-900">Leave Balances</h2>
+            <h2 className="text-lg font-semibold text-gray-900">Leave balances</h2>
           </CardHeader>
           <CardContent>
             {visibleBalances.length === 0 ? (

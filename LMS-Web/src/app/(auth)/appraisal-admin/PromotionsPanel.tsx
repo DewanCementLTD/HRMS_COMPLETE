@@ -47,7 +47,7 @@ export function PromotionsPanel({ h }: { h: Hr }) {
             <option value="">All</option>{(Object.keys(CASE_STATUS_LABEL) as CaseStatus[]).map((s) => <option key={s} value={s}>{CASE_STATUS_LABEL[s]}</option>)}
           </select></div>
         <p className="text-xs text-gray-500 ml-auto max-w-md">A case opens when HR finalises an appraisal whose HOD recommended a promotion. Flow: eligibility (HR) → employee self-assessment →
-          manager rating → history &amp; scorecard (HR) → recommendations (RM, HOD, HR Head) → HOD decision → CEO decision → Apply.</p>
+          manager rating → history &amp; scorecard (HR) → recommendations (RM, HOD, HR head) → HOD decision → CEO decision → apply.</p>
       </CardContent></Card>
       <ErrorBox error={error} />
       {!rows ? <Spinner /> : rows.length === 0 ? <Card><Empty>No promotion evaluations.</Empty></Card> : (

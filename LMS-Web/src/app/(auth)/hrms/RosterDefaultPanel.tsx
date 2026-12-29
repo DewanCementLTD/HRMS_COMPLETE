@@ -145,7 +145,7 @@ export function RosterDefaultPanel({
           {!current && (
             <p className="text-xs text-amber-600 mt-1">
               Not set for this branch yet — its roster currently uses the ERP default
-              (General shift, Sunday off).
+              (general shift, Sunday off).
             </p>
           )}
         </div>
@@ -165,7 +165,7 @@ export function RosterDefaultPanel({
             </select>
             {lov.length === 0 && (
               <p className="text-xs text-amber-600">
-                No shifts are configured for this branch — add them under Shifts first.
+                No shifts are configured for this branch — add them under shifts first.
               </p>
             )}
           </div>

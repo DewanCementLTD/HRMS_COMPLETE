@@ -191,11 +191,11 @@ export function AttendancePanel({ adminCardNo }: { adminCardNo: string }) {
     const meta = `From ${from} to ${to}`;
     if (mode === "summary") {
       printTablePdf({
-        companyName: company, title: "Attendance Summary", meta, landscape: true,
+        companyName: company, title: "Attendance summary", meta, landscape: true,
         columns: ["Empcode", "Name", "ATDT", "Department", "Designation",
           { header: "Present", align: "right" }, { header: "Absent", align: "right" },
-          { header: "Late", align: "right" }, { header: "Half Day", align: "right" },
-          { header: "Leave", align: "right" }, { header: "Total Days", align: "right" }],
+          { header: "Late", align: "right" }, { header: "Half day", align: "right" },
+          { header: "Leave", align: "right" }, { header: "Total days", align: "right" }],
         rows: filteredSummary.map((r) => [
           r.empcode, r.name ?? "", r.atdtcard ?? "", r.dept_name ?? "", r.designation ?? "",
           String(r.present_days), String(r.absent_days),
@@ -237,7 +237,7 @@ export function AttendancePanel({ adminCardNo }: { adminCardNo: string }) {
           </button>
           <button onClick={() => setMode("details")}
             className={`px-3 py-1.5 rounded-lg font-medium transition-all ${mode === "details" ? "bg-white text-indigo-700 shadow-sm" : "text-gray-500 hover:text-gray-800"}`}>
-            Daily Details
+            Daily details
           </button>
         </div>
       </div>
@@ -329,7 +329,7 @@ export function AttendancePanel({ adminCardNo }: { adminCardNo: string }) {
                 <th className="px-3 py-2 text-right">Present</th>
                 <th className="px-3 py-2 text-right">Absent</th>
                 <th className="px-3 py-2 text-right">Late</th>
-                <th className="px-3 py-2 text-right">Half Day</th>
+                <th className="px-3 py-2 text-right">Half day</th>
                 <th className="px-3 py-2 text-right">Leave</th>
                 <th className="px-3 py-2 text-right">Days</th>
               </tr>
@@ -368,9 +368,9 @@ export function AttendancePanel({ adminCardNo }: { adminCardNo: string }) {
                 <th className="px-3 py-2 text-left">Designation</th>
                 <th className="px-3 py-2 text-left">Card / ATDT</th>
                 <th className="px-3 py-2 text-left">Date</th>
-                <th className="px-3 py-2 text-left">Duty In</th>
-                <th className="px-3 py-2 text-left">Check In</th>
-                <th className="px-3 py-2 text-left">Check Out</th>
+                <th className="px-3 py-2 text-left">Duty in</th>
+                <th className="px-3 py-2 text-left">Check in</th>
+                <th className="px-3 py-2 text-left">Check out</th>
                 <th className="px-3 py-2 text-left">Status</th>
                 <th className="px-3 py-2 text-left">Remarks</th>
               </tr>

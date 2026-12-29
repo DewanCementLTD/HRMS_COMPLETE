@@ -68,7 +68,7 @@ export default function TrainingApprovalsPage() {
 
   return (
     <div className="animate-fade-in">
-      <PageHeader title="Training Approvals" subtitle="Approve your team's training requests and nominate team members"
+      <PageHeader title="Training approvals" subtitle="Approve your team's training requests and nominate team members"
         actions={token ? <Button variant="secondary" size="sm" onClick={load} disabled={loading}>
           <RefreshCw className={`h-4 w-4 mr-1 ${loading ? "animate-spin" : ""}`} /> Refresh</Button> : undefined} />
       {!token ? <Card><SignInAgain /></Card> : (
@@ -76,7 +76,7 @@ export default function TrainingApprovalsPage() {
           <Tabs<Tab> value={tab} onChange={setTab} tabs={[
             { id: "pending", label: "Waiting for me", icon: ClipboardCheck, badge: data?.pending },
             { id: "all", label: "All requests", icon: History },
-            { id: "team", label: "My Team", icon: Users },
+            { id: "team", label: "My team", icon: Users },
           ]} />
           <ErrorBox error={error} />
           {tab === "team" ? <TeamPanel card={card} token={token} onNominated={load} /> : (
@@ -246,7 +246,7 @@ function TeamPanel({ card, token, onNominated }: { card: string; token: string; 
             <table className="w-full text-sm">
               <thead className="text-xs uppercase text-gray-500"><tr>
                 <th className="py-1.5 text-left">Course</th><th className="text-left">Dates</th><th className="text-left">Result</th>
-                <th className="text-right">Attend.</th><th className="text-right">Pre / Post</th></tr></thead>
+                <th className="text-right">Attend.</th><th className="text-right">Pre / post</th></tr></thead>
               <tbody className="divide-y divide-gray-50">
                 {history.items.map((h, i) => (
                   <tr key={i}>

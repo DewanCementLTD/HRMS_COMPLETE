@@ -154,7 +154,7 @@ export function SignInAgain() {
   return (
     <div className="py-10 text-center">
       <p className="font-semibold text-ink">Please sign in again</p>
-      <p className="text-sm text-slate-500 mt-1">Your session is from an older login. Sign out and sign back in to use Training.</p>
+      <p className="text-sm text-slate-500 mt-1">Your session is from an older login. Sign out and sign back in to use training.</p>
     </div>
   );
 }

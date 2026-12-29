@@ -208,14 +208,14 @@ export function DutyRosterPanel({
     <div id="duty-roster-report" className="animate-fade-in rounded-2xl border border-gray-200 bg-white p-4 sm:p-5 shadow-sm text-gray-900">
       {/* Print-only title (the toolbar heading is hidden when printing) */}
       <div className="hidden print:block mb-2 border-b-2 border-gray-300 pb-2">
-        <h2 className="text-lg font-bold text-gray-900">Monthly Duty Roster{month ? ` — ${month}` : ""}</h2>
+        <h2 className="text-lg font-bold text-gray-900">Monthly duty roster{month ? ` — ${month}` : ""}</h2>
       </div>
 
       {/* Toolbar (hidden when printing) */}
       <div className="flex flex-wrap items-center justify-between gap-3 mb-4 print:hidden">
         <div className="flex items-center gap-2">
           <CalendarDays className="h-5 w-5 text-indigo-600" />
-          <h2 className="text-lg font-semibold text-gray-900">Monthly Duty Roster</h2>
+          <h2 className="text-lg font-semibold text-gray-900">Monthly duty roster</h2>
         </div>
         <div className="flex items-center gap-2">
           <select
@@ -228,7 +228,7 @@ export function DutyRosterPanel({
             {(data?.months ?? []).map((m) => <option key={m} value={m}>{m}</option>)}
           </select>
           <Button size="sm" onClick={openBulk} disabled={rows.length === 0}>
-            <CalendarRange className="h-4 w-4 mr-1.5" /> Change Shifts
+            <CalendarRange className="h-4 w-4 mr-1.5" /> Change shifts
           </Button>
           <Button variant="secondary" size="sm" onClick={() => window.print()} disabled={rows.length === 0}>
             <Printer className="h-4 w-4 mr-1.5" /> Print
@@ -243,7 +243,7 @@ export function DutyRosterPanel({
           this company and branch's own list. */}
       {bulkOpen && (
         <Modal
-          title="Change Shifts"
+          title="Change shifts"
           subtitle={`${emp.name} · ${emp.cardNo}`}
           size="md"
           onClose={() => setBulkOpen(false)}
@@ -383,7 +383,7 @@ export function DutyRosterPanel({
               </select>
               {lov.length === 0 && (
                 <p className="text-xs text-amber-600">
-                  No shifts are configured for this branch — add them in Setup → Shifts.
+                  No shifts are configured for this branch — add them in setup → shifts.
                 </p>
               )}
             </div>
@@ -393,7 +393,7 @@ export function DutyRosterPanel({
 
       {/* Employee header */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4 rounded-2xl border border-gray-200 bg-gray-50 p-4">
-        <Field label="Employee No" value={emp.cardNo} mono />
+        <Field label="Employee no" value={emp.cardNo} mono />
         <Field label="Name" value={emp.name} />
         <Field label="Designation" value={emp.designation} />
         <Field label="Department" value={emp.department} />
@@ -404,23 +404,23 @@ export function DutyRosterPanel({
         <table className="min-w-full text-sm bg-white">
           <thead>
             <tr className="bg-indigo-600 text-white">
-              <th rowSpan={2} className="px-3 py-2 text-left font-semibold border-r border-indigo-500">Roster Date</th>
+              <th rowSpan={2} className="px-3 py-2 text-left font-semibold border-r border-indigo-500">Roster date</th>
               <th rowSpan={2} className="px-2 py-2 text-center font-semibold border-r border-indigo-500">Shift</th>
-              <th rowSpan={2} className="px-3 py-2 text-left font-semibold border-r border-indigo-500">Day Name</th>
-              <th rowSpan={2} className="px-3 py-2 text-center font-semibold border-r border-indigo-500">Time In</th>
-              <th rowSpan={2} className="px-3 py-2 text-center font-semibold border-r border-indigo-500">Time Out</th>
-              <th colSpan={2} className="px-3 py-1.5 text-center font-semibold border-r border-indigo-500 border-b border-indigo-500">First Half</th>
-              <th colSpan={2} className="px-3 py-1.5 text-center font-semibold border-r border-indigo-500 border-b border-indigo-500">Second Half</th>
-              <th rowSpan={2} className="px-3 py-2 text-center font-semibold border-r border-indigo-500">Absent / Early Out</th>
+              <th rowSpan={2} className="px-3 py-2 text-left font-semibold border-r border-indigo-500">Day name</th>
+              <th rowSpan={2} className="px-3 py-2 text-center font-semibold border-r border-indigo-500">Time in</th>
+              <th rowSpan={2} className="px-3 py-2 text-center font-semibold border-r border-indigo-500">Time out</th>
+              <th colSpan={2} className="px-3 py-1.5 text-center font-semibold border-r border-indigo-500 border-b border-indigo-500">First half</th>
+              <th colSpan={2} className="px-3 py-1.5 text-center font-semibold border-r border-indigo-500 border-b border-indigo-500">Second half</th>
+              <th rowSpan={2} className="px-3 py-2 text-center font-semibold border-r border-indigo-500">Absent / early out</th>
               <th rowSpan={2} className="px-3 py-2 text-left font-semibold border-r border-indigo-500">Remarks</th>
-              <th rowSpan={2} className="px-3 py-2 text-left font-semibold border-r border-indigo-500">Updated By</th>
+              <th rowSpan={2} className="px-3 py-2 text-left font-semibold border-r border-indigo-500">Updated by</th>
               <th rowSpan={2} className="px-3 py-2 text-center font-semibold print:hidden">Action</th>
             </tr>
             <tr className="bg-indigo-600 text-white text-xs">
               <th className="px-2 py-1.5 text-center font-medium border-r border-indigo-500">Late</th>
-              <th className="px-2 py-1.5 text-center font-medium border-r border-indigo-500">Half Day</th>
+              <th className="px-2 py-1.5 text-center font-medium border-r border-indigo-500">Half day</th>
               <th className="px-2 py-1.5 text-center font-medium border-r border-indigo-500">Late</th>
-              <th className="px-2 py-1.5 text-center font-medium border-r border-indigo-500">Half Day</th>
+              <th className="px-2 py-1.5 text-center font-medium border-r border-indigo-500">Half day</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-100">

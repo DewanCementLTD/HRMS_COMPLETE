@@ -35,7 +35,7 @@ export default function LeaveStatusPage() {
   return (
     <div className="animate-fade-in">
       <PageHeader
-        title="Leave Status"
+        title="Leave status"
         subtitle="Track your leave applications"
         actions={
           <Button variant="secondary" size="sm" onClick={refresh}>
@@ -70,7 +70,7 @@ export default function LeaveStatusPage() {
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div className="flex items-center gap-2">
               <ClipboardList className="h-5 w-5 text-indigo-600" />
-              <h2 className="text-lg font-semibold text-gray-900">Leave Applications</h2>
+              <h2 className="text-lg font-semibold text-gray-900">Leave applications</h2>
               <span className="text-sm text-gray-400">({filtered.length})</span>
             </div>
             <div className="flex items-center gap-2">
@@ -80,7 +80,7 @@ export default function LeaveStatusPage() {
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
               >
-                <option value="ALL">All Status</option>
+                <option value="ALL">All status</option>
                 <option value="PENDING">Pending</option>
                 <option value="APPROVED">Approved</option>
                 <option value="REJECTED">Rejected</option>

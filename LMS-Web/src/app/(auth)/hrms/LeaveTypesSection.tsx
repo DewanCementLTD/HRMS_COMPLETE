@@ -113,7 +113,7 @@ export function LeaveTypesSection({
           </Button>
           <Button size="sm" onClick={() => setShowAdd((v) => !v)}>
             <Plus className="h-4 w-4 mr-1" />
-            Add New
+            Add new
           </Button>
         </div>
       </div>
@@ -326,7 +326,7 @@ export function LeaveTypesSection({
       <p className="text-xs text-gray-500 leading-relaxed">
         The standard types are shared by every company — editing or removing one here changes it
         for all companies, as every leave balance is built on them. A type added for this company is recorded and
-        reported against, but only Casual, Medical, Earned and Out-Door Duty carry a tracked
+        reported against, but only casual, medical, earned and out-door duty carry a tracked
         balance that employees can apply against; extending that is a database change to
         ALL_LEAVE_BAL_V, not a setting on this screen.
       </p>

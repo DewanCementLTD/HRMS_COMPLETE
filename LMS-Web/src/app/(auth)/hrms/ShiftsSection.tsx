@@ -17,16 +17,16 @@ const GROUPS: { title: string; fields: FieldDef[] }[] = [
   {
     title: "Main timing",
     fields: [
-      { key: "time_from", label: "Time From", type: "time" },
-      { key: "time_to", label: "Time To", type: "time" },
-      { key: "overtime_start_time", label: "Overtime Start", type: "time" },
-      { key: "allow_in_time", label: "Allow-In Time", type: "time" },
-      { key: "late_start_tm", label: "Late Start", type: "time" },
-      { key: "late_end_tm", label: "Late End", type: "time" },
-      { key: "half_day_tm", label: "Half-Day Start", type: "time" },
-      { key: "half_day_end_tm", label: "Half-Day End", type: "time" },
-      { key: "duty_hrs", label: "Duty Hours", type: "number" },
-      { key: "day_name", label: "Day Name", type: "text" },
+      { key: "time_from", label: "Time from", type: "time" },
+      { key: "time_to", label: "Time to", type: "time" },
+      { key: "overtime_start_time", label: "Overtime start", type: "time" },
+      { key: "allow_in_time", label: "Allow-in time", type: "time" },
+      { key: "late_start_tm", label: "Late start", type: "time" },
+      { key: "late_end_tm", label: "Late end", type: "time" },
+      { key: "half_day_tm", label: "Half-day start", type: "time" },
+      { key: "half_day_end_tm", label: "Half-day end", type: "time" },
+      { key: "duty_hrs", label: "Duty hours", type: "number" },
+      { key: "day_name", label: "Day name", type: "text" },
     ],
   },
   {
@@ -41,17 +41,17 @@ const GROUPS: { title: string; fields: FieldDef[] }[] = [
   {
     title: "Late sitting",
     fields: [
-      { key: "late_sit_tm", label: "Late Sit", type: "time" },
-      { key: "late_sit_allow_tm", label: "Late Sit Allow", type: "time" },
+      { key: "late_sit_tm", label: "Late sit", type: "time" },
+      { key: "late_sit_allow_tm", label: "Late sit allow", type: "time" },
     ],
   },
   {
     title: "Early out",
     fields: [
-      { key: "early_out_late_start", label: "Late — Start", type: "time" },
-      { key: "early_out_late_end", label: "Late — End", type: "time" },
-      { key: "early_out_hday_start", label: "Half-Day — Start", type: "time" },
-      { key: "early_out_hday_end", label: "Half-Day — End", type: "time" },
+      { key: "early_out_late_start", label: "Late — start", type: "time" },
+      { key: "early_out_late_end", label: "Late — end", type: "time" },
+      { key: "early_out_hday_start", label: "Half-day — start", type: "time" },
+      { key: "early_out_hday_end", label: "Half-day — end", type: "time" },
     ],
   },
 ];
@@ -135,7 +135,7 @@ function ShiftModal({
           <div className="flex items-center gap-2">
             <Clock className="h-5 w-5 text-indigo-500" />
             <h3 className="text-base font-semibold text-gray-900">
-              {isEdit ? `Edit Shift — ${editing?.shift}` : "Add Shift"}
+              {isEdit ? `Edit shift — ${editing?.shift}` : "Add Shift"}
             </h3>
           </div>
           <button onClick={onClose} className="p-1 text-gray-400 hover:text-gray-600">
@@ -147,7 +147,7 @@ function ShiftModal({
           {/* Shift code (LOV) + description */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-gray-600 mb-1">Shift Code *</label>
+              <label className="block text-xs font-semibold text-gray-600 mb-1">Shift code *</label>
               <select
                 value={form.shift}
                 onChange={(e) => onPickShift(e.target.value)}
@@ -255,7 +255,7 @@ export function ShiftsSection({
           </Button>
           <Button size="sm" onClick={() => setModal({ editing: null })} disabled={!compc}>
             <Plus className="h-4 w-4 mr-1" />
-            Add Shift
+            Add shift
           </Button>
         </div>
       </div>

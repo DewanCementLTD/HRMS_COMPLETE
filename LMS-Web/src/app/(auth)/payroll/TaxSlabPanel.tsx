@@ -102,7 +102,7 @@ export function TaxSlabPanel({ adminCardNo }: { adminCardNo: string }) {
       <Card>
         <CardContent className="py-4">
           <div className="flex items-center justify-between mb-3">
-            <h3 className="font-semibold text-gray-900 flex items-center gap-2"><Percent className="h-4 w-4 text-indigo-600" /> Tax Slabs (by financial year)</h3>
+            <h3 className="font-semibold text-gray-900 flex items-center gap-2"><Percent className="h-4 w-4 text-indigo-600" /> Tax slabs (by financial year)</h3>
             <div className="flex gap-2">
               <Button variant="secondary" size="sm" onClick={loadMasters} disabled={loading}><RefreshCw className={`h-4 w-4 mr-1 ${loading ? "animate-spin" : ""}`} /> Refresh</Button>
               <Button size="sm" onClick={() => setShowAddMaster((v) => !v)}><Plus className="h-4 w-4 mr-1" /> Add</Button>
@@ -110,7 +110,7 @@ export function TaxSlabPanel({ adminCardNo }: { adminCardNo: string }) {
           </div>
           {showAddMaster && (
             <div className="flex flex-wrap gap-3 items-end mb-4 p-3 bg-indigo-50/50 rounded-xl">
-              <div className="flex-1 min-w-[16rem]"><Input label="Description" value={mForm.tax_desc} onChange={(e) => setMForm((f) => ({ ...f, tax_desc: e.target.value }))} placeholder="e.g. Tax Slab July 2025 - June 2026" /></div>
+              <div className="flex-1 min-w-[16rem]"><Input label="Description" value={mForm.tax_desc} onChange={(e) => setMForm((f) => ({ ...f, tax_desc: e.target.value }))} placeholder="e.g. Tax slab July 2025 - June 2026" /></div>
               <Input label="FYear code" value={mForm.fyear} onChange={(e) => setMForm((f) => ({ ...f, fyear: e.target.value }))} placeholder="e.g. 2025" />
               <Button size="sm" onClick={saveMaster} disabled={saving}>{saving ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : null} Save</Button>
             </div>
@@ -149,21 +149,21 @@ export function TaxSlabPanel({ adminCardNo }: { adminCardNo: string }) {
       <Card>
         <CardContent className="py-4">
           <div className="flex items-center justify-between mb-3">
-            <h3 className="font-semibold text-gray-900">Slab Details</h3>
-            {selected != null && <Button size="sm" onClick={() => setShowAddSlab((v) => !v)}><Plus className="h-4 w-4 mr-1" /> Add Slab</Button>}
+            <h3 className="font-semibold text-gray-900">Slab details</h3>
+            {selected != null && <Button size="sm" onClick={() => setShowAddSlab((v) => !v)}><Plus className="h-4 w-4 mr-1" /> Add slab</Button>}
           </div>
           {showAddSlab && selected != null && (
             <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 items-end mb-4 p-3 bg-indigo-50/50 rounded-xl">
-              <Input label="Slab From" amount value={sForm.slab_from} onChange={(e) => setSForm((f) => ({ ...f, slab_from: e.target.value }))} />
-              <Input label="Slab To" amount value={sForm.slab_to} onChange={(e) => setSForm((f) => ({ ...f, slab_to: e.target.value }))} />
+              <Input label="Slab from" amount value={sForm.slab_from} onChange={(e) => setSForm((f) => ({ ...f, slab_from: e.target.value }))} />
+              <Input label="Slab to" amount value={sForm.slab_to} onChange={(e) => setSForm((f) => ({ ...f, slab_to: e.target.value }))} />
               <Input label="Rate %" type="number" value={sForm.slab_rate} onChange={(e) => setSForm((f) => ({ ...f, slab_rate: e.target.value }))} />
-              <Input label="Fixed Tax" amount value={sForm.fixed_tax} onChange={(e) => setSForm((f) => ({ ...f, fixed_tax: e.target.value }))} />
+              <Input label="Fixed tax" amount value={sForm.fixed_tax} onChange={(e) => setSForm((f) => ({ ...f, fixed_tax: e.target.value }))} />
               <Input label="Deduction" amount value={sForm.slab_ded} onChange={(e) => setSForm((f) => ({ ...f, slab_ded: e.target.value }))} />
-              <Input label="Date From" type="date" value={sForm.date_from} onChange={(e) => setSForm((f) => ({ ...f, date_from: e.target.value }))} />
+              <Input label="Date from" type="date" value={sForm.date_from} onChange={(e) => setSForm((f) => ({ ...f, date_from: e.target.value }))} />
               <div className="flex gap-2 items-end">
-                <Input label="Date To" type="date" value={sForm.date_to} onChange={(e) => setSForm((f) => ({ ...f, date_to: e.target.value }))} />
+                <Input label="Date to" type="date" value={sForm.date_to} onChange={(e) => setSForm((f) => ({ ...f, date_to: e.target.value }))} />
               </div>
-              <div className="col-span-2 sm:col-span-4 lg:col-span-7"><Button size="sm" onClick={saveSlab} disabled={saving}>{saving ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : null} Save Slab</Button></div>
+              <div className="col-span-2 sm:col-span-4 lg:col-span-7"><Button size="sm" onClick={saveSlab} disabled={saving}>{saving ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : null} Save slab</Button></div>
             </div>
           )}
           {selected == null ? (
@@ -172,7 +172,7 @@ export function TaxSlabPanel({ adminCardNo }: { adminCardNo: string }) {
             <div className="overflow-x-auto rounded-xl border border-gray-100">
               <table className="w-full text-sm">
                 <thead className="bg-gray-50 text-gray-500 text-xs uppercase">
-                  <tr><th className="px-3 py-2 text-left">Sr</th><th className="px-3 py-2 text-right">From</th><th className="px-3 py-2 text-right">To</th><th className="px-3 py-2 text-right">Rate %</th><th className="px-3 py-2 text-right">Fixed Tax</th><th className="px-3 py-2 text-right">Deduction</th><th className="px-3 py-2 text-left">Date From</th><th className="px-3 py-2 text-left">Date To</th><th className="px-3 py-2 text-right"></th></tr>
+                  <tr><th className="px-3 py-2 text-left">Sr</th><th className="px-3 py-2 text-right">From</th><th className="px-3 py-2 text-right">To</th><th className="px-3 py-2 text-right">Rate %</th><th className="px-3 py-2 text-right">Fixed tax</th><th className="px-3 py-2 text-right">Deduction</th><th className="px-3 py-2 text-left">Date from</th><th className="px-3 py-2 text-left">Date to</th><th className="px-3 py-2 text-right"></th></tr>
                 </thead>
                 <tbody className="divide-y divide-gray-100">
                   {details.length === 0 ? (

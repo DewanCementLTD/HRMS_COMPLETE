@@ -173,7 +173,7 @@ export function ReportPrintSheet({
         </div>
         <div className="flex items-center gap-2">
           <Button size="sm" onClick={() => window.print()} className="bg-blue-600 hover:bg-blue-700 text-white gap-2">
-            <Printer className="h-4 w-4" /> Print / Save as PDF
+            <Printer className="h-4 w-4" /> Print / save as PDF
           </Button>
           <Button size="sm" variant="ghost" onClick={onClose} className="text-gray-300 hover:text-white">
             <X className="h-5 w-5" />
@@ -296,7 +296,7 @@ function AbsentSuppSheet({ data, companyName, compc, meta, badges }: {
   return (
     <>
       <StandardHeader
-        title="Employee Absent and Supplimentary Days Report"
+        title="Employee absent and supplimentary days report"
         {...{ companyName, compc, meta, badges }}
       />
       <table className="w-full border-collapse border border-black text-[11px]">
@@ -304,8 +304,8 @@ function AbsentSuppSheet({ data, companyName, compc, meta, badges }: {
           <tr className="bg-gray-100">
             <th className={`${TH} w-12`}>Sr.#</th>
             <th className={`${TH} w-20`}>Code</th>
-            <th className={`${TH} w-20`}>Card No</th>
-            <th className={TH}>Employee Name</th>
+            <th className={`${TH} w-20`}>Card no</th>
+            <th className={TH}>Employee name</th>
             <th className={TH}>Designation</th>
             <th className={`${TH} w-20`}>Absent</th>
             <th className={`${TH} w-20`}>S.Days</th>
@@ -361,8 +361,8 @@ function PivotSheet({ data, title, companyName, compc, meta, badges }: {
         <thead>
           <tr>
             <th className={`${TH} bg-cyan-50 w-16`}>Code</th>
-            <th className={`${TH} bg-cyan-50 w-16`}>Card No</th>
-            <th className={`${TH} bg-cyan-50 text-left`}>Employee Name</th>
+            <th className={`${TH} bg-cyan-50 w-16`}>Card no</th>
+            <th className={`${TH} bg-cyan-50 text-left`}>Employee name</th>
             {ot && <th className={`${TH} bg-orange-100 whitespace-nowrap`}>OT HOURS</th>}
             {cols.map((c) => (
               <th key={c} className={`${TH} bg-cyan-100 whitespace-nowrap`}>{c}</th>
@@ -392,7 +392,7 @@ function PivotSheet({ data, title, companyName, compc, meta, badges }: {
           )}
           {rows.length > 0 && (
             <tr className="bg-gray-100 font-bold">
-              <td className={TD} colSpan={3}>Grand Total</td>
+              <td className={TD} colSpan={3}>Grand total</td>
               {ot && (
                 <td className={`${TD} text-center font-mono bg-orange-100`}>
                   {n0(rows.reduce((t, r) => t + (r.ot_hours || 0), 0))}
@@ -430,7 +430,7 @@ function MonthWiseSheet({ data, companyName, compc, meta }: {
             <CompanyLogo compc={compc} className="h-7 max-w-[70px]" />
             <h1 className="text-lg font-bold text-blue-700">{companyName}</h1>
           </div>
-          <h2 className="text-sm font-bold text-red-700 mt-0.5">Month Wise Deduction Report</h2>
+          <h2 className="text-sm font-bold text-red-700 mt-0.5">Month wise deduction report</h2>
           {p.length > 0 && (
             <div className="text-[11px] font-bold text-black">From {p[0]} to {p[p.length - 1]}</div>
           )}
@@ -444,7 +444,7 @@ function MonthWiseSheet({ data, companyName, compc, meta }: {
             Department :- {meta?.filters?.department ? String(meta.filters.department) : "A L L"}
           </div>
           <div className="border-b border-gray-400 pb-0.5">
-            Report Type :- {meta?.filters?.deduction ? String(meta.filters.deduction) : ""} (Recovery)
+            Report type :- {meta?.filters?.deduction ? String(meta.filters.deduction) : ""} (Recovery)
           </div>
         </div>
         <div className="text-right text-[10px] whitespace-nowrap">
@@ -457,8 +457,8 @@ function MonthWiseSheet({ data, companyName, compc, meta }: {
         <thead>
           <tr className="bg-cyan-100">
             <th className={`${TH} w-16`}>Code</th>
-            <th className={`${TH} w-16`}>Card No</th>
-            <th className={`${TH} text-left`}>Employee Name</th>
+            <th className={`${TH} w-16`}>Card no</th>
+            <th className={`${TH} text-left`}>Employee name</th>
             {cols.map((c) => <th key={c} className={`${TH} whitespace-nowrap`}>{c}</th>)}
             <th className={TH}>Total</th>
           </tr>
@@ -478,7 +478,7 @@ function MonthWiseSheet({ data, companyName, compc, meta }: {
           )}
           {rows.length > 0 && (
             <tr className="bg-gray-100 font-bold">
-              <td className={TD} colSpan={3}>Grand Total</td>
+              <td className={TD} colSpan={3}>Grand total</td>
               {cols.map((c) => <td key={c} className={`${TD} text-right font-mono`}>{n0(data.column_totals?.[c])}</td>)}
               <td className={`${TD} text-right font-mono`}>{n0(data.grand_total)}</td>
             </tr>
@@ -509,7 +509,7 @@ function ReconSheet({ data, title, companyName, meta }: {
         </div>
         <h2 className="text-sm font-bold text-black">{title}</h2>
         <div className="text-[11px] font-bold underline mt-1">
-          For the Month Of {from.toUpperCase()} And {to.toUpperCase()}
+          For the month of {from.toUpperCase()} And {to.toUpperCase()}
         </div>
         <div className="text-right text-[10px] mt-1">
           Report run on:&nbsp;&nbsp;&nbsp;{longStamp(meta?.generated_at)}
@@ -524,8 +524,8 @@ function ReconSheet({ data, title, companyName, meta }: {
             </tr>
             <tr>
               <th className={`${TH} w-16`}>Code</th>
-              <th className={`${TH} w-16`}>Card No</th>
-              <th className={`${TH} text-left`}>Employee Name</th>
+              <th className={`${TH} w-16`}>Card no</th>
+              <th className={`${TH} text-left`}>Employee name</th>
               <th className={`${TH} w-28`}>{from.toUpperCase()}</th>
               <th className={`${TH} w-28`}>{to.toUpperCase()}</th>
               <th className={`${TH} w-24`}>Variance</th>
@@ -543,7 +543,7 @@ function ReconSheet({ data, title, companyName, meta }: {
               </tr>
             ))}
             <tr className="font-bold text-blue-700">
-              <td className={TD} colSpan={3}>Total Of {g.descr}</td>
+              <td className={TD} colSpan={3}>Total of {g.descr}</td>
               <td className={`${TD} text-right font-mono`}>{n0(g.totals.from_amount)}</td>
               <td className={`${TD} text-right font-mono`}>{n0(g.totals.to_amount)}</td>
               <td className={`${TD} text-right font-mono`}>{n0(g.totals.variance)}</td>
@@ -570,7 +570,7 @@ function BankAdviceSheet({ data, companyName, compc, meta }: {
     <>
       <div className="relative mb-4 min-h-[70px]">
         <div className="absolute left-6 top-0 text-[11px] font-bold leading-snug">
-          <div className="text-red-700">{grp ? `Designation Group ${grp}` : "ALL Designations"}</div>
+          <div className="text-red-700">{grp ? `Designation group ${grp}` : "ALL Designations"}</div>
           <div className="text-green-700 text-center">{scopeLabel(meta?.unit_name, companyName)}</div>
         </div>
         <div className="absolute right-0 top-0 text-[10px]">{stamp(meta?.generated_at)}</div>
@@ -579,7 +579,7 @@ function BankAdviceSheet({ data, companyName, compc, meta }: {
             <CompanyLogo compc={compc} className="h-7 max-w-[70px]" />
             <h1 className="text-xl font-bold text-blue-700">{companyName}</h1>
           </div>
-          <h2 className="text-sm font-bold text-red-700 mt-0.5">Bank Advice</h2>
+          <h2 className="text-sm font-bold text-red-700 mt-0.5">Bank advice</h2>
           {periodLine(meta) && <div className="text-[11px] font-bold mt-0.5">{periodLine(meta)}</div>}
         </div>
       </div>
@@ -595,10 +595,10 @@ function BankAdviceSheet({ data, companyName, compc, meta }: {
             <tr>
               <th className={`${TH} w-12`}>SR.#</th>
               <th className={`${TH} w-20`}>Code</th>
-              <th className={`${TH} w-20`}>Card No</th>
-              <th className={TH}>Employee Name</th>
-              <th className={TH}>Account Number</th>
-              <th className={`${TH} w-32`}>Salary Payable</th>
+              <th className={`${TH} w-20`}>Card no</th>
+              <th className={TH}>Employee name</th>
+              <th className={TH}>Account number</th>
+              <th className={`${TH} w-32`}>Salary payable</th>
             </tr>
           </thead>
           <tbody>
@@ -623,7 +623,7 @@ function BankAdviceSheet({ data, companyName, compc, meta }: {
 
       <div className="mt-16 ml-8">
         <div className="border-t border-black w-56" />
-        <div className="font-bold text-sm mt-1">Authorizg Signatory</div>
+        <div className="font-bold text-sm mt-1">Authorizg signatory</div>
       </div>
     </>
   );
@@ -661,7 +661,7 @@ function ActiveEmployeesSheet({ data, companyName, compc, meta, badges }: {
             <CompanyLogo compc={compc} className="h-7 max-w-[70px]" />
             <h1 className="text-lg font-bold text-blue-700">{companyName}</h1>
           </div>
-          <h2 className="text-sm font-bold text-red-700 mt-0.5">{label} Employee Detail Report</h2>
+          <h2 className="text-sm font-bold text-red-700 mt-0.5">{label} Employee detail report</h2>
         </div>
       </div>
 
@@ -726,11 +726,11 @@ function PfDetailSheet({ data, companyName, compc }: {
           <CompanyLogo compc={compc} className="h-8 max-w-[80px]" />
           <h1 className="text-xl font-bold text-blue-700">{companyName}</h1>
         </div>
-        <h2 className="text-sm font-bold text-red-700 underline mt-1">P.F Detail Report</h2>
+        <h2 className="text-sm font-bold text-red-700 underline mt-1">P.F detail report</h2>
         <div className="grid grid-cols-2 gap-x-8 mt-2 text-[11px] font-bold">
-          <div>Employee Code / Name :- {h?.code}{h?.name ? ` - ${h.name}` : ""}{h?.card_no ? ` (Card No ${h.card_no})` : ""}</div>
+          <div>Employee code / name :- {h?.code}{h?.name ? ` - ${h.name}` : ""}{h?.card_no ? ` (Card No ${h.card_no})` : ""}</div>
           <div>Department :- {h?.department}</div>
-          <div className="pl-8">Unit Name :- {h?.unit}</div>
+          <div className="pl-8">Unit name :- {h?.unit}</div>
           <div>Designation :- {h?.designation}</div>
         </div>
       </div>
@@ -804,8 +804,8 @@ function PfDetailSheet({ data, companyName, compc }: {
       <table className="border-collapse text-[12px] w-[380px]">
         <thead>
           <tr className="bg-gray-200">
-            <th className="border border-gray-500 px-2 py-1.5 font-bold text-center">P.W Date</th>
-            <th className="border border-gray-500 px-2 py-1.5 font-bold text-center">P.W Amount</th>
+            <th className="border border-gray-500 px-2 py-1.5 font-bold text-center">P.W date</th>
+            <th className="border border-gray-500 px-2 py-1.5 font-bold text-center">P.W amount</th>
           </tr>
         </thead>
         <tbody>
@@ -898,12 +898,12 @@ function LateSheet({ data, companyName, compc, meta, badges }: {
           <tr className="bg-gray-100">
             <th className={`${TH} w-10`}>Sr.#</th>
             <th className={`${TH} w-20`}>Code</th>
-            <th className={`${TH} w-16`}>Card No</th>
-            <th className={TH}>Employee Name</th>
+            <th className={`${TH} w-16`}>Card no</th>
+            <th className={TH}>Employee name</th>
             <th className={TH}>Department</th>
-            <th className={`${TH} w-12`}>Late Days</th>
-            <th className={`${TH} w-14`}>Late Time</th>
-            <th className={`${TH} w-12`}>Early Out</th>
+            <th className={`${TH} w-12`}>Late days</th>
+            <th className={`${TH} w-14`}>Late time</th>
+            <th className={`${TH} w-12`}>Early out</th>
             <th className={TH}>Dates (in time, late by)</th>
           </tr>
         </thead>
@@ -1009,7 +1009,7 @@ function StaffStrengthSheet({ data, companyName, compc }: {
             <th className={H} rowSpan={2}>Department</th>
             {locs.map((l) => <th key={l.key} className={H} colSpan={4}>{l.name}</th>)}
             <th className={H} rowSpan={2}>Total<br />Strength</th>
-            <th className={H} rowSpan={2}>Total Gross<br />Salary</th>
+            <th className={H} rowSpan={2}>Total gross<br />Salary</th>
           </tr>
           <tr>
             {locs.map((l) => (

@@ -119,7 +119,7 @@ export function PfOverviewPanel({ adminCardNo, onOpenMembers }: { adminCardNo: s
 
       <p className="text-[11px] text-slate-400">
         Figures come from opening balances (HR_PF_BALANCES), PF deductions in finalised salaries, and PF
-        loans / withdrawals entered in Payroll → Loans. Employer contribution, profit and investments are not
+        loans / withdrawals entered in payroll → loans. Employer contribution, profit and investments are not
         recorded in the system yet.
       </p>
     </div>

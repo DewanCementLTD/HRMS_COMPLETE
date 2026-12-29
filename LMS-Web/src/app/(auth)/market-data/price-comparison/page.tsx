@@ -25,7 +25,7 @@ const columns: Col<PriceCmpRow>[] = [
 export default function PriceComparisonPage() {
   return (
     <MdGate screen="MD_PRICE_CMP">
-      <SimpleReport screen="MD_PRICE_CMP" title="Price Comparison" subtitle="Our price against each competitor, by market and date (averages ignore blanks)"
+      <SimpleReport screen="MD_PRICE_CMP" title="Price comparison" subtitle="Our price against each competitor, by market and date (averages ignore blanks)"
         fetch={mdApi.priceComparison} columns={columns} show={["compc", "range", "market_id", "retailer_id", "brand_id"]} />
     </MdGate>
   );

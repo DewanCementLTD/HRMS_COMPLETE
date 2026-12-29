@@ -87,7 +87,7 @@ export default function AttendancePage() {
           <Card>
             <CardContent className="py-4 text-center">
               <p className="text-xl font-bold text-gray-900">{summary.total_days}</p>
-              <p className="text-xs text-gray-500 mt-1">Total Days</p>
+              <p className="text-xs text-gray-500 mt-1">Total days</p>
             </CardContent>
           </Card>
           <Card>
@@ -117,7 +117,7 @@ export default function AttendancePage() {
           <Card>
             <CardContent className="py-4 text-center">
               <p className="text-xl font-bold text-orange-600">{summary.half_days ?? 0}</p>
-              <p className="text-xs text-gray-500 mt-1">Half Day</p>
+              <p className="text-xs text-gray-500 mt-1">Half day</p>
             </CardContent>
           </Card>
         </div>
@@ -129,7 +129,7 @@ export default function AttendancePage() {
           <div className="flex flex-col sm:flex-row items-end gap-4">
             <div className="flex-1 w-full">
               <Input
-                label="From Date"
+                label="From date"
                 type="date"
                 value={dateRange.from}
                 onChange={(e) => setDateRange({ ...dateRange, from: e.target.value })}
@@ -137,7 +137,7 @@ export default function AttendancePage() {
             </div>
             <div className="flex-1 w-full">
               <Input
-                label="To Date"
+                label="To date"
                 type="date"
                 value={dateRange.to}
                 onChange={(e) => setDateRange({ ...dateRange, to: e.target.value })}
@@ -156,7 +156,7 @@ export default function AttendancePage() {
         <CardHeader>
           <div className="flex items-center gap-2">
             <Clock className="h-5 w-5 text-indigo-600" />
-            <h2 className="text-lg font-semibold text-gray-900">Attendance Records</h2>
+            <h2 className="text-lg font-semibold text-gray-900">Attendance records</h2>
             <span className="text-sm text-gray-400">({records.length})</span>
           </div>
         </CardHeader>
@@ -175,11 +175,11 @@ export default function AttendancePage() {
                   <tr className="border-b border-gray-100 bg-gray-50/50">
                     <th className="text-left text-xs font-medium text-gray-500 uppercase tracking-wider px-6 py-3">Date</th>
                     <th className="text-left text-xs font-medium text-gray-500 uppercase tracking-wider px-6 py-3">Day</th>
-                    <th className="text-left text-xs font-medium text-gray-500 uppercase tracking-wider px-6 py-3">In Time</th>
-                    <th className="text-left text-xs font-medium text-gray-500 uppercase tracking-wider px-6 py-3">Out Time</th>
-                    <th className="text-left text-xs font-medium text-gray-500 uppercase tracking-wider px-6 py-3">Working Hrs</th>
+                    <th className="text-left text-xs font-medium text-gray-500 uppercase tracking-wider px-6 py-3">In time</th>
+                    <th className="text-left text-xs font-medium text-gray-500 uppercase tracking-wider px-6 py-3">Out time</th>
+                    <th className="text-left text-xs font-medium text-gray-500 uppercase tracking-wider px-6 py-3">Working hrs</th>
                     <th className="text-left text-xs font-medium text-gray-500 uppercase tracking-wider px-6 py-3">Late</th>
-                    <th className="text-left text-xs font-medium text-gray-500 uppercase tracking-wider px-6 py-3">Half Day</th>
+                    <th className="text-left text-xs font-medium text-gray-500 uppercase tracking-wider px-6 py-3">Half day</th>
                     <th className="text-left text-xs font-medium text-gray-500 uppercase tracking-wider px-6 py-3">Status</th>
                     <th className="text-left text-xs font-medium text-gray-500 uppercase tracking-wider px-6 py-3">Remarks</th>
                   </tr>
@@ -218,7 +218,7 @@ export default function AttendancePage() {
                       </td>
                       <td className="px-6 py-4 text-sm">
                         {record.is_half_day ? (
-                          <span className="text-orange-600 font-medium">Half Day</span>
+                          <span className="text-orange-600 font-medium">Half day</span>
                         ) : (
                           <span className="text-gray-400">-</span>
                         )}

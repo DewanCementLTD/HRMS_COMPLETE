@@ -107,11 +107,11 @@ export function MonthlyDeductionPanel({ adminCardNo }: { adminCardNo: string }) 
       <Card>
         <CardContent className="py-4">
           <div className="flex flex-wrap items-center gap-3 mb-4">
-            <h3 className="font-semibold text-gray-900 flex items-center gap-2"><MinusCircle className="h-4 w-4 text-indigo-600" /> Monthly Deductions</h3>
+            <h3 className="font-semibold text-gray-900 flex items-center gap-2"><MinusCircle className="h-4 w-4 text-indigo-600" /> Monthly deductions</h3>
             {periods.length > 0 ? (
               <EntryPeriodSelect periods={periods} period={period} onChange={setPeriod} disabled={loading} />
             ) : (
-              <span className="text-xs bg-amber-50 text-amber-700 border border-amber-100 rounded-full px-2.5 py-1">No open period — open one in Period Opening</span>
+              <span className="text-xs bg-amber-50 text-amber-700 border border-amber-100 rounded-full px-2.5 py-1">No open period — open one in period opening</span>
             )}
             <Button variant="secondary" size="sm" onClick={() => { loadStatic(); loadRows(); }} disabled={loading} className="ml-auto">
               <RefreshCw className={`h-4 w-4 mr-1 ${loading ? "animate-spin" : ""}`} /> Refresh
@@ -134,7 +134,7 @@ export function MonthlyDeductionPanel({ adminCardNo }: { adminCardNo: string }) 
             <div className="mt-3">
               <Button size="sm" onClick={save} disabled={saving || !editable}
                 title={editable ? "Save this deduction" : `${selected?.label ?? "This period"} is closed — entries can only be made in the open period`}>
-                {saving ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : <Plus className="h-4 w-4 mr-1" />} Save Deduction
+                {saving ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : <Plus className="h-4 w-4 mr-1" />} Save deduction
               </Button>
             </div>
           </div>

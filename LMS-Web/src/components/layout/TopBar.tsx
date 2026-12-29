@@ -52,7 +52,7 @@ export function TopBar() {
           caption="Company"
           variant={variant}
           allowAll={allowAllCompanies}
-          allLabel="All Companies"
+          allLabel="All companies"
         />
       )}
       {branches.length > 0 && (
@@ -64,7 +64,7 @@ export function TopBar() {
           caption="Branch"
           variant={variant}
           allowAll
-          allLabel="All Branches"
+          allLabel="All branches"
         />
       )}
     </>
@@ -116,7 +116,7 @@ export function TopBar() {
                   onClick={() => setMenuOpen(false)}
                   className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-slate-700 hover:bg-slate-50"
                 >
-                  <User className="h-4 w-4 text-slate-400" /> My Profile
+                  <User className="h-4 w-4 text-slate-400" /> My profile
                 </Link>
               )}
               <button

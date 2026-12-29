@@ -182,7 +182,7 @@ function DecisionModal({ h, r, decision, onClose }: { h: Hr; r: TrainingRequest;
             {!r.course_id && !courseId && <p className="text-xs text-amber-700 -mt-2">Requested: “{r.requested_topic}”. Add it to the catalog first if no course fits.</p>}
             {courseId && (
               sessions === null ? <Spinner /> : sessions.length === 0 ? (
-                <p className="text-sm text-gray-500">No open session for this course. Approve now and book later, or create a session in the Sessions tab.</p>
+                <p className="text-sm text-gray-500">No open session for this course. Approve now and book later, or create a session in the sessions tab.</p>
               ) : (
                 <div className="space-y-1.5">
                   <p className="text-sm font-medium text-gray-700">Book into session (optional)</p>

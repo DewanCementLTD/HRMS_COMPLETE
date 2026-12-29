@@ -71,11 +71,11 @@ export default function LoginPage() {
       <div className="hidden lg:flex lg:w-1/2 relative overflow-hidden">
         <div className="relative z-10 flex flex-col justify-center px-16 text-white">
           <div className="flex items-center gap-4 mb-8">
-            <Image src="/YDC-HD.png" alt="LMS Logo" width={64} height={64} />
-            <h1 className="text-3xl font-bold">Human Resource Management System</h1>
+            <Image src="/YDC-HD.png" alt="LMS logo" width={64} height={64} />
+            <h1 className="text-3xl font-bold">Human resource management system</h1>
           </div>
           <h2 className="text-4xl font-bold leading-tight mb-4">
-            Leave & Attendance<br />Management System
+            Leave & attendance<br />Management system
           </h2>
           <p className="text-lg text-gray-300 max-w-md">
             Manage your leaves, track attendance, and stay updated with your
@@ -103,8 +103,8 @@ export default function LoginPage() {
         <div className="w-full max-w-md">
           {/* Mobile logo */}
           <div className="lg:hidden flex items-center gap-3 mb-8 justify-center">
-            <Image src="/YDC-HD.png" alt="LMS Logo" width={48} height={48} />
-            <h1 className="text-2xl font-bold text-white">LMS Portal</h1>
+            <Image src="/YDC-HD.png" alt="LMS logo" width={48} height={48} />
+            <h1 className="text-2xl font-bold text-white">LMS portal</h1>
           </div>
 
           <div className="animate-fade-in bg-white/10 backdrop-blur-md rounded-2xl p-8 border border-white/20">
@@ -121,7 +121,7 @@ export default function LoginPage() {
               <div className="relative">
                 <User className="absolute left-3 top-9.5 h-5 w-5 text-gray-400" />
                 <Input
-                  label="Employee ID / Phone"
+                  label="Employee ID / phone"
                   labelClassName="text-gray-200"
                   placeholder="Enter your ID or phone number"
                   value={username}
@@ -175,13 +175,13 @@ export default function LoginPage() {
               </div>
 
               <Button type="submit" loading={loading} className="w-full" size="lg">
-                Sign In
+                Sign in
               </Button>
             </form>
 
             <p className="mt-6 text-center text-xs text-gray-400">
               <a href="/privacy" className="hover:text-white transition-colors">
-                Privacy Policy
+                Privacy policy
               </a>
             </p>
           </div>

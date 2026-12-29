@@ -56,7 +56,7 @@ export default function AppraisalReviewPage() {
 
   return (
     <div className="animate-fade-in">
-      <PageHeader title="Appraisal Reviews" subtitle="Approve objectives, sign mid-year reviews, give year-end ratings and decide promotions"
+      <PageHeader title="Appraisal reviews" subtitle="Approve objectives, sign mid-year reviews, give year-end ratings and decide promotions"
         actions={token && !open && !openCase ? <Button variant="secondary" size="sm" onClick={load} disabled={loading}>
           <RefreshCw className={`h-4 w-4 mr-1 ${loading ? "animate-spin" : ""}`} /> Refresh</Button> : undefined} />
       {!token ? <Card><SignInAgain /></Card> : open ? (

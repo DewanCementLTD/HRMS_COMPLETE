@@ -47,10 +47,10 @@ function YearCard({ y }: { y: PfYear }) {
             <thead className="bg-gray-50 text-gray-500 text-xs uppercase">
               <tr>
                 <th className="px-3 py-2 text-left">Month</th>
-                <th className="px-3 py-2 text-right">Earned Gross</th><th className="px-3 py-2 text-right">FPO</th>
+                <th className="px-3 py-2 text-right">Earned gross</th><th className="px-3 py-2 text-right">FPO</th>
                 <th className="px-3 py-2 text-right">Basic</th>
-                <th className="px-3 py-2 text-right">P.F (Part I = Part II)</th>
-                <th className="px-3 py-2 text-right">Payroll Deducted</th>
+                <th className="px-3 py-2 text-right">P.F (part I = part II)</th>
+                <th className="px-3 py-2 text-right">Payroll deducted</th>
                 <th className="px-3 py-2 text-right">Days</th><th className="px-3 py-2 text-right">Product</th>
               </tr>
             </thead>
@@ -102,7 +102,7 @@ function YearCard({ y }: { y: PfYear }) {
 
         {loanLines.length > 0 && (
           <div className="mt-3 overflow-x-auto rounded-xl border border-gray-100">
-            <p className="px-3 pt-2 text-xs font-semibold text-gray-500 uppercase">PF Loan — markup {pfPct(y.loan_rate)}</p>
+            <p className="px-3 pt-2 text-xs font-semibold text-gray-500 uppercase">PF loan — markup {pfPct(y.loan_rate)}</p>
             <table className="w-full text-sm">
               <thead className="text-gray-500 text-xs uppercase">
                 <tr><th className="px-3 py-1.5 text-left">Date</th><th className="px-3 py-1.5 text-left">Entry</th><th className="px-3 py-1.5 text-right">Amount</th><th className="px-3 py-1.5 text-right">Days</th><th className="px-3 py-1.5 text-right">Product</th></tr>
@@ -134,14 +134,14 @@ function SettlementView({ s }: { s: PfSettlement }) {
   return (
     <Card>
       <CardContent className="py-4">
-        <h4 className="font-semibold text-gray-900 mb-3">Provident Fund Statement — up to {s.settlement_date}</h4>
+        <h4 className="font-semibold text-gray-900 mb-3">Provident fund statement — up to {s.settlement_date}</h4>
         <div className="overflow-x-auto rounded-xl border border-gray-100 mb-4">
           <table className="w-full text-sm">
             <thead className="bg-gray-50 text-gray-500 text-xs uppercase">
               <tr>
                 <th className="px-3 py-2 text-left">Year</th>
                 <th className="px-3 py-2 text-right">Contribution</th><th className="px-3 py-2 text-right">Profit</th>
-                <th className="px-3 py-2 text-right">Loan Markup</th><th className="px-3 py-2 text-right">Withdrawn</th>
+                <th className="px-3 py-2 text-right">Loan markup</th><th className="px-3 py-2 text-right">Withdrawn</th>
                 <th className="px-3 py-2 text-right">Co. Contribution</th><th className="px-3 py-2 text-right">Co. Profit</th>
               </tr>
             </thead>
@@ -165,7 +165,7 @@ function SettlementView({ s }: { s: PfSettlement }) {
           <dt className="text-gray-600">Less: Zakat {s.zakat_exempt ? "(exempt — declaration on file)" : "(2.5%)"}</dt><dd className="text-right text-rose-600">−{pfMoney(s.zakat)}</dd>
           <dt className="text-gray-600">Add: Company&apos;s contribution 100%</dt><dd className="text-right">{pfMoney(s.company_part)}</dd>
           <dt className="text-gray-600">Less: PF loan outstanding</dt><dd className="text-right text-rose-600">−{pfMoney(s.less_loan_outstanding)}</dd>
-          <dt className="font-semibold text-gray-900 border-t border-gray-200 pt-1.5">Amount Payable</dt>
+          <dt className="font-semibold text-gray-900 border-t border-gray-200 pt-1.5">Amount payable</dt>
           <dd className="text-right font-bold text-indigo-700 text-base border-t border-gray-200 pt-1.5">{pfMoney(s.amount_payable)}</dd>
         </dl>
         {s.permanent_withdrawals.length > 0 && (
@@ -222,15 +222,15 @@ export function PfStatementPanel({ adminCardNo }: { adminCardNo: string }) {
             </div>
             <Input label="Up to (optional)" type="date" value={upto} onChange={(e) => setUpto(e.target.value)} />
             <Button size="sm" onClick={() => show("statement")} disabled={loading}>
-              {loading && mode === "statement" ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : <FileText className="h-4 w-4 mr-1" />} PF Statement
+              {loading && mode === "statement" ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : <FileText className="h-4 w-4 mr-1" />} PF statement
             </Button>
             <Button size="sm" variant="secondary" onClick={() => show("settlement")} disabled={loading}>
-              {loading && mode === "settlement" ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : <Calculator className="h-4 w-4 mr-1" />} Final Settlement
+              {loading && mode === "settlement" ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : <Calculator className="h-4 w-4 mr-1" />} Final settlement
             </Button>
           </div>
           <p className="mt-2 text-xs text-gray-400">
             Statement runs to today (or the date given); settlement runs to the resignation date when there is one.
-            Permanent withdrawals and PF loans come from Payroll → Loans (loan types 16 and 5).
+            Permanent withdrawals and PF loans come from payroll → loans (loan types 16 and 5).
           </p>
         </CardContent>
       </Card>

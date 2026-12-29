@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { ApplyPortal } from "./ApplyPortal";
 
 export const metadata: Metadata = {
-  title: "Careers | Apply Online",
+  title: "Careers | apply online",
   description: "Browse open positions and apply online.",
 };
 

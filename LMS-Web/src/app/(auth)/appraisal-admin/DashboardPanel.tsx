@@ -53,7 +53,7 @@ export function DashboardPanel({ h, onOpenAppraisals }: { h: Hr; onOpenAppraisal
 
   if (error) return <ErrorBox error={error} />;
   if (!d) return <Spinner />;
-  if (!d.cycle) return <Card><Empty>No appraisal cycle has been launched yet. Start in the Cycles tab.</Empty></Card>;
+  if (!d.cycle) return <Card><Empty>No appraisal cycle has been launched yet. Start in the cycles tab.</Empty></Card>;
 
   const cid = d.cycle.cycle_id;
   const maxStage = Math.max(1, ...(d.stages ?? []).map((s) => s.count));
@@ -71,7 +71,7 @@ export function DashboardPanel({ h, onOpenAppraisals }: { h: Hr; onOpenAppraisal
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Tile icon={Users} label="Appraisals" value={d.total} sub={`${d.completed} completed`} onClick={() => onOpenAppraisals(cid)} />
         <Tile icon={Inbox} label="Waiting for HR" value={d.pending_hr} tone="text-blue-600 bg-blue-50" sub={`${d.awaiting_ack ?? 0} completed, not yet signed by employee`} onClick={() => onOpenAppraisals(cid)} />
-        <Tile icon={Gauge} label='Average Total "A"' value={scoreText(d.avg_score)} tone="text-emerald-600 bg-emerald-50" sub="Out of 5.00, from HR stage onward" />
+        <Tile icon={Gauge} label='Average total "A"' value={scoreText(d.avg_score)} tone="text-emerald-600 bg-emerald-50" sub="Out of 5.00, from HR stage onward" />
         <Tile icon={ArrowUpRight} label="Promotions recommended" value={d.promotions_recommended} tone="text-amber-600 bg-amber-50"
           sub={`${d.promotion_cases_open} evaluation(s) open · ${d.promotions_approved} approved`} />
         <Tile icon={BadgeDollarSign} label="Increment cost / month" value={money(d.increment_cost)} tone="text-rose-600 bg-rose-50" sub={`${d.increments} recommended`} />

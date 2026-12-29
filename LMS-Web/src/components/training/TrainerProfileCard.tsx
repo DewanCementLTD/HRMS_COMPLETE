@@ -26,7 +26,7 @@ export function TrainerProfileCard({ card, token }: { card: string; token: strin
           <h3 className="font-semibold text-ink">Trainer profile</h3>
           <Pill tone={t.is_free ? "green" : "gray"}>{rateText(t)}</Pill>
           <Link href="/trainer" className="ml-auto inline-flex items-center gap-1 text-sm text-indigo-600 hover:underline">
-            Open Trainer Portal<ArrowRight className="h-4 w-4" /></Link>
+            Open trainer portal<ArrowRight className="h-4 w-4" /></Link>
         </div>
       </CardHeader>
       <CardContent className="space-y-3">

@@ -46,7 +46,7 @@ export default function MyPfPage() {
 
   return (
     <div className="animate-fade-in">
-      <PageHeader title="My Provident Fund" subtitle="Your PF balance, contributions and loans"
+      <PageHeader title="My provident fund" subtitle="Your PF balance, contributions and loans"
         actions={token ? (
           <Button variant="secondary" size="sm" onClick={load} disabled={loading}>
             <RefreshCw className={`h-4 w-4 mr-1 ${loading ? "animate-spin" : ""}`} /> Refresh
@@ -72,7 +72,7 @@ export default function MyPfPage() {
         <Card>
           <CardContent className="py-10 text-center">
             <Vault className="h-10 w-10 text-slate-300 mx-auto mb-3" />
-            <p className="font-semibold text-ink">No Provident Fund account</p>
+            <p className="font-semibold text-ink">No provident fund account</p>
             <p className="text-sm text-slate-500 mt-1">You are not enrolled in PF and have no PF balance. Contact HR for details.</p>
           </CardContent>
         </Card>

@@ -8,6 +8,7 @@ import {
 } from "@/controllers/useHRMSController";
 import { HRMSEmployeeCreate, HRMSSearchResult } from "@/models/hrms";
 import { CADRE_CODES } from "@/lib/cadre";
+import { nameCase } from "@/lib/textCase";
 import { AttendanceRecord } from "@/models/attendance";
 import { printTimesheetWindow } from "@/lib/printTimesheet";
 import { printTablePdf } from "@/lib/printTable";
@@ -149,8 +150,8 @@ function deptKey(v: string | number | null | undefined): string {
 function employeeDeptName(deptNo: string | number | undefined, depts: { dept_no: number; dept_name: string }[]): string {
   const text = String(deptNo ?? "").trim();
   if (!text) return "";
-  if (/^\d+$/.test(text)) return depts.find((d) => d.dept_no === Number(text))?.dept_name || text;
-  return text;
+  if (/^\d+$/.test(text)) return nameCase(depts.find((d) => d.dept_no === Number(text))?.dept_name || text);
+  return nameCase(text);
 }
 
 // Employee directory rows drawn per page.
@@ -386,9 +387,9 @@ function downloadEmployeesCSV(
   desigs: Designation[],
 ) {
   const deptName = (no?: string) =>
-    depts.find((d) => d.dept_no === Number(no))?.dept_name || no || "";
+    nameCase(depts.find((d) => d.dept_no === Number(no))?.dept_name || no || "");
   const desigName = (cd?: string) =>
-    desigs.find((d) => String(d.desg_cd) === String(cd))?.desg_desc || cd || "";
+    nameCase(desigs.find((d) => String(d.desg_cd) === String(cd))?.desg_desc || cd || "");
   const sexLabel = (s?: string) => (s === "M" ? "Male" : s === "F" ? "Female" : s || "");
   const statusText = (s?: string) =>
     ({ A: "Active", I: "Left", D: "Left", L: "Left" }[s || ""] || s || "");
@@ -426,16 +427,16 @@ function downloadEmployeesPDF(
   companyName?: string,
 ) {
   const deptName = (no?: string) =>
-    depts.find((d) => d.dept_no === Number(no))?.dept_name || no || "";
+    nameCase(depts.find((d) => d.dept_no === Number(no))?.dept_name || no || "");
   const desigName = (cd?: string) =>
-    desigs.find((d) => String(d.desg_cd) === String(cd))?.desg_desc || cd || "";
+    nameCase(desigs.find((d) => String(d.desg_cd) === String(cd))?.desg_desc || cd || "");
   const sexLabel = (s?: string) => (s === "M" ? "Male" : s === "F" ? "Female" : s || "");
   const statusText = (s?: string) =>
     ({ A: "Active", I: "Left", D: "Left", L: "Left" }[s || ""] || s || "");
 
   printTablePdf({
     companyName,
-    title: "Employee Directory",
+    title: "Employee directory",
     meta: `${employees.length} employee${employees.length === 1 ? "" : "s"}`,
     landscape: true,
     columns: ["Code", "Name", "Father/Husband", "Card No", "Att. Card", "Department", "Designation", "Mobile", "Email", "Gender", "Status"],
@@ -691,7 +692,7 @@ export default function HRMSPage() {
       <div className="flex items-center justify-center min-h-[60vh]">
         <div className="text-center">
           <Users className="h-12 w-12 text-gray-300 mx-auto mb-4" />
-          <h2 className="text-xl font-semibold text-gray-900">Access Denied</h2>
+          <h2 className="text-xl font-semibold text-gray-900">Access denied</h2>
           <p className="text-gray-500 mt-2">
             You don&apos;t have HR admin privileges.
           </p>
@@ -705,7 +706,7 @@ export default function HRMSPage() {
     const tabs = [
       { id: "employees" as const,   icon: Users,     label: "Employees" },
       { id: "attendance" as const,  icon: Clock,     label: "Attendance" },
-      { id: "leave" as const,       icon: CalendarPlus, label: "Leave Allocation" },
+      { id: "leave" as const,       icon: CalendarPlus, label: "Leave allocation" },
       { id: "locations" as const,   icon: MapPin,    label: "Locations" },
       { id: "setup" as const,       icon: Settings,  label: "Setup" },
     ];
@@ -1008,7 +1009,7 @@ export default function HRMSPage() {
         <SectionNav />
 
         <PageHeader
-          title="HRMS — Employee Management"
+          title="HRMS — employee management"
           subtitle="Manage employees and view attendance reports"
           actions={
             <div className="flex items-center gap-2">
@@ -1030,7 +1031,7 @@ export default function HRMSPage() {
               </Button>
               <Button onClick={startRegister}>
                 <UserPlus className="h-4 w-4 mr-1.5" />
-                Register Employee
+                Register employee
               </Button>
             </div>
           }
@@ -1090,7 +1091,7 @@ export default function HRMSPage() {
                   onChange={(e) => { setEmpFilter((f) => ({ ...f, dept: e.target.value })); setEmpPage(0); }}
                   className="border border-gray-200 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300 bg-white"
                 >
-                  <option value="">All Departments</option>
+                  <option value="">All departments</option>
                   {deptFilterOptions.map((d) => (
                     <option key={d.key} value={d.key}>{d.label}</option>
                   ))}
@@ -1100,7 +1101,7 @@ export default function HRMSPage() {
                   onChange={(e) => { setEmpFilter((f) => ({ ...f, gender: e.target.value })); setEmpPage(0); }}
                   className="border border-gray-200 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300 bg-white"
                 >
-                  <option value="">All Genders</option>
+                  <option value="">All genders</option>
                   <option value="M">Male</option>
                   <option value="F">Female</option>
                 </select>
@@ -1123,7 +1124,7 @@ export default function HRMSPage() {
             <div className="flex items-center gap-2">
               <Users className="h-5 w-5 text-indigo-600" />
               <h2 className="text-lg font-semibold text-gray-900">
-                Employee Directory
+                Employee directory
               </h2>
               {!ctrl.loading && (
                 <span className="text-sm text-gray-400">
@@ -1194,7 +1195,7 @@ export default function HRMSPage() {
                           {emp.atdtcard || emp.card_no || "-"}
                         </td>
                         <td className="px-4 py-3 text-sm text-gray-600">
-                          {deptNames.get(Number(emp.dept_no)) || emp.dept_no || "-"}
+                          {nameCase(String(deptNames.get(Number(emp.dept_no)) || emp.dept_no || "-"))}
                         </td>
                         <td className="px-4 py-3 text-sm text-gray-600">
                           {emp.mobile || "-"}
@@ -1303,7 +1304,7 @@ export default function HRMSPage() {
           actions={
             <Button variant="secondary" onClick={goList}>
               <ArrowLeft className="h-4 w-4 mr-1.5" />
-              Back to List
+              Back to list
             </Button>
           }
         />
@@ -1324,9 +1325,9 @@ export default function HRMSPage() {
             <div className="flex flex-wrap gap-2 mb-4">
               {[
                 { label: "Today", preset: "today" },
-                { label: "This Week", preset: "week" },
-                { label: "This Month", preset: "month" },
-                { label: "Pay Cycle (26–25)", preset: "paycycle" },
+                { label: "This week", preset: "week" },
+                { label: "This month", preset: "month" },
+                { label: "Pay cycle (26–25)", preset: "paycycle" },
               ].map(({ label, preset }) => (
                 <button
                   key={preset}
@@ -1341,7 +1342,7 @@ export default function HRMSPage() {
             <div className="flex flex-col sm:flex-row items-end gap-3">
               <div className="flex-1 w-full">
                 <Input
-                  label="From Date"
+                  label="From date"
                   type="date"
                   value={reportRange.from}
                   max={reportRange.to || undefined}
@@ -1357,7 +1358,7 @@ export default function HRMSPage() {
               </div>
               <div className="flex-1 w-full">
                 <Input
-                  label="To Date"
+                  label="To date"
                   type="date"
                   value={reportRange.to}
                   min={reportRange.from || undefined}
@@ -1372,7 +1373,7 @@ export default function HRMSPage() {
                 className="w-full sm:w-auto"
               >
                 <Search className="h-4 w-4 mr-1.5" />
-                Load Report
+                Load report
               </Button>
             </div>
           </CardContent>
@@ -1383,7 +1384,7 @@ export default function HRMSPage() {
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mb-6">
             {[
               {
-                label: "Total Days",
+                label: "Total days",
                 value: summary.total_days,
                 cls: "text-gray-900",
               },
@@ -1408,7 +1409,7 @@ export default function HRMSPage() {
                 cls: "text-yellow-600",
               },
               {
-                label: "Half Day",
+                label: "Half day",
                 value: summary.half_days ?? 0,
                 cls: "text-orange-600",
               },
@@ -1474,7 +1475,7 @@ export default function HRMSPage() {
             }
           >
             <Printer className="h-4 w-4 mr-1.5" />
-            Print / Save PDF
+            Print / save PDF
           </Button>
         </div>
 
@@ -1484,7 +1485,7 @@ export default function HRMSPage() {
             <div className="flex items-center gap-2">
               <Clock className="h-5 w-5 text-indigo-600" />
               <h2 className="text-lg font-semibold text-gray-900">
-                Attendance Records
+                Attendance records
               </h2>
               <span className="text-sm text-gray-400">({records.length})</span>
             </div>
@@ -1587,7 +1588,7 @@ export default function HRMSPage() {
                           </td>
                           <td className="px-4 py-3 text-sm">
                             {isHalf ? (
-                              <span className="text-orange-600 font-medium">Half Day</span>
+                              <span className="text-orange-600 font-medium">Half day</span>
                             ) : (
                               <span className="text-gray-400">—</span>
                             )}
@@ -1655,7 +1656,7 @@ export default function HRMSPage() {
       <PageHeader
         title={
           isEdit
-            ? `Edit Employee — ${ctrl.selectedEmployee?.empcode}`
+            ? `Edit employee — ${ctrl.selectedEmployee?.empcode}`
             : "Register New Employee"
         }
         subtitle={
@@ -1666,7 +1667,7 @@ export default function HRMSPage() {
         actions={
           <Button variant="secondary" onClick={goList}>
             <ArrowLeft className="h-4 w-4 mr-1.5" />
-            Back to List
+            Back to list
           </Button>
         }
       />
@@ -1697,18 +1698,18 @@ export default function HRMSPage() {
 
       <form onSubmit={isEdit ? onSubmitEdit : onSubmitRegister}>
         {/* Personal */}
-        <CollapsibleCard className="mb-6" title="Personal Information" defaultOpen>
+        <CollapsibleCard className="mb-6" title="Personal information" defaultOpen>
           <CardContent>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               <Input
-                label="Full Name *"
+                label="Full name *"
                 value={form.name}
                 onChange={(e) => updateField("name", e.target.value)}
                 placeholder="Employee full name"
                 required
               />
               <Input
-                label="Father / Husband Name"
+                label="Father / husband name"
                 value={form.fhname || ""}
                 onChange={(e) => updateField("fhname", e.target.value)}
                 placeholder="Father or husband name"
@@ -1720,14 +1721,14 @@ export default function HRMSPage() {
                 onChange={(e) => updateField("sex", e.target.value)}
               />
               <Input
-                label="Date of Birth *"
+                label="Date of birth *"
                 type="date"
                 value={form.dtofbrth || ""}
                 onChange={(e) => updateField("dtofbrth", e.target.value)}
                 required
               />
               <Input
-                label="NIC Number *"
+                label="NIC number *"
                 value={form.nicno || ""}
                 onChange={(e) => updateField("nicno", formatNIC(e.target.value))}
                 placeholder="4XXXX-XXXXXXX-X"
@@ -1735,7 +1736,7 @@ export default function HRMSPage() {
                 required
               />
               <Select
-                label="Marital Status"
+                label="Marital status"
                 options={uiConfig.emp_code_style === "numeric" ? numericMarstatOptions : marstatOptions}
                 value={form.marstat || ""}
                 onChange={(e) => updateField("marstat", e.target.value)}
@@ -1753,7 +1754,7 @@ export default function HRMSPage() {
                 ]}
               />
               <Select
-                label="Blood Group"
+                label="Blood group"
                 value={form.bldgrp || ""}
                 onChange={(e) => updateField("bldgrp", e.target.value)}
                 options={[
@@ -1764,7 +1765,7 @@ export default function HRMSPage() {
               {/* Digits only, 10 or 11 (0300 1234567 with or without the
                   leading zero). Anything longer is rejected as it is typed. */}
               <Input
-                label="Mobile Number *"
+                label="Mobile number *"
                 type="tel"
                 inputMode="numeric"
                 value={form.mobile || ""}
@@ -1774,7 +1775,7 @@ export default function HRMSPage() {
                 required
               />
               <Input
-                label="Email Address"
+                label="Email address"
                 type="email"
                 value={form.email || ""}
                 onChange={(e) => updateField("email", e.target.value)}
@@ -1793,11 +1794,11 @@ export default function HRMSPage() {
         </CollapsibleCard>
 
         {/* Employment */}
-        <CollapsibleCard className="mb-6" title="Employment Information">
+        <CollapsibleCard className="mb-6" title="Employment information">
           <CardContent>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               <Input
-                label="Attendance Card #"
+                label="Attendance card #"
                 value={form.atdtcard || ""}
                 onChange={(e) => updateField("atdtcard", e.target.value)}
                 placeholder="Card number"
@@ -1809,7 +1810,7 @@ export default function HRMSPage() {
                 onChange={(e) => updateField("grade_cd", e.target.value)}
               />
               <Input
-                label="Date of Appointment *"
+                label="Date of appointment *"
                 type="date"
                 value={form.dtofappt || ""}
                 onChange={(e) => {
@@ -1825,7 +1826,7 @@ export default function HRMSPage() {
                 required
               />
               <Select
-                label="Probation Period (sets confirmation date)"
+                label="Probation period (sets confirmation date)"
                 options={PROBATION_OPTIONS}
                 value={form.probation ?? ""}
                 onChange={(e) => {
@@ -1854,14 +1855,14 @@ export default function HRMSPage() {
                 options={desigOptions}
               />
               <SearchableSelect
-                label="Employee Status"
+                label="Employee status"
                 value={form.emp_status || ""}
                 onChange={(v) => updateField("emp_status", v)}
                 placeholder="Search status…"
                 options={refEmpStatuses.map((s) => ({ value: s.emp_status, label: s.descr }))}
               />
               <Input
-                label="Date of Confirmation"
+                label="Date of confirmation"
                 type="date"
                 value={form.dtofconfirm || ""}
                 onChange={(e) => updateField("dtofconfirm", e.target.value)}
@@ -1882,19 +1883,19 @@ export default function HRMSPage() {
                         if (on && !form.pf_mem_dt) updateField("pf_mem_dt", form.dtofconfirm || todayStr());
                       }}
                     />
-                    Provident Fund member (deduct PF from salary)
+                    Provident fund member (deduct PF from salary)
                   </label>
                   {form.pf_ind === "Y" && (
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
                       <Input
-                        label="PF Member Since"
+                        label="PF member since"
                         type="date"
                         value={form.pf_mem_dt || ""}
                         onChange={(e) => updateField("pf_mem_dt", e.target.value)}
                       />
                       {form.emp_status !== "2" ? (
                         <p className="text-xs text-amber-700 pb-2">
-                          PF is deducted only for Permanent employees — set Employee Status to Permanent.
+                          PF is deducted only for permanent employees — set employee status to permanent.
                         </p>
                       ) : (
                         <p className="text-xs text-gray-500 pb-2">
@@ -1918,13 +1919,13 @@ export default function HRMSPage() {
                 ]}
               />
               <Input
-                label="Qualification Detail"
+                label="Qualification detail"
                 value={form.qual_detail || ""}
                 onChange={(e) => updateField("qual_detail", e.target.value)}
-                placeholder="e.g. BSc Computer Science, Punjab University"
+                placeholder="e.g. BSc computer science, punjab university"
               />
               <SearchableSelect
-                label="Reporting Officer"
+                label="Reporting officer"
                 value={form.rpt_officer || ""}
                 onChange={(v) => updateField("rpt_officer", v)}
                 placeholder="Type a name or code…"
@@ -1962,7 +1963,7 @@ export default function HRMSPage() {
                   own company, which comes from the sidebar selection. Shown
                   read-only so it is still visible on the record. */}
               <Input
-                label="Company / Unit"
+                label="Company / unit"
                 value={
                   refUnits.find((u) => String(u.unit_id) === String(form.unit_id))?.unit_name
                   || (form.unit_id != null ? String(form.unit_id) : "—")
@@ -1971,7 +1972,7 @@ export default function HRMSPage() {
                 disabled
               />
               <SearchableSelect
-                label="Branch / Location *"
+                label="Branch / location *"
                 value={matchCode(form.location, locationOptions)}
                 onChange={(v) => updateField("location", v)}
                 placeholder="Select branch…"
@@ -1981,7 +1982,7 @@ export default function HRMSPage() {
                   HR_EMP_MASTER.TRANSFER_DATE. */}
               {isTransfer && (
                 <Input
-                  label="Transfer Date *"
+                  label="Transfer date *"
                   type="date"
                   value={form.transfer_date || ""}
                   onChange={(e) => updateField("transfer_date", e.target.value)}
@@ -1989,7 +1990,7 @@ export default function HRMSPage() {
                 />
               )}
               <Input
-                label="Working Hours"
+                label="Working hours"
                 type="number"
                 min={0}
                 value={form.w_hour?.toString() || ""}
@@ -2005,13 +2006,13 @@ export default function HRMSPage() {
         </CollapsibleCard>
 
         {/* Salary & Admin */}
-        <CollapsibleCard className="mb-6" title="Salary & Access">
+        <CollapsibleCard className="mb-6" title="Salary & access">
           <CardContent>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {/* Basic is shown as payroll computes it: (gross − designation FPO) ÷ 1.55.
                   Never edited here — the stored BASIC column is set by the DB trigger. */}
               <Input
-                label="Basic Salary (auto — (gross − FPO) ÷ 1.55)"
+                label="Basic salary (auto — (gross − FPO) ÷ 1.55)"
                 value={formatNumber(
                   form.gross != null
                     ? Math.max(0, (form.gross - (Number(refDesigs.find((d) => String(d.desg_cd) === String(form.desg_cd))?.fpo_amount) || 0)) / 1.55)
@@ -2022,7 +2023,7 @@ export default function HRMSPage() {
               />
               {user?.can_edit_salary ? (
                 <Input
-                  label="Gross Salary *"
+                  label="Gross salary *"
                   amount
                   value={form.gross?.toString() ?? ""}
                   onChange={(e) => updateField("gross", e.target.value ? Math.max(0, parseFloat(e.target.value)) : undefined)}
@@ -2030,7 +2031,7 @@ export default function HRMSPage() {
                 />
               ) : (
                 <Input
-                  label="Gross Salary (view-only)"
+                  label="Gross salary (view-only)"
                   value={formatNumber(ctrl.selectedEmployee?.sal_gross)}
                   readOnly
                   disabled
@@ -2044,7 +2045,7 @@ export default function HRMSPage() {
                 options={refBanks.map((b) => ({ value: b.bnkcode, label: b.bnkname }))}
               />
               <SearchableSelect
-                label="Bank Branch"
+                label="Bank branch"
                 value={form.brncode || ""}
                 onChange={(v) => updateField("brncode", v)}
                 placeholder={form.bnkcode ? "Search branch…" : "Select a bank first"}
@@ -2052,7 +2053,7 @@ export default function HRMSPage() {
                 options={refBankBranches.map((b) => ({ value: b.brncode, label: b.brnname }))}
               />
               <Input
-                label="Bank Account Number"
+                label="Bank account number"
                 value={form.bnkacct || ""}
                 onChange={(e) => updateField("bnkacct", e.target.value)}
                 placeholder="Account number"
@@ -2061,7 +2062,7 @@ export default function HRMSPage() {
                 label="N.T.N #"
                 value={form.ntn || ""}
                 onChange={(e) => updateField("ntn", e.target.value)}
-                placeholder="National Tax Number"
+                placeholder="National tax number"
               />
               <Input
                 label="EOBI #"
@@ -2071,7 +2072,7 @@ export default function HRMSPage() {
                 maxLength={15}
               />
               <Select
-                label="HR Admin"
+                label="HR admin"
                 options={hrAdminOptions}
                 value={form.hr_admin || "N"}
                 onChange={(e) => updateField("hr_admin", e.target.value)}
@@ -2082,7 +2083,7 @@ export default function HRMSPage() {
                   Reset copies this value back over their live password. */}
               <div className="space-y-1.5">
                 <Input
-                  label="Initial Password"
+                  label="Initial password"
                   value={form.user_paswd || ""}
                   onChange={(e) => updateField("user_paswd", e.target.value)}
                   placeholder="Set employee password"
@@ -2126,11 +2127,11 @@ export default function HRMSPage() {
         </CollapsibleCard>
 
         {/* Location Tracking */}
-        <CollapsibleCard className="mb-6" title="Location Tracking" icon={<MapPin className="h-5 w-5 text-indigo-500" />}>
+        <CollapsibleCard className="mb-6" title="Location tracking" icon={<MapPin className="h-5 w-5 text-indigo-500" />}>
           <CardContent>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               <Select
-                label="Track Location"
+                label="Track location"
                 options={[
                   { value: "N", label: "Disabled" },
                   { value: "Y", label: "Enabled" },
@@ -2139,7 +2140,7 @@ export default function HRMSPage() {
                 onChange={(e) => updateField("track_location", e.target.value)}
               />
               <Input
-                label="Tracking Interval (hours)"
+                label="Tracking interval (hours)"
                 type="number"
                 value={form.track_location_hr?.toString() || "2"}
                 onChange={(e) =>
@@ -2158,7 +2159,7 @@ export default function HRMSPage() {
                     onClick={() => viewLocation(ctrl.selectedEmployee?.atdtcard ?? "")}
                   >
                     <Navigation className="h-4 w-4 mr-1.5" />
-                    View Location History
+                    View location history
                   </Button>
                 </div>
               )}

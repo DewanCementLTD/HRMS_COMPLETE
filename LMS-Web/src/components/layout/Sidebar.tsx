@@ -55,30 +55,30 @@ const orgChartNavItem = { href: "/org-chart", label: "Organogram", icon: Network
 const employeeNavItems = [
   { href: "/profile", label: "Profile", icon: User },
   { href: "/attendance", label: "Attendance", icon: Clock },
-  { href: "/leave/apply", label: "Apply Leave", icon: CalendarPlus },
-  { href: "/leave/status", label: "Leave Status", icon: ClipboardList },
+  { href: "/leave/apply", label: "Apply leave", icon: CalendarPlus },
+  { href: "/leave/status", label: "Leave status", icon: ClipboardList },
   { href: "/my-pf", label: "My PF", icon: Vault },
-  { href: "/training", label: "My Training", icon: GraduationCap },
-  { href: "/appraisal", label: "My Appraisal", icon: Target },
+  { href: "/training", label: "My training", icon: GraduationCap },
+  { href: "/appraisal", label: "My appraisal", icon: Target },
 ];
 
 // Shown only to HODs (see the lookup in Sidebar below).
-const hodNavItem = { href: "/leave/approvals", label: "Leave Approvals", icon: ClipboardCheck };
-const trainingHodNavItem = { href: "/training-approvals", label: "Training Approvals", icon: BookOpenCheck };
+const hodNavItem = { href: "/leave/approvals", label: "Leave approvals", icon: ClipboardCheck };
+const trainingHodNavItem = { href: "/training-approvals", label: "Training approvals", icon: BookOpenCheck };
 // Reporting officers, HODs and management approvers of at least one appraisal.
-const appraisalReviewNavItem = { href: "/appraisal-review", label: "Appraisal Reviews", icon: ClipboardPen };
+const appraisalReviewNavItem = { href: "/appraisal-review", label: "Appraisal reviews", icon: ClipboardPen };
 // Shown only to employees HR has set up as internal trainers.
-const trainerNavItem = { href: "/trainer", label: "Trainer Portal", icon: Presentation };
+const trainerNavItem = { href: "/trainer", label: "Trainer portal", icon: Presentation };
 
 // HR admin items, split into sidebar sections.
 const hrPeopleNavItems = [
   { href: "/hrms", label: "HRMS", icon: UserCog },
   { href: "/recruitment", label: "Recruitment", icon: Briefcase },
-  { href: "/id-cards", label: "ID Cards", icon: IdCard },
+  { href: "/id-cards", label: "ID cards", icon: IdCard },
 ];
 const hrPayNavItems = [
   { href: "/payroll", label: "Payroll", icon: Wallet },
-  { href: "/provident-fund", label: "Provident Fund", icon: Vault },
+  { href: "/provident-fund", label: "Provident fund", icon: Vault },
 ];
 const hrTalentNavItems = [
   { href: "/training-admin", label: "Training", icon: GraduationCap },
@@ -90,13 +90,13 @@ const hrReportNavItems = [
 
 // YDC Market Data: each item needs view on its own MD screen (RBAC), and the tenant flag.
 const marketNavItems: (NavItem & { screen: string })[] = [
-  { href: "/market-data/daily", label: "Daily Visit Report", icon: Store, screen: "MD_DAILY_RPT" },
-  { href: "/market-data/visits", label: "Market Visits", icon: ListChecks, screen: "MD_VISITS" },
-  { href: "/market-data/price-comparison", label: "Price Comparison", icon: Scale, screen: "MD_PRICE_CMP" },
-  { href: "/market-data/price-trend", label: "Price Trend", icon: TrendingUp, screen: "MD_PRICE_TREND" },
-  { href: "/market-data/feedback", label: "Feedback Summary", icon: MessageSquare, screen: "MD_FEEDBACK" },
-  { href: "/market-data/activity", label: "Employee Activity", icon: Activity, screen: "MD_ACTIVITY" },
-  { href: "/market-data/masters", label: "Market Lists", icon: Database, screen: "MD_MASTERS" },
+  { href: "/market-data/daily", label: "Daily visit report", icon: Store, screen: "MD_DAILY_RPT" },
+  { href: "/market-data/visits", label: "Market visits", icon: ListChecks, screen: "MD_VISITS" },
+  { href: "/market-data/price-comparison", label: "Price comparison", icon: Scale, screen: "MD_PRICE_CMP" },
+  { href: "/market-data/price-trend", label: "Price trend", icon: TrendingUp, screen: "MD_PRICE_TREND" },
+  { href: "/market-data/feedback", label: "Feedback summary", icon: MessageSquare, screen: "MD_FEEDBACK" },
+  { href: "/market-data/activity", label: "Employee activity", icon: Activity, screen: "MD_ACTIVITY" },
+  { href: "/market-data/masters", label: "Market lists", icon: Database, screen: "MD_MASTERS" },
 ];
 
 /** Pages behind the "HR admin pages" right (HW.HW_HR_ADMIN) when RBAC is on. */
@@ -175,9 +175,9 @@ export function Sidebar() {
   const isHr = access.rbac ? access.can("HW", "HW_HR_ADMIN") : !!user?.hr_admin;
   const navGroups: { title: string; icon?: React.ElementType; items: NavItem[] }[] = [
     { title: "Overview", items: showDashboard ? [dashboardNavItem, orgChartNavItem] : [] },
-    { title: "My Workspace", icon: User, items: showEmployeeNav ? employeeNavItems : [] },
+    { title: "My workspace", icon: User, items: showEmployeeNav ? employeeNavItems : [] },
     {
-      title: "Team & Approvals",
+      title: "Team & approvals",
       icon: ClipboardCheck,
       items: [
         ...(hodPending !== null ? [hodNavItem] : []),
@@ -187,10 +187,10 @@ export function Sidebar() {
       ],
     },
     { title: "People", icon: UserCog, items: isHr ? hrPeopleNavItems : [] },
-    { title: "Payroll & Benefits", icon: Wallet, items: isHr ? hrPayNavItems : [] },
+    { title: "Payroll & benefits", icon: Wallet, items: isHr ? hrPayNavItems : [] },
     { title: "Talent", icon: GraduationCap, items: isHr ? hrTalentNavItems : [] },
     { title: "Analytics", icon: FileText, items: isHr ? hrReportNavItems : [] },
-    { title: "Market Data", icon: Store, items: marketOn && access.rbac ? marketNavItems.filter((i) => access.can("MD", i.screen)) : [] },
+    { title: "Market data", icon: Store, items: marketOn && access.rbac ? marketNavItems.filter((i) => access.can("MD", i.screen)) : [] },
   ].filter((g) => g.items.length > 0);
 
   const companyCompc = user?.selected_company?.code ?? "";
@@ -231,14 +231,14 @@ export function Sidebar() {
               compc={companyCompc}
               className="h-9 w-9"
               fallback={
-                <Image src="/LMS_Black.png" alt="LMS Logo" width={30} height={30} className="shrink-0" />
+                <Image src="/LMS_Black.png" alt="LMS logo" width={30} height={30} className="shrink-0" />
               }
             />
           </div>
           <div className={cn("min-w-0 flex-1", collapsed && "lg:hidden")}>
             <p className="text-lg font-extrabold text-ink leading-none tracking-tight">HRMS</p>
             <p className="text-[11px] text-slate-500 leading-tight mt-1">
-              Human Resource<br />Management System
+              Human resource<br />management system
             </p>
           </div>
           <button
