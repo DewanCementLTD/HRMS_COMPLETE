@@ -254,8 +254,9 @@ const TOP_K_OPTS = [
   { value: "10", label: "Top 10" },
   { value: "20", label: "Top 20" },
   { value: "50", label: "Top 50" },
-  { value: "200", label: "All" },
+  { value: "0", label: "All" }, // 0 = no cap
 ];
+const RANK_PAGE = 50; // cards rendered at a time; "Load more" adds the next lot
 const RANK_SORT_OPTS = [
   { value: "score", label: "Sort: AI score" },
   { value: "name", label: "Sort: Name" },
@@ -277,6 +278,7 @@ function AiRankingTab({
   const [sort, setSort] = useState<"score" | "name">("score");
   const [filter, setFilter] = useState<RankFilter>("all");
   const [topK, setTopK] = useState(10);
+  const [more, setMore] = useState({ key: "", n: RANK_PAGE });
   const [busyApp, setBusyApp] = useState<number | null>(null);
   const [notifyCtx, setNotifyCtx] = useState<NotifyContext | null>(null);
 
@@ -299,9 +301,9 @@ function AiRankingTab({
     setLoading(true);
     setError(null);
     try {
-      // Fetch all applicants (up to 200) so the filter chips/counts are accurate;
+      // Fetch every applicant (top_k=0) so the filter chips/counts are accurate;
       // the "Top K" selector then caps how many cards are shown in the All view.
-      const res = await getTopCandidates(adminCardNo, jobId, 200, scope);
+      const res = await getTopCandidates(adminCardNo, jobId, 0, scope);
       setData(res);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Failed to load ranking");
@@ -367,7 +369,11 @@ function AiRankingTab({
   );
   // Cap to Top K only in the default (All + score) view; drilling into a bucket
   // or searching shows every match.
-  const capped = filter === "all" && sort === "score" && !term ? visible.slice(0, topK) : visible;
+  const capped = filter === "all" && sort === "score" && !term && topK ? visible.slice(0, topK) : visible;
+  // A new job, filter, search, sort or cap starts again from the first page.
+  const listKey = [jobId, filter, term, sort, topK].join("|");
+  const shown = more.key === listKey ? more.n : RANK_PAGE;
+  const page = capped.slice(0, shown);
 
   const jobOpts = jobs.map((j) => ({ value: String(j.job_id), label: j.job_title }));
   const CHIPS: { key: RankFilter; label: string; count: number; active: string }[] = [
@@ -438,7 +444,7 @@ function AiRankingTab({
       ) : (
         <Card>
           <CardContent className="p-0 divide-y divide-gray-100">
-            {capped.map((c) => (
+            {page.map((c) => (
               <div key={c.app_id} className="p-4 hover:bg-gray-50">
                 <div className="flex items-center gap-4">
                   <div className="h-11 w-11 shrink-0 rounded-full bg-gray-100 flex items-center justify-center text-sm font-semibold text-gray-600">
@@ -502,6 +508,17 @@ function AiRankingTab({
               </div>
             ))}
           </CardContent>
+          {capped.length > page.length && (
+            <div className="flex items-center justify-center gap-3 border-t border-gray-100 p-3 text-sm text-gray-500">
+              Showing {page.length} of {capped.length}
+              <button
+                onClick={() => setMore({ key: listKey, n: shown + RANK_PAGE })}
+                className="px-3 py-1.5 rounded-lg border border-gray-300 font-medium text-gray-700 hover:bg-gray-50"
+              >
+                Load more
+              </button>
+            </div>
+          )}
         </Card>
       )}
     </div>

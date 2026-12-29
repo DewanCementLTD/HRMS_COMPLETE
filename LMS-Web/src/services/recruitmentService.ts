@@ -36,7 +36,7 @@ export const updateJob = (adminCardNo: string, jobId: number, data: Record<strin
 // AI shortlist: the top-K applicants for a job, ranked by their stored AI score.
 export const getTopCandidates = (adminCardNo: string, jobId: number, topK?: number, scope?: RecruitmentScope) =>
   apiRequest<TopCandidatesResponse>(
-    `/recruitment/jobs/${jobId}/top-candidates?${q(adminCardNo, (topK ? `&top_k=${topK}` : "") + scopeQS(scope))}`
+    `/recruitment/jobs/${jobId}/top-candidates?${q(adminCardNo, (topK != null ? `&top_k=${topK}` : "") + scopeQS(scope))}`
   );
 
 // "Add candidates to a job" — queue multiple CV PDFs for AI processing.
