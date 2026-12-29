@@ -16,6 +16,7 @@ import {
   Briefcase,
   LogOut,
   ChevronLeft,
+  ChevronDown,
   IdCard,
   Wallet,
   FileText,
@@ -172,11 +173,12 @@ export function Sidebar() {
 
   const access = useAccess();
   const isHr = access.rbac ? access.can("HW", "HW_HR_ADMIN") : !!user?.hr_admin;
-  const navGroups: { title: string; items: NavItem[] }[] = [
+  const navGroups: { title: string; icon?: React.ElementType; items: NavItem[] }[] = [
     { title: "Overview", items: showDashboard ? [dashboardNavItem, orgChartNavItem] : [] },
-    { title: "My Workspace", items: showEmployeeNav ? employeeNavItems : [] },
+    { title: "My Workspace", icon: User, items: showEmployeeNav ? employeeNavItems : [] },
     {
       title: "Team & Approvals",
+      icon: ClipboardCheck,
       items: [
         ...(hodPending !== null ? [hodNavItem] : []),
         ...(trainingPending !== null ? [trainingHodNavItem] : []),
@@ -184,14 +186,18 @@ export function Sidebar() {
         ...(isTrainer ? [trainerNavItem] : []),
       ],
     },
-    { title: "People", items: isHr ? hrPeopleNavItems : [] },
-    { title: "Payroll & Benefits", items: isHr ? hrPayNavItems : [] },
-    { title: "Talent", items: isHr ? hrTalentNavItems : [] },
-    { title: "Analytics", items: isHr ? hrReportNavItems : [] },
-    { title: "Market Data", items: marketOn && access.rbac ? marketNavItems.filter((i) => access.can("MD", i.screen)) : [] },
+    { title: "People", icon: UserCog, items: isHr ? hrPeopleNavItems : [] },
+    { title: "Payroll & Benefits", icon: Wallet, items: isHr ? hrPayNavItems : [] },
+    { title: "Talent", icon: GraduationCap, items: isHr ? hrTalentNavItems : [] },
+    { title: "Analytics", icon: FileText, items: isHr ? hrReportNavItems : [] },
+    { title: "Market Data", icon: Store, items: marketOn && access.rbac ? marketNavItems.filter((i) => access.can("MD", i.screen)) : [] },
   ].filter((g) => g.items.length > 0);
 
   const companyCompc = user?.selected_company?.code ?? "";
+
+  // Dropdown groups: a group the user has not toggled is open only while one of its pages is open.
+  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({});
+  const isOn = (href: string) => pathname === href || pathname.startsWith(href + "/");
 
   // On mobile the sidebar is an overlay (collapsed === hidden), so picking a
   // nav item should close it. On desktop it must stay open.
@@ -259,54 +265,73 @@ export function Sidebar() {
 
         {/* Navigation */}
         <nav className="flex-1 px-3 py-3 overflow-y-auto">
-          {navGroups.map((group, gi) => (
-            <div key={group.title} className={cn(gi > 0 && "mt-4")}>
-              <p className={cn("px-4 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400", collapsed && "lg:hidden")}>
-                {group.title}
-              </p>
-              {gi > 0 && <div className={cn("hidden mx-3 mb-2 border-t border-line", collapsed && "lg:block")} />}
-              <div className="space-y-1">
-                {group.items.map((item) => {
-                  const Icon = item.icon;
-                  const isActive = pathname === item.href || pathname.startsWith(item.href + "/");
-                  return (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      title={collapsed ? item.label : undefined}
-                      onClick={() => {
-                        closeOnMobile();
-                        // Already inside this section: send it back to its home view.
-                        if (isActive) resetView();
-                      }}
-                      className={cn(
-                        "relative flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-all duration-200",
-                        isActive
-                          ? "bg-brand-soft text-brand font-semibold"
-                          : "text-slate-600 hover:bg-slate-50 hover:text-ink",
-                        collapsed && "lg:justify-center lg:px-2"
-                      )}
-                    >
-                      {isActive && (
-                        <span className="absolute -left-3 top-1.5 bottom-1.5 w-1 rounded-r-full bg-brand" />
-                      )}
-                      <Icon className={cn("h-5 w-5 shrink-0", isActive ? "text-brand" : "text-slate-400")} />
-                      <span className={cn("flex-1", collapsed && "lg:hidden")}>{item.label}</span>
-                      {((item.href === hodNavItem.href && !!hodPending) || (item.href === trainingHodNavItem.href && !!trainingPending)
-                        || (item.href === appraisalReviewNavItem.href && !!appraisalPending)) && (
-                        <span className={cn(
-                          "bg-brand text-white text-[11px] font-bold rounded-full px-1.5 min-w-[20px] text-center",
-                          collapsed && "lg:absolute lg:top-1 lg:right-1 lg:min-w-[16px] lg:text-[9px]"
-                        )}>
-                          {item.href === hodNavItem.href ? hodPending : item.href === trainingHodNavItem.href ? trainingPending : appraisalPending}
-                        </span>
-                      )}
-                    </Link>
-                  );
-                })}
+          {navGroups.map((group, gi) => {
+            // Overview and one-page groups are plain links; the rest open like a dropdown.
+            const dropdown = !!group.icon && group.items.length > 1;
+            const open = openGroups[group.title] ?? group.items.some((i) => isOn(i.href));
+            const GroupIcon = group.icon;
+            return (
+              <div key={group.title} className={cn(gi > 0 && "mt-1")}>
+                {gi > 0 && <div className={cn("hidden mx-3 my-2 border-t border-line", collapsed && "lg:block")} />}
+                {dropdown && GroupIcon && (
+                  <button
+                    type="button"
+                    onClick={() => setOpenGroups((g) => ({ ...g, [group.title]: !open }))}
+                    aria-expanded={open}
+                    className={cn(
+                      "w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-50 hover:text-ink transition-colors",
+                      collapsed && "lg:hidden"
+                    )}
+                  >
+                    <GroupIcon className="h-5 w-5 shrink-0 text-slate-400" />
+                    <span className="flex-1 text-left">{group.title}</span>
+                    <ChevronDown className={cn("h-4 w-4 text-slate-400 transition-transform", !open && "-rotate-90")} />
+                  </button>
+                )}
+                <div className={cn("space-y-0.5", dropdown && !open && "hidden", dropdown && !open && collapsed && "lg:block", dropdown && "mt-0.5")}>
+                  {group.items.map((item) => {
+                    const Icon = item.icon;
+                    const isActive = isOn(item.href);
+                    return (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        title={collapsed ? item.label : undefined}
+                        onClick={() => {
+                          closeOnMobile();
+                          // Already inside this section: send it back to its home view.
+                          if (isActive) resetView();
+                        }}
+                        className={cn(
+                          "relative flex items-center gap-3 px-4 rounded-xl text-sm font-medium transition-all duration-200",
+                          dropdown ? "py-2 pl-12" : "py-2.5",
+                          isActive
+                            ? "bg-brand-soft text-brand font-semibold"
+                            : "text-slate-600 hover:bg-slate-50 hover:text-ink",
+                          collapsed && "lg:justify-center lg:px-2 lg:py-2.5"
+                        )}
+                      >
+                        {isActive && (
+                          <span className="absolute -left-3 top-1.5 bottom-1.5 w-1 rounded-r-full bg-brand" />
+                        )}
+                        <Icon className={cn("h-5 w-5 shrink-0", isActive ? "text-brand" : "text-slate-400", dropdown && "hidden", dropdown && collapsed && "lg:block")} />
+                        <span className={cn("flex-1", collapsed && "lg:hidden")}>{item.label}</span>
+                        {((item.href === hodNavItem.href && !!hodPending) || (item.href === trainingHodNavItem.href && !!trainingPending)
+                          || (item.href === appraisalReviewNavItem.href && !!appraisalPending)) && (
+                          <span className={cn(
+                            "bg-brand text-white text-[11px] font-bold rounded-full px-1.5 min-w-[20px] text-center",
+                            collapsed && "lg:absolute lg:top-1 lg:right-1 lg:min-w-[16px] lg:text-[9px]"
+                          )}>
+                            {item.href === hodNavItem.href ? hodPending : item.href === trainingHodNavItem.href ? trainingPending : appraisalPending}
+                          </span>
+                        )}
+                      </Link>
+                    );
+                  })}
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </nav>
 
         {/* Logout */}
