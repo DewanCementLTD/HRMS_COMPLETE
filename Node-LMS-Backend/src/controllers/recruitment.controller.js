@@ -479,9 +479,8 @@ export const reEvaluateMissing = async (req, res, next) => {
     if (!Number.isInteger(jobId) || jobId < 1) return res.status(422).json({ detail: "job_id must be a number" });
     const { final_c, final_b } = await _getScope(req, res);
     const result = await recruitmentService.reEvaluateMissing(jobId, final_c, final_b);
-    if (result.status === "busy") return res.status(409).json({ detail: result.message });
     if (result.status === "error") return res.status(404).json({ detail: result.message });
-    res.json(result);
+    res.status(result.status === "started" ? 202 : 200).json(result);
   } catch (err) {
     next(err);
   }
