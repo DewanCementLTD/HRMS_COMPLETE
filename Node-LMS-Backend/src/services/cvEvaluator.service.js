@@ -61,6 +61,26 @@ function getClient() {
 /** Tests only: answer Gemini calls with a stand-in ({ models: { generateContent } }). */
 export const _setClientForTest = (c) => { client = c; };
 
+// The only recommendations the AI may give (cv_evaluator.py has the same list and mapping).
+export const RECOMMENDATIONS = ['Hire', 'Interview', 'Consider', 'Reject'];
+
+/**
+ * Any recommendation text -> one of RECOMMENDATIONS (null when empty).
+ * Used on new answers and, for display only, on rows saved before the list
+ * existed: Shortlist -> Hire, "Consider for Interview" -> Interview,
+ * Hold / Borderline / Review / "Consider for Future" -> Consider.
+ */
+export const canonicalRecommendation = (v) => {
+  const s = String(v ?? '').trim().toLowerCase();
+  if (!s) return null;
+  const exact = RECOMMENDATIONS.find((r) => r.toLowerCase() === s);
+  if (exact) return exact;
+  if (/^(reject|not (suitable|recommended|a fit)|unsuitable|decline|no hire|do not)/.test(s)) return 'Reject';
+  if (s.includes('interview')) return 'Interview';
+  if (/^(shortlist|strong(ly)? (hire|candidate|match|fit|recommend)|hire|offer|highly recommended|recommend)/.test(s)) return 'Hire';
+  return 'Consider'; // hold, borderline, review…, consider…, maybe, anything else: a person should look
+};
+
 const SYSTEM_INSTRUCTION = "You are a fast, precise CV screening engine. Do not narrate reasoning. Respond with only the final JSON object matching the required schema -- no preamble, no explanation, no markdown code fences.";
 
 const METRICS_OBJ = `{
@@ -81,7 +101,7 @@ const JSON_TEMPLATE = `{
     "overall_score": 0,
     "strengths": ["..."],
     "weaknesses": ["..."],
-    "recommendation": "...",
+    "recommendation": "Hire | Interview | Consider | Reject",
     "summary": "..."
   }
 }`;
@@ -149,7 +169,7 @@ const CandidateAssessmentSchema = {
         overall_score: { type: 'INTEGER' },
         strengths: { type: 'ARRAY', items: { type: 'STRING' } },
         weaknesses: { type: 'ARRAY', items: { type: 'STRING' } },
-        recommendation: { type: 'STRING' },
+        recommendation: { type: 'STRING', format: 'enum', enum: RECOMMENDATIONS },
         summary: { type: 'STRING' },
       },
       required: ['compatibility', 'technical_match', 'experience_match', 'overall_score', 'strengths', 'weaknesses', 'recommendation', 'summary'],
@@ -189,6 +209,8 @@ function normalizeAssessment(assessment, metricsOnly) {
     if (!ev || typeof ev !== 'object') {
       valid = false;
     } else {
+      // Models without JSON mode can still answer "Shortlist" etc.: store one of the four.
+      ev.recommendation = canonicalRecommendation(ev.recommendation);
       for (const k of ['compatibility', 'technical_match', 'experience_match', 'overall_score']) {
         ev[k] = coerceInt(ev[k]);
         if (typeof ev[k] !== 'number' || !Number.isInteger(ev[k])) valid = false;
@@ -219,7 +241,7 @@ Be thorough on extraction but concise in wording -- do NOT copy the CV verbatim.
   if (metricsOnly) {
     body = `Analyze the candidate from the CV text below and build their profile.\n\n${extractionTask}\n\n--- CV TEXT START ---\n${cvText.substring(0, MAX_TEXT_CHARS)}\n--- CV TEXT END ---\n\n${schemaClause}`;
   } else {
-    body = `Analyze the candidate from the CV text below.\n1. ${extractionTask}\n2. Evaluate the candidate against the Job Description into the 'evaluation' object (scores are integers 0-100): compatibility, technical_match, experience_match, overall_score, strengths, weaknesses, a one-word/phrase recommendation, and a job-specific summary.\n\nJob Description: ${jobDescription}\n\n--- CV TEXT START ---\n${cvText.substring(0, MAX_TEXT_CHARS)}\n--- CV TEXT END ---\n\n${schemaClause}`;
+    body = `Analyze the candidate from the CV text below.\n1. ${extractionTask}\n2. Evaluate the candidate against the Job Description into the 'evaluation' object (scores are integers 0-100): compatibility, technical_match, experience_match, overall_score, strengths, weaknesses, a recommendation that is exactly one of Hire, Interview, Consider or Reject, and a job-specific summary.\n\nJob Description: ${jobDescription}\n\n--- CV TEXT START ---\n${cvText.substring(0, MAX_TEXT_CHARS)}\n--- CV TEXT END ---\n\n${schemaClause}`;
   }
 
   if (!caps.system_instruction) {

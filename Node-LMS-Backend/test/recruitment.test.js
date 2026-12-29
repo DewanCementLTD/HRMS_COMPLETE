@@ -23,3 +23,20 @@ test('Gemini 429 on every attempt is flagged as quota; a permanent error is not'
     _setClientForTest(null);
   }
 });
+
+test('AI recommendation: always one of Hire / Interview / Consider / Reject', async () => {
+  const { canonicalRecommendation: c, RECOMMENDATIONS } = await import('../src/services/cvEvaluator.service.js');
+  assert.deepEqual(RECOMMENDATIONS, ['Hire', 'Interview', 'Consider', 'Reject']);
+  const cases = {
+    Hire: 'Hire', hire: 'Hire', Shortlist: 'Hire', 'Strong Hire': 'Hire', 'Strong Candidate': 'Hire',
+    'Strong Match': 'Hire', 'Strong Fit': 'Hire', 'Strongly Recommend': 'Hire', 'Strongly Consider': 'Consider',
+    'Interview with caution': 'Interview', 'Consider for Junior role': 'Consider', Overqualified: 'Consider', Conditional: 'Consider',
+    Interview: 'Interview', 'Consider for Interview': 'Interview', 'Recommended for interview': 'Interview',
+    Consider: 'Consider', Hold: 'Consider', Borderline: 'Consider', Review: 'Consider',
+    'Consider for Future': 'Consider', 'Review for alternative senior roles': 'Consider', Maybe: 'Consider',
+    Reject: 'Reject', 'Not Suitable': 'Reject', 'not recommended': 'Reject',
+  };
+  for (const [input, want] of Object.entries(cases)) assert.equal(c(input), want, input);
+  assert.equal(c(null), null);
+  assert.equal(c('  '), null);
+});
