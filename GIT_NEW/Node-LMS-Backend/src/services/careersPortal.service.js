@@ -152,11 +152,32 @@ export const getPublicJob = async (compc, jobId) => {
 // CV upload + extraction
 // ------------------------------------------------------------------
 const AI_DIR = fileURLToPath(new URL('../../../LMS-Backend/AI/', import.meta.url));
-const pythonExe = () => {
-  if (process.env.CV_PYTHON) return process.env.CV_PYTHON;
-  const venv = path.join(AI_DIR, '..', '.venv', 'Scripts', 'python.exe');
-  return fs.existsSync(venv) ? venv : 'python';
+// The AI venv (the one cv_watcher runs from) has pymupdf/pytesseract; the
+// LMS-Backend venv does not, so it is only a fallback.
+export const pythonExe = (env = process.env, exists = fs.existsSync) => {
+  if (env.CV_PYTHON) return env.CV_PYTHON;
+  const venvs = [
+    path.join(AI_DIR, '.venv', 'Scripts', 'python.exe'),
+    path.join(AI_DIR, '..', '.venv', 'Scripts', 'python.exe'),
+  ];
+  return venvs.find((p) => exists(p)) ?? 'python';
 };
+
+/** Startup check: can the chosen Python read PDFs? Logs an error if not; never throws. */
+export const checkCvPython = () => new Promise((resolve) => {
+  const exe = pythonExe();
+  execFile(exe, ['-c', 'import pymupdf'], { cwd: AI_DIR, timeout: 30000, windowsHide: true }, (err, _out, stderr) => {
+    if (err) {
+      const missing = String(stderr || '').match(/No module named '([^']+)'/)?.[1];
+      const why = missing ? `Python module '${missing}' is missing` : `Python could not be started (${err.message})`;
+      logger.error({ python: exe, missing: missing ?? null },
+        `[CAREERS] CV reading will fail: ${why} (python: ${exe}). Set CV_PYTHON or install the AI requirements in that venv.`);
+    } else {
+      logger.info({ python: exe }, '[CAREERS] CV reader Python OK');
+    }
+    resolve(!err);
+  });
+});
 
 /** Temp folder for not-yet-submitted portal CVs. Deliberately NOT under
  *  RECRUITMENT_CVS, so the bulk cv_watcher never picks these up. */
@@ -272,7 +293,7 @@ export const extractCv = async (absPath) => {
     return { status: 'unsupported', message: 'We could not read text from this file type. Please fill in your details below.', profile: null };
   }
   if (!x.ok || !String(x.text || '').trim()) {
-    logger.warn({ err: x.error }, '[CAREERS] CV text extraction failed');
+    logger.warn({ err: x.error, python: pythonExe() }, '[CAREERS] CV text extraction failed');
     return { status: 'failed', message: 'We could not read your CV automatically. Please fill in your details below.', profile: null };
   }
   try {

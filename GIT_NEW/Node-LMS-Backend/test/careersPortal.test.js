@@ -73,3 +73,13 @@ test('rate limit answers 429 after max', () => {
   assert.equal(nexts, 2);
   assert.equal(status, 429);
 });
+
+test('CV Python: CV_PYTHON, then the AI venv, then the LMS-Backend venv, then python', async () => {
+  const { pythonExe } = await import('../src/services/careersPortal.service.js');
+  const ai = /LMS-Backend[\\/]AI[\\/]\.venv[\\/]Scripts[\\/]python\.exe$/;
+  const lms = /LMS-Backend[\\/]\.venv[\\/]Scripts[\\/]python\.exe$/;
+  assert.equal(pythonExe({ CV_PYTHON: 'C:/py/python.exe' }, () => true), 'C:/py/python.exe');
+  assert.match(pythonExe({}, () => true), ai);
+  assert.match(pythonExe({}, (p) => lms.test(p) && !ai.test(p)), lms);
+  assert.equal(pythonExe({}, () => false), 'python');
+});
