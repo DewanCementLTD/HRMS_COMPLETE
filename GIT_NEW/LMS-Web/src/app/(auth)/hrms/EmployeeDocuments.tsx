@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useCallback, useRef } from "react";
 import { FileText, Upload, Download, Eye, Trash2, Loader2 } from "lucide-react";
-import { Card, CardContent, CardHeader } from "@/components/ui/Card";
+import { CardContent, CollapsibleCard } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
@@ -14,10 +14,10 @@ import {
 const DOC_TYPES = [
   { value: "", label: "Select type" },
   { value: "CNIC", label: "CNIC" },
-  { value: "Degree", label: "Degree / Certificate" },
-  { value: "Appoint", label: "Appointment Letter" },
+  { value: "Degree", label: "Degree / certificate" },
+  { value: "Appoint", label: "Appointment letter" },
   { value: "Contract", label: "Contract" },
-  { value: "Experience", label: "Experience Letter" },
+  { value: "Experience", label: "Experience letter" },
   { value: "Photo", label: "Photo" },
   { value: "Other", label: "Other" },
 ];
@@ -76,13 +76,7 @@ export function EmployeeDocuments({ empcode, adminCardNo }: { empcode: string; a
   };
 
   return (
-    <Card className="mb-6">
-      <CardHeader>
-        <div className="flex items-center gap-2">
-          <FileText className="h-5 w-5 text-indigo-500" />
-          <h2 className="text-lg font-semibold text-gray-900">Documents</h2>
-        </div>
-      </CardHeader>
+    <CollapsibleCard className="mb-6" title="Documents" icon={<FileText className="h-5 w-5 text-indigo-500" />}>
       <CardContent>
         {error && (
           <div className="mb-3 p-2.5 rounded-lg bg-red-50 border border-red-100 text-sm text-red-600">{error}</div>
@@ -91,7 +85,7 @@ export function EmployeeDocuments({ empcode, adminCardNo }: { empcode: string; a
         {/* Upload row */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end mb-5">
           <Select label="Type" value={dType} onChange={(e) => setDType(e.target.value)} options={DOC_TYPES} />
-          <Input label="Document Name" value={docName} onChange={(e) => setDocName(e.target.value)} placeholder="e.g. CNIC front" />
+          <Input label="Document name" value={docName} onChange={(e) => setDocName(e.target.value)} placeholder="e.g. CNIC front" />
           <Input label="Remarks" value={remarks} onChange={(e) => setRemarks(e.target.value)} placeholder="Optional" />
           <div>
             <label className="text-xs font-medium text-gray-500 mb-1 block">File</label>
@@ -106,7 +100,7 @@ export function EmployeeDocuments({ empcode, adminCardNo }: { empcode: string; a
         <div className="mb-5">
           <Button onClick={submit} disabled={uploading} size="sm">
             {uploading ? <Loader2 className="h-4 w-4 mr-1.5 animate-spin" /> : <Upload className="h-4 w-4 mr-1.5" />}
-            Upload Document
+            Upload document
           </Button>
         </div>
 
@@ -125,9 +119,9 @@ export function EmployeeDocuments({ empcode, adminCardNo }: { empcode: string; a
                 <tr>
                   <th className="px-3 py-2 text-left">ID</th>
                   <th className="px-3 py-2 text-left">Type</th>
-                  <th className="px-3 py-2 text-left">Document Name</th>
+                  <th className="px-3 py-2 text-left">Document name</th>
                   <th className="px-3 py-2 text-left">Remarks</th>
-                  <th className="px-3 py-2 text-left">Image Name (path)</th>
+                  <th className="px-3 py-2 text-left">Image name (path)</th>
                   <th className="px-3 py-2 text-right">Actions</th>
                 </tr>
               </thead>
@@ -161,6 +155,6 @@ export function EmployeeDocuments({ empcode, adminCardNo }: { empcode: string; a
           </div>
         )}
       </CardContent>
-    </Card>
+    </CollapsibleCard>
   );
 }
