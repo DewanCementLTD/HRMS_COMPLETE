@@ -154,7 +154,7 @@ export const listUploads = async (empcode, limit) => {
     connection = await getDirectConnection();
     const r = await connection.execute(
       `SELECT TID, EMPCODE, MOBILE_NO, SCREENSHOT_FILENAME, ATTENDANCE_TYPE, LATITUDE, LONGITUDE,
-              LOCATION_NAME, FORMATTED_ADDRESS, UPLOAD_TIME
+              ACCURACY, LOCATION_NAME, ADDRESS, FORMATTED_ADDRESS, UPLOAD_TIME
          FROM LMS_PHOTO_UPLOADS
         WHERE EMPCODE = :e
         ORDER BY UPLOAD_TIME DESC, TID DESC
@@ -170,7 +170,9 @@ export const listUploads = async (empcode, limit) => {
       attendance_type: row.ATTENDANCE_TYPE,
       latitude: row.LATITUDE,
       longitude: row.LONGITUDE,
+      accuracy: row.ACCURACY ?? null,
       location_name: row.LOCATION_NAME,
+      address: row.ADDRESS ?? null,
       formatted_address: row.FORMATTED_ADDRESS,
       upload_time: row.UPLOAD_TIME instanceof Date ? row.UPLOAD_TIME.toISOString() : row.UPLOAD_TIME,
     }));
