@@ -258,6 +258,20 @@ const TOP_K_OPTS = [
   { value: "50", label: "Top 50" },
   { value: "0", label: "All" }, // 0 = no cap
 ];
+// The AI's recommendation (the server maps older free-text answers onto these four).
+const REC_OPTS = [
+  { value: "all", label: "All recommendations" }, // not "": Select adds its own "" option
+  { value: "Hire", label: "Hire" },
+  { value: "Interview", label: "Interview" },
+  { value: "Consider", label: "Consider" },
+  { value: "Reject", label: "Reject" },
+];
+const REC_PILL: Record<string, string> = {
+  Hire: "bg-green-50 text-green-700 border-green-200",
+  Interview: "bg-indigo-50 text-indigo-700 border-indigo-200",
+  Consider: "bg-amber-50 text-amber-700 border-amber-200",
+  Reject: "bg-red-50 text-red-600 border-red-200",
+};
 const RANK_PAGE = 50; // cards rendered at a time; "Load more" adds the next lot
 const RANK_SORT_OPTS = [
   { value: "score", label: "Sort: AI score" },
@@ -279,6 +293,7 @@ function AiRankingTab({
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState<"score" | "name">("score");
   const [filter, setFilter] = useState<RankFilter>("all");
+  const [rec, setRec] = useState("all");
   const [topK, setTopK] = useState(10);
   const [more, setMore] = useState({ key: "", n: RANK_PAGE });
   const [busyApp, setBusyApp] = useState<number | null>(null);
@@ -380,7 +395,7 @@ function AiRankingTab({
   };
 
   const term = search.trim().toLowerCase();
-  let visible = all.filter((c) => (filter === "all" ? true : bucket(c) === filter));
+  let visible = all.filter((c) => (filter === "all" ? true : bucket(c) === filter) && (rec === "all" || c.recommendation === rec));
   if (term) {
     visible = visible.filter((c) =>
       [c.candidate_name, c.preferred_job_title, c.ai_note, c.email]
@@ -394,9 +409,9 @@ function AiRankingTab({
   );
   // Cap to Top K only in the default (All + score) view; drilling into a bucket
   // or searching shows every match.
-  const capped = filter === "all" && sort === "score" && !term && topK ? visible.slice(0, topK) : visible;
+  const capped = filter === "all" && rec === "all" && sort === "score" && !term && topK ? visible.slice(0, topK) : visible;
   // A new job, filter, search, sort or cap starts again from the first page.
-  const listKey = [jobId, filter, term, sort, topK].join("|");
+  const listKey = [jobId, filter, rec, term, sort, topK].join("|");
   const shown = more.key === listKey ? more.n : RANK_PAGE;
   const page = capped.slice(0, shown);
 
@@ -423,8 +438,8 @@ function AiRankingTab({
       )}
 
       {/* Controls */}
-      <div className="flex flex-col lg:flex-row gap-3 mb-4">
-        <div className="relative flex-1">
+      <div className="flex flex-col xl:flex-row gap-3 mb-4">
+        <div className="relative flex-1 min-w-[240px] self-start w-full">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
           <input
             value={search}
@@ -433,13 +448,14 @@ function AiRankingTab({
             className="w-full pl-9 pr-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300"
           />
         </div>
-        <div className="flex gap-3">
+        <div className="flex flex-wrap gap-3">
           <Select
             options={jobOpts.length ? jobOpts : [{ value: "", label: "No jobs" }]}
             value={jobId != null ? String(jobId) : ""}
             onChange={(e) => setJobId(e.target.value ? Number(e.target.value) : null)}
           />
           <Select options={TOP_K_OPTS} value={String(topK)} onChange={(e) => setTopK(Number(e.target.value))} />
+          <Select options={REC_OPTS} value={rec} onChange={(e) => setRec(e.target.value || "all")} />
           <Select options={RANK_SORT_OPTS} value={sort} onChange={(e) => setSort(e.target.value as "score" | "name")} />
         </div>
       </div>
@@ -501,6 +517,11 @@ function AiRankingTab({
                     </p>
                   </div>
                   <div className="flex items-center gap-3 shrink-0">
+                    {c.recommendation && (
+                      <span className={`px-2 py-0.5 rounded-md border text-xs font-medium ${REC_PILL[c.recommendation] ?? "bg-gray-50 text-gray-600 border-gray-200"}`}>
+                        {c.recommendation}
+                      </span>
+                    )}
                     <span
                       title={c.recommendation || undefined}
                       className={`px-2.5 py-1 rounded-md text-sm font-semibold ${scorePillClasses(c.score_band)}`}

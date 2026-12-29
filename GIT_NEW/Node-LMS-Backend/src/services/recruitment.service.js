@@ -4,7 +4,7 @@ import path from 'path';
 import { getDirectConnection } from "../config/database.js";
 import { resolveFilterLists } from "./adminRights.service.js";
 import { safeName, DOCS_ROOT, DOCS_BASE } from './documents.service.js';
-import { evaluateCv } from './cvEvaluator.service.js';
+import { evaluateCv, canonicalRecommendation } from './cvEvaluator.service.js';
 
 import { logger } from '../utils/logger.js';
 const rToInt = (v) => {
@@ -2554,7 +2554,7 @@ export const getApplicationEvaluation = async (appId) => {
     const ev = Object.fromEntries(
       Object.entries(row).map(([k, v]) => [k.toLowerCase(), v])
     );
-    ev.recommendation = await readLob(ev.recommendation);
+    ev.recommendation = canonicalRecommendation(await readLob(ev.recommendation)); // old free-text rows shown as one of the four
     ev.summary = await readLob(ev.summary);
     
     const eid = ev.evaluation_id;
@@ -2841,7 +2841,7 @@ export const rankJobApplicants = async (jobId, topK = 10, compc = null, brnch = 
         compatibility: rToInt(r.COMPATIBILITY),
         technical_match: rToInt(r.TECHNICAL_MATCH),
         experience_match: rToInt(r.EXPERIENCE_MATCH),
-        recommendation: await readLob(r.RECOMMENDATION),
+        recommendation: canonicalRecommendation(await readLob(r.RECOMMENDATION)),
         ai_note: await readLob(r.SUMMARY),
         model_name: await readLob(r.MODEL_NAME),
         processed_at: r.PROCESSED_AT,

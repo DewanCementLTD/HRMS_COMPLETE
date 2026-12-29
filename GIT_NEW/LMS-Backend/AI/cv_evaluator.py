@@ -25,7 +25,7 @@ import re
 import threading
 import time
 
-from typing import Annotated
+from typing import Annotated, Literal
 
 from google import genai
 from google.genai import types
@@ -47,6 +47,34 @@ LenientStr = Annotated[
 ]
 LenientInt = Annotated[
     int, BeforeValidator(lambda v: round(v) if isinstance(v, float) else v)
+]
+
+# The only recommendations the AI may give (Node's cvEvaluator.service.js has
+# the same list and mapping).
+RECOMMENDATIONS = ("Hire", "Interview", "Consider", "Reject")
+
+
+def canonical_recommendation(v):
+    """Any recommendation text -> one of RECOMMENDATIONS (None when empty).
+    Shortlist -> Hire, "Consider for Interview" -> Interview,
+    Hold / Borderline / Review / "Consider for Future" -> Consider."""
+    s = str(v or "").strip().lower()
+    if not s:
+        return None
+    for r in RECOMMENDATIONS:
+        if r.lower() == s:
+            return r
+    if re.match(r"(reject|not (suitable|recommended|a fit)|unsuitable|decline|no hire|do not)", s):
+        return "Reject"
+    if "interview" in s:
+        return "Interview"
+    if re.match(r"(shortlist|strong(ly)? (hire|candidate|match|fit|recommend)|hire|offer|highly recommended|recommend)", s):
+        return "Hire"
+    return "Consider"  # hold, borderline, review..., anything else: a person should look
+
+
+Recommendation = Annotated[
+    Literal["Hire", "Interview", "Consider", "Reject"], BeforeValidator(canonical_recommendation)
 ]
 
 
@@ -93,7 +121,7 @@ class EvaluationSchema(BaseModel):
     overall_score: LenientInt
     strengths: list[str]
     weaknesses: list[str]
-    recommendation: str
+    recommendation: Recommendation
     summary: str
 
 
@@ -120,7 +148,7 @@ _JSON_TEMPLATE = '{\n  "metrics": ' + _METRICS_OBJ + """,
     "overall_score": 0,
     "strengths": ["..."],
     "weaknesses": ["..."],
-    "recommendation": "...",
+    "recommendation": "Hire | Interview | Consider | Reject",
     "summary": "..."
   }
 }"""
@@ -259,8 +287,9 @@ Be thorough on extraction but concise in wording -- do NOT copy the CV verbatim.
 1. {extraction_task}
 2. Evaluate the candidate against the Job Description into the 'evaluation'
    object (scores are integers 0-100): compatibility, technical_match,
-   experience_match, overall_score, strengths, weaknesses, a one-word/phrase
-   recommendation, and a job-specific summary.
+   experience_match, overall_score, strengths, weaknesses, a recommendation
+   that is exactly one of Hire, Interview, Consider or Reject, and a
+   job-specific summary.
 
 Job Description: {job_description}
 

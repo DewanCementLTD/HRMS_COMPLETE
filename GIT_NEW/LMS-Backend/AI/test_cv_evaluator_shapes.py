@@ -133,6 +133,24 @@ def main():
           and (assessment.get("evaluation") or {}).get("overall_score") == 80)
     check("job flow: schema_valid", stats.get("schema_valid") is True)
 
+    # --- Recommendation is always one of the four ------------------------------
+    free_text = {**FULL_ASSESSMENT,
+                 "evaluation": {**FULL_ASSESSMENT["evaluation"], "recommendation": "Shortlist"}}
+    assessment, stats = with_reply(
+        free_text, lambda: cv_evaluator.evaluate_cv("cv text", "JD text", "Accountant"))
+    check("recommendation: free text 'Shortlist' stored as 'Hire'",
+          (assessment.get("evaluation") or {}).get("recommendation") == "Hire"
+          and stats.get("schema_valid") is True,
+          f"got {(assessment.get('evaluation') or {}).get('recommendation')!r}")
+    for given, want in {
+        "Interview": "Interview", "Consider for Interview": "Interview", "Hold": "Consider",
+        "Borderline": "Consider", "Review for alternative senior roles": "Consider",
+        "Consider for Future": "Consider", "Not Suitable": "Reject", "reject": "Reject",
+        "Strong Candidate": "Hire", "Strongly Recommend": "Hire", "Not Recommended": "Reject",
+    }.items():
+        got = cv_evaluator.canonical_recommendation(given)
+        check(f"recommendation: {given!r} -> {want!r}", got == want, f"got {got!r}")
+
     print()
     if FAILURES:
         print(f"{len(FAILURES)} FAILURE(S): {FAILURES}")
