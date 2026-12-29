@@ -180,20 +180,20 @@ export function LocationReportsPanel({ adminCardNo }: { adminCardNo: string }) {
       <div className="flex flex-wrap items-center gap-3">
         <div className="flex items-center gap-2">
           <Navigation className="h-5 w-5 text-indigo-600" />
-          <h2 className="text-lg font-semibold text-gray-900">Location Reports</h2>
+          <h2 className="text-lg font-semibold text-gray-900">Location reports</h2>
         </div>
         <div className="flex items-center gap-1 p-1 bg-gray-100 rounded-xl text-sm ml-auto">
           <button
             onClick={() => setKind("trail")}
             className={`px-3 py-1.5 rounded-lg font-medium transition-all ${kind === "trail" ? "bg-white text-indigo-700 shadow-sm" : "text-gray-500 hover:text-gray-800"}`}
           >
-            Employee Trail
+            Employee trail
           </button>
           <button
             onClick={() => setKind("summary")}
             className={`px-3 py-1.5 rounded-lg font-medium transition-all ${kind === "summary" ? "bg-white text-indigo-700 shadow-sm" : "text-gray-500 hover:text-gray-800"}`}
           >
-            Tracking Summary
+            Tracking summary
           </button>
         </div>
       </div>
@@ -222,7 +222,7 @@ export function LocationReportsPanel({ adminCardNo }: { adminCardNo: string }) {
             </div>
           ) : (
             <SearchableSelect value={branchFilter} onChange={(v) => setBranchFilter(v)}
-              placeholder="All Branches" className="min-w-[12rem]"
+              placeholder="All branches" className="min-w-[12rem]"
               options={companyBranches.map((b) => ({ value: b.code, label: b.name }))} />
           )}
         </div>
@@ -268,7 +268,7 @@ export function LocationReportsPanel({ adminCardNo }: { adminCardNo: string }) {
       {!hasRun ? (
         <div className="flex flex-col items-center justify-center py-16 text-gray-300">
           <Navigation className="h-10 w-10 mb-2" />
-          <p className="text-sm text-gray-400">Choose a date range and click Generate.</p>
+          <p className="text-sm text-gray-400">Choose a date range and click generate.</p>
         </div>
       ) : rowCount === 0 ? (
         <div className="flex flex-col items-center justify-center py-16 text-gray-300">

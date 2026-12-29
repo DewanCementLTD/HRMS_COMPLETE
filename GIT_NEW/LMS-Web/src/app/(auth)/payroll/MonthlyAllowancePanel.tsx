@@ -109,11 +109,11 @@ export function MonthlyAllowancePanel({ adminCardNo }: { adminCardNo: string }) 
       <Card>
         <CardContent className="py-4">
           <div className="flex flex-wrap items-center gap-3 mb-4">
-            <h3 className="font-semibold text-gray-900 flex items-center gap-2"><Coins className="h-4 w-4 text-indigo-600" /> Monthly Allowances</h3>
+            <h3 className="font-semibold text-gray-900 flex items-center gap-2"><Coins className="h-4 w-4 text-indigo-600" /> Monthly allowances</h3>
             {periods.length > 0 ? (
               <EntryPeriodSelect periods={periods} period={period} onChange={setPeriod} disabled={loading} />
             ) : (
-              <span className="text-xs bg-amber-50 text-amber-700 border border-amber-100 rounded-full px-2.5 py-1">No open period — open one in Period Opening</span>
+              <span className="text-xs bg-amber-50 text-amber-700 border border-amber-100 rounded-full px-2.5 py-1">No open period — open one in period opening</span>
             )}
             <Button variant="secondary" size="sm" onClick={() => { loadStatic(); loadRows(); }} disabled={loading} className="ml-auto">
               <RefreshCw className={`h-4 w-4 mr-1 ${loading ? "animate-spin" : ""}`} /> Refresh
@@ -131,7 +131,7 @@ export function MonthlyAllowancePanel({ adminCardNo }: { adminCardNo: string }) 
                 placeholder="Search allowance…" options={types.map((t) => ({ value: t.allowance_id, label: t.allowance_desc }))} />
               <Input label="Amount" amount value={form.amount}
                 onChange={(e) => setForm((f) => ({ ...f, amount: e.target.value.replace(/[^0-9.]/g, "") }))} placeholder="0" />
-              <Input label="OT Hours (optional)" type="number" min="0" value={form.ot_hour}
+              <Input label="OT hours (optional)" type="number" min="0" value={form.ot_hour}
                 onChange={(e) => setForm((f) => ({ ...f, ot_hour: e.target.value.replace(/[^0-9.]/g, "") }))} placeholder="—" />
               <Input label="Remarks" value={form.remarks} onChange={(e) => setForm((f) => ({ ...f, remarks: e.target.value }))} placeholder="Optional" />
             </div>
@@ -140,7 +140,7 @@ export function MonthlyAllowancePanel({ adminCardNo }: { adminCardNo: string }) 
                 size="sm" onClick={save} disabled={saving || !editable}
                 title={editable ? "Save this allowance" : `${selected?.label ?? "This period"} is closed — entries can only be made in the open period`}
               >
-                {saving ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : <Plus className="h-4 w-4 mr-1" />} Save Allowance
+                {saving ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : <Plus className="h-4 w-4 mr-1" />} Save allowance
               </Button>
             </div>
           </div>
@@ -163,7 +163,7 @@ export function MonthlyAllowancePanel({ adminCardNo }: { adminCardNo: string }) 
                     <th className="px-3 py-2 text-left">Employee</th><th className="px-3 py-2 text-left">Code</th>
                     <th className="px-3 py-2 text-left">Designation</th><th className="px-3 py-2 text-left">Department</th>
                     <th className="px-3 py-2 text-left">Allowance</th><th className="px-3 py-2 text-right">Amount</th>
-                    <th className="px-3 py-2 text-right">OT Hrs</th><th className="px-3 py-2 text-left">Remarks</th>
+                    <th className="px-3 py-2 text-right">OT hrs</th><th className="px-3 py-2 text-left">Remarks</th>
                     <th className="px-3 py-2 text-right">Actions</th>
                   </tr>
                 </thead>

@@ -59,10 +59,10 @@ function SectionTitle({
 }
 
 const QUICK_ACTIONS = [
-  { href: "/leave/apply", title: "Apply Leave", sub: "Submit a new leave request", Icon: CalendarPlus },
-  { href: "/leave/status", title: "Leave Status", sub: "Track your leave requests", Icon: FileText },
-  { href: "/attendance", title: "View Attendance", sub: "Check your attendance records", Icon: Clock },
-  { href: "/profile", title: "My Profile", sub: "View & update your information", Icon: User },
+  { href: "/leave/apply", title: "Apply leave", sub: "Submit a new leave request", Icon: CalendarPlus },
+  { href: "/leave/status", title: "Leave status", sub: "Track your leave requests", Icon: FileText },
+  { href: "/attendance", title: "View attendance", sub: "Check your attendance records", Icon: Clock },
+  { href: "/profile", title: "My profile", sub: "View & update your information", Icon: User },
 ];
 
 export default function DashboardPage() {
@@ -144,7 +144,7 @@ export default function DashboardPage() {
       Icon: Briefcase,
     },
     {
-      label: "Joined On",
+      label: "Joined on",
       value: formatDate(dashboard?.date_of_join || ""),
       Icon: CalendarDays,
     },
@@ -155,7 +155,7 @@ export default function DashboardPage() {
         { label: "Present", value: attendanceSummary.present, tile: "bg-emerald-50", text: "text-emerald-600" },
         { label: "Absent", value: attendanceSummary.absent_days, tile: "bg-red-50", text: "text-red-500" },
         { label: "Late", value: attendanceSummary.late_days ?? 0, tile: "bg-amber-50", text: "text-amber-500" },
-        { label: "Total Days", value: attendanceSummary.total_days, tile: "bg-brand-soft", text: "text-brand" },
+        { label: "Total days", value: attendanceSummary.total_days, tile: "bg-brand-soft", text: "text-brand" },
       ]
     : [];
 
@@ -173,7 +173,7 @@ export default function DashboardPage() {
               className="flex items-center gap-2 px-4 py-2 rounded-xl bg-brand text-white hover:bg-blue-700 transition-colors text-sm font-medium shadow-sm"
             >
               <ToggleLeft className="h-5 w-5" />
-              Switch to HR View
+              Switch to HR view
             </button>
           ) : undefined
         }
@@ -200,7 +200,7 @@ export default function DashboardPage() {
       {/* Leave balance + attendance this month */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <Card className={`p-5 ${attendanceSummary ? "lg:col-span-7" : "lg:col-span-12"}`}>
-          <SectionTitle icon={FileText} title="Leave Balance" href="/leave/status" linkLabel="View Details" />
+          <SectionTitle icon={FileText} title="Leave balance" href="/leave/status" linkLabel="View details" />
           {leaveBalances.length === 0 ? (
             <p className="text-slate-400 text-sm py-4">No leave balance data available</p>
           ) : (
@@ -232,7 +232,7 @@ export default function DashboardPage() {
 
         {attendanceSummary && (
           <Card className="p-5 lg:col-span-5">
-            <SectionTitle icon={CalendarDays} title="Attendance This Month" href="/attendance" linkLabel="View Attendance" />
+            <SectionTitle icon={CalendarDays} title="Attendance this month" href="/attendance" linkLabel="View attendance" />
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               {attendanceTiles.map((t) => (
                 <div key={t.label} className={`${t.tile} rounded-xl px-2 py-4 text-center`}>
@@ -249,7 +249,7 @@ export default function DashboardPage() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         {attendanceSummary && (
           <Card className="p-5 lg:col-span-7">
-            <SectionTitle icon={BarChart3} title="Attendance Overview" />
+            <SectionTitle icon={BarChart3} title="Attendance overview" />
             <div className="flex flex-col md:flex-row gap-5">
               <div className="flex-1 min-w-0">
                 <AttendanceChart summary={attendanceSummary} />
@@ -275,7 +275,7 @@ export default function DashboardPage() {
         )}
 
         <Card className={`p-5 ${attendanceSummary ? "lg:col-span-5" : "lg:col-span-12"}`}>
-          <SectionTitle icon={Zap} title="Quick Actions" />
+          <SectionTitle icon={Zap} title="Quick actions" />
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {QUICK_ACTIONS.map(({ href, title, sub, Icon }) => (
               <Link
@@ -300,7 +300,7 @@ export default function DashboardPage() {
       {/* Leave balance chart + motivational card */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <Card className="p-5 lg:col-span-7">
-          <SectionTitle icon={PieIcon} title="Balance Chart" href="/leave/apply" linkLabel="Apply Leave" />
+          <SectionTitle icon={PieIcon} title="Balance chart" href="/leave/apply" linkLabel="Apply leave" />
           <div className="flex flex-col md:flex-row md:items-center gap-5">
             <div className="flex-1 min-w-0">
               <LeaveBalanceChart balances={leaveBalances} />

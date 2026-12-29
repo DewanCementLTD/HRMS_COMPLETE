@@ -22,13 +22,13 @@ export default function MyTrainingPage() {
 
   return (
     <div className="animate-fade-in">
-      <PageHeader title="My Training" subtitle="Request training, follow approvals, take tests and download certificates" />
+      <PageHeader title="My training" subtitle="Request training, follow approvals, take tests and download certificates" />
       {!token ? <Card><SignInAgain /></Card> : (
         <>
           <Tabs<Tab> value={tab} onChange={setTab} tabs={[
-            { id: "trainings", label: "My Trainings", icon: GraduationCap },
-            { id: "request", label: "Request Training", icon: BookOpen },
-            { id: "requests", label: "My Requests", icon: ClipboardList },
+            { id: "trainings", label: "My trainings", icon: GraduationCap },
+            { id: "request", label: "Request training", icon: BookOpen },
+            { id: "requests", label: "My requests", icon: ClipboardList },
           ]} />
           {tab === "trainings" && <MyTrainingsPanel card={card} token={token} />}
           {tab === "request" && <RequestTrainingPanel card={card} token={token} onSubmitted={() => setTab("requests")} />}

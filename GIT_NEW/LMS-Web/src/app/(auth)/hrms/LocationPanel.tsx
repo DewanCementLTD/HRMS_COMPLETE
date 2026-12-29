@@ -215,7 +215,7 @@ function PointsDrawer({
           <button
             onClick={onClose}
             className="p-2 rounded-xl bg-white border border-gray-200 hover:bg-red-50 hover:border-red-300 text-gray-500 hover:text-red-600 transition-all shadow-sm"
-            title="Close (Esc)"
+            title="Close (esc)"
           >
             <X className="h-4 w-4" />
           </button>
@@ -460,9 +460,9 @@ function TrackSettingsTab({ adminCardNo }: { adminCardNo: string }) {
                 <tr>
                   <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Employee</th>
                   <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Code</th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Track Location</th>
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Track location</th>
                   <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap">
-                    Capture Interval
+                    Capture interval
                     <span className="block text-[10px] normal-case font-normal text-gray-400">How often GPS is recorded</span>
                   </th>
                   <th className="px-4 py-3" />
@@ -666,7 +666,7 @@ export function LocationPanel({
           }`}
         >
           <MapPin className="h-4 w-4" />
-          Live Tracking
+          Live tracking
         </button>
         <button
           onClick={() => setLocTab("settings")}
@@ -677,7 +677,7 @@ export function LocationPanel({
           }`}
         >
           <Settings className="h-4 w-4" />
-          Track Settings
+          Track settings
         </button>
         <button
           onClick={() => setLocTab("reports")}
@@ -714,7 +714,7 @@ export function LocationPanel({
             <div className="flex items-center gap-2">
               <MapPin className="h-5 w-5 text-brand" />
               {/* ← White heading as requested */}
-              <h2 className="text-lg font-bold text-ink">Employee Locations</h2>
+              <h2 className="text-lg font-bold text-ink">Employee locations</h2>
             </div>
             <div className="ml-auto flex items-center gap-2">
               <input
@@ -748,7 +748,7 @@ export function LocationPanel({
               <MapPin className="h-12 w-12 mb-4 opacity-30" />
               <p className="text-sm font-medium">No location data recorded for {date}</p>
               <p className="text-xs mt-1 opacity-70">
-                Enable tracking for employees in the Track Settings tab.
+                Enable tracking for employees in the track settings tab.
               </p>
             </div>
           )}

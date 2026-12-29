@@ -52,7 +52,7 @@ export function RequestFields({ draft, setDraft, courses }: {
         onChange={(e) => setDraft({ ...draft, course_id: e.target.value ? Number(e.target.value) : null })}
         options={courses.map((c) => ({ value: c.course_id, label: `${c.title} (${c.course_code})` }))} />
       {!draft.course_id && (
-        <Input label="Training needed (not in the catalog)" placeholder="e.g. Advanced Excel, Oracle ERP basics"
+        <Input label="Training needed (not in the catalog)" placeholder="e.g. Advanced Excel, oracle ERP basics"
           value={draft.requested_topic} onChange={(e) => setDraft({ ...draft, requested_topic: e.target.value })} />
       )}
       <TextArea label="Why is this training needed?" value={draft.reason} onChange={(v) => setDraft({ ...draft, reason: v })}

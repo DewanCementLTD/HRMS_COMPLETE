@@ -123,11 +123,11 @@ export function AbsentDaysPanel({ adminCardNo }: { adminCardNo: string }) {
       <Card>
         <CardContent className="py-4">
           <div className="flex flex-wrap items-center gap-3 mb-4">
-            <h3 className="font-semibold text-gray-900 flex items-center gap-2"><CalendarX className="h-4 w-4 text-indigo-600" /> Absent Days</h3>
+            <h3 className="font-semibold text-gray-900 flex items-center gap-2"><CalendarX className="h-4 w-4 text-indigo-600" /> Absent days</h3>
             {periods.length > 0 ? (
               <EntryPeriodSelect periods={periods} period={period} onChange={setPeriod} disabled={loading} />
             ) : (
-              <span className="text-xs bg-amber-50 text-amber-700 border border-amber-100 rounded-full px-2.5 py-1">No open period — open one in Period Opening</span>
+              <span className="text-xs bg-amber-50 text-amber-700 border border-amber-100 rounded-full px-2.5 py-1">No open period — open one in period opening</span>
             )}
             <Button variant="secondary" size="sm" onClick={() => { loadStatic(); loadRows(); }} disabled={loading} className="ml-auto">
               <RefreshCw className={`h-4 w-4 mr-1 ${loading ? "animate-spin" : ""}`} /> Refresh
@@ -143,13 +143,13 @@ export function AbsentDaysPanel({ adminCardNo }: { adminCardNo: string }) {
                 <SearchableSelect label="Employee" value={empcode} onChange={pickEmployee}
                   placeholder="Search the employee…" options={empOptions} />
               </div>
-              <Input label="Absent Days" type="number" min="0" inputMode="decimal" value={days}
+              <Input label="Absent days" type="number" min="0" inputMode="decimal" value={days}
                 onChange={(e) => setDays(e.target.value.replace(/[^0-9.]/g, ""))} placeholder="0" />
             </div>
             <div className="mt-3 flex items-center gap-3">
               <Button size="sm" onClick={save} disabled={saving || !editable}
                 title={editable ? "Save absent days" : `${selected?.label ?? "This period"} is closed — entries can only be made in the open period`}>
-                {saving ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : <Save className="h-4 w-4 mr-1" />} Save Absent Days
+                {saving ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : <Save className="h-4 w-4 mr-1" />} Save absent days
               </Button>
               {empcode && current != null && (
                 <span className="text-xs text-gray-500">Current recorded: <span className="font-semibold text-gray-700">{current}</span> day(s)</span>
@@ -159,7 +159,7 @@ export function AbsentDaysPanel({ adminCardNo }: { adminCardNo: string }) {
 
           {/* Recorded list */}
           <div className="flex items-center gap-2 mb-2">
-            <span className="text-sm font-medium text-gray-700">Recorded Absences</span>
+            <span className="text-sm font-medium text-gray-700">Recorded absences</span>
             <div className="flex items-center gap-2 bg-gray-50 border border-gray-200 rounded-xl px-3 py-1.5 w-56 ml-auto">
               <Search className="h-4 w-4 text-gray-400" />
               <input className="bg-transparent text-sm outline-none w-full" placeholder="Filter name / dept…" value={query} onChange={(e) => setQuery(e.target.value)} />
@@ -173,7 +173,7 @@ export function AbsentDaysPanel({ adminCardNo }: { adminCardNo: string }) {
                   <tr>
                     <th className="px-3 py-2 text-left">Employee</th><th className="px-3 py-2 text-left">Code</th>
                     <th className="px-3 py-2 text-left">Designation</th><th className="px-3 py-2 text-left">Department</th>
-                    <th className="px-3 py-2 text-right">Absent Days</th><th className="px-3 py-2 text-right">Actions</th>
+                    <th className="px-3 py-2 text-right">Absent days</th><th className="px-3 py-2 text-right">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-100">

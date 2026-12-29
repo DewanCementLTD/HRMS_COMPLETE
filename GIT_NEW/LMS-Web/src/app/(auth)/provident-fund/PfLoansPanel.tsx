@@ -50,7 +50,7 @@ export function PfLoansPanel({ adminCardNo }: { adminCardNo: string }) {
         <Info className="h-4 w-4 shrink-0 mt-0.5 text-brand" />
         <span>
           PF loans and withdrawals are entered in{" "}
-          <Link href="/payroll" className="text-brand font-medium hover:underline">Payroll → Loans</Link>{" "}
+          <Link href="/payroll" className="text-brand font-medium hover:underline">Payroll → loans</Link>{" "}
           with the type <b>Loan against P.F</b> (recovered through salary; reduces the available amount) or{" "}
           <b>Permanent withdrawal-PF</b> (paid out; reduces the balance).
         </span>

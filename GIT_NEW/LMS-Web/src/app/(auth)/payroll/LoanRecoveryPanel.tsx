@@ -94,13 +94,13 @@ export function LoanRecoveryPanel({ adminCardNo }: { adminCardNo: string }) {
       <Card>
         <CardContent className="py-4">
           <div className="flex flex-wrap items-center gap-3 mb-4">
-            <h3 className="font-semibold text-gray-900 flex items-center gap-2"><HandCoins className="h-4 w-4 text-indigo-600" /> Loan Recovery / Adjustment</h3>
+            <h3 className="font-semibold text-gray-900 flex items-center gap-2"><HandCoins className="h-4 w-4 text-indigo-600" /> Loan recovery / adjustment</h3>
             {openPeriod ? (
               <span className="inline-flex items-center gap-1.5 text-xs bg-emerald-50 text-emerald-700 border border-emerald-100 rounded-full px-2.5 py-1">
-                <CalendarRange className="h-3.5 w-3.5" /> Open Period: {openPeriod.label}
+                <CalendarRange className="h-3.5 w-3.5" /> Open period: {openPeriod.label}
               </span>
             ) : (
-              <span className="text-xs bg-amber-50 text-amber-700 border border-amber-100 rounded-full px-2.5 py-1">No open period — open one in Period Opening</span>
+              <span className="text-xs bg-amber-50 text-amber-700 border border-amber-100 rounded-full px-2.5 py-1">No open period — open one in period opening</span>
             )}
             <Button variant="secondary" size="sm" onClick={load} disabled={loading} className="ml-auto">
               <RefreshCw className={`h-4 w-4 mr-1 ${loading ? "animate-spin" : ""}`} /> Refresh
@@ -110,12 +110,12 @@ export function LoanRecoveryPanel({ adminCardNo }: { adminCardNo: string }) {
           {/* Entry form */}
           <div className="p-4 bg-indigo-50/50 rounded-xl mb-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-              <SearchableSelect label="Loan (Document)" value={doc} onChange={setDoc}
+              <SearchableSelect label="Loan (document)" value={doc} onChange={setDoc}
                 placeholder="Search employee / loan…"
                 options={loans.map((l) => ({ value: String(l.doc), label: `#${l.doc} · ${l.name} · ${l.loan_desc} (Bal ${money(l.balance)})` }))} />
-              <Select label="Recovery Type" value={recType} onChange={(e) => setRecType(e.target.value)}
+              <Select label="Recovery type" value={recType} onChange={(e) => setRecType(e.target.value)}
                 options={types.map((t) => ({ value: t.value, label: t.label }))} />
-              <Input label="Recovery Amount" amount value={amount}
+              <Input label="Recovery amount" amount value={amount}
                 onChange={(e) => setAmount(e.target.value.replace(/[^0-9.]/g, ""))} placeholder="0" />
               <Input label="Remarks" value={remarks} onChange={(e) => setRemarks(e.target.value)} placeholder="Optional" />
             </div>
@@ -126,22 +126,22 @@ export function LoanRecoveryPanel({ adminCardNo }: { adminCardNo: string }) {
                 <Info label="Designation" value={selectedLoan.designation} />
                 <Info label="Department" value={selectedLoan.department} />
                 <Info label="Code" value={selectedLoan.empcode} mono />
-                <Info label="Current Loan Amount" value={money(selectedLoan.loan_amt)} strong />
-                <Info label="Outstanding Balance" value={money(selectedLoan.balance)} strong accent />
-                <Info label="After This Recovery" value={amount ? money(selectedLoan.balance - Number(amount)) : "—"} accent />
+                <Info label="Current loan amount" value={money(selectedLoan.loan_amt)} strong />
+                <Info label="Outstanding balance" value={money(selectedLoan.balance)} strong accent />
+                <Info label="After this recovery" value={amount ? money(selectedLoan.balance - Number(amount)) : "—"} accent />
               </div>
             )}
 
             <div className="mt-3">
               <Button size="sm" onClick={save} disabled={saving || !openPeriod}>
-                {saving ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : <Plus className="h-4 w-4 mr-1" />} Record Recovery
+                {saving ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : <Plus className="h-4 w-4 mr-1" />} Record recovery
               </Button>
             </div>
           </div>
 
           {/* Existing recoveries */}
           <div className="flex items-center gap-2 mb-2">
-            <span className="text-sm font-medium text-gray-700">Recorded Recoveries</span>
+            <span className="text-sm font-medium text-gray-700">Recorded recoveries</span>
             <div className="flex items-center gap-2 bg-gray-50 border border-gray-200 rounded-xl px-3 py-1.5 w-56 ml-auto">
               <Search className="h-4 w-4 text-gray-400" />
               <input className="bg-transparent text-sm outline-none w-full" placeholder="Filter name / loan…" value={query} onChange={(e) => setQuery(e.target.value)} />

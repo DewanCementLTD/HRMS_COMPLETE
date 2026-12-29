@@ -59,7 +59,7 @@ export function SummaryPanel({ h }: { h: Hr }) {
   }, [h, cycleId, dept]);
   useEffect(() => { load(); }, [load]);
 
-  const title = data?.cycle ? `Performance Appraisal Summary Sheet — ${data.cycle.name}` : "Performance Appraisal Summary Sheet";
+  const title = data?.cycle ? `Performance appraisal summary sheet — ${data.cycle.name}` : "Performance Appraisal Summary Sheet";
 
   function print() {
     if (!data) return;

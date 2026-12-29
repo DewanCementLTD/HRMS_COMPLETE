@@ -201,7 +201,7 @@ export function LeaveAllocationPanel({ adminCardNo }: { adminCardNo: string }) {
           <div className="flex items-center gap-2">
             <CalendarDays className="h-5 w-5 text-indigo-600" />
             <div>
-              <h2 className="text-lg font-semibold text-gray-900">Allocate Leave</h2>
+              <h2 className="text-lg font-semibold text-gray-900">Allocate leave</h2>
               <p className="text-xs text-gray-500 mt-0.5">
                 Sets each leave type&apos;s entitlement for the year. This is the balance the
                 employee can then apply against.
@@ -212,7 +212,7 @@ export function LeaveAllocationPanel({ adminCardNo }: { adminCardNo: string }) {
         <CardContent>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-5">
             <Select
-              label="Leave Year *"
+              label="Leave year *"
               value={year != null ? String(year) : ""}
               onChange={(e) => setYear(Number(e.target.value))}
               options={years.map((y) => {
@@ -342,7 +342,7 @@ export function LeaveAllocationPanel({ adminCardNo }: { adminCardNo: string }) {
                 <thead>
                   <tr className="border-b border-gray-200">
                     <th className="px-3 py-2 text-left font-semibold text-gray-600">Employee</th>
-                    <th className="px-3 py-2 text-left font-semibold text-gray-600">Card No</th>
+                    <th className="px-3 py-2 text-left font-semibold text-gray-600">Card no</th>
                     {leaveTypes.map((lt) => (
                       <th key={lt.leave_type_pk} className="px-3 py-2 text-right font-semibold text-gray-600 whitespace-nowrap">
                         {lt.leave_type}
@@ -385,7 +385,7 @@ export function LeaveAllocationPanel({ adminCardNo }: { adminCardNo: string }) {
             <div className="flex items-center gap-2">
               <Scale className="h-5 w-5 text-indigo-600" />
               <div>
-                <h2 className="text-lg font-semibold text-gray-900">Leave Balances</h2>
+                <h2 className="text-lg font-semibold text-gray-900">Leave balances</h2>
                 <p className="text-xs text-gray-500 mt-0.5">
                   {balances.length} active employee{balances.length === 1 ? "" : "s"} in the selected
                   company{activeBranch ? " and branch" : ""}. Balance = entitled − availed; pending
@@ -415,7 +415,7 @@ export function LeaveAllocationPanel({ adminCardNo }: { adminCardNo: string }) {
                 <thead>
                   <tr className="border-b border-gray-200">
                     <th className="px-3 py-2 text-left font-semibold text-gray-600">Employee</th>
-                    <th className="px-3 py-2 text-left font-semibold text-gray-600">Card No</th>
+                    <th className="px-3 py-2 text-left font-semibold text-gray-600">Card no</th>
                     <th className="px-3 py-2 text-left font-semibold text-gray-600">Department</th>
                     <th className="px-3 py-2 text-left font-semibold text-gray-600">Designation</th>
                     {leaveTypes.map((lt) => (

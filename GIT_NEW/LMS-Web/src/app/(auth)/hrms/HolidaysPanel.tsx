@@ -131,8 +131,8 @@ export function HolidaysPanel({
 
   async function onSave() {
     if (!form.from) { setMsg({ kind: "err", text: "Pick the holiday date" }); return; }
-    if (form.to && form.to < form.from) { setMsg({ kind: "err", text: '"To" cannot be before "From"' }); return; }
-    if (!form.reason.trim()) { setMsg({ kind: "err", text: 'Enter a reason, e.g. "Iqbal Day"' }); return; }
+    if (form.to && form.to < form.from) { setMsg({ kind: "err", text: '"To" cannot be before "from"' }); return; }
+    if (!form.reason.trim()) { setMsg({ kind: "err", text: 'Enter a reason, e.g. "Iqbal day"' }); return; }
     if (!form.branches.length) { setMsg({ kind: "err", text: "Tick at least one branch" }); return; }
     setSaving(true);
     setMsg(null);
@@ -279,7 +279,7 @@ export function HolidaysPanel({
               type="text"
               maxLength={100}
               value={form.reason}
-              placeholder="e.g. Iqbal Day"
+              placeholder="e.g. Iqbal day"
               onChange={(e) => setForm((f) => ({ ...f, reason: e.target.value }))}
               className="w-full px-3 py-2 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400"
             />

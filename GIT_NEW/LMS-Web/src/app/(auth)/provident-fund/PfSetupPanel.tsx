@@ -92,7 +92,7 @@ export function PfSetupPanel({ adminCardNo }: { adminCardNo: string }) {
       <Card>
         <CardContent className="py-4">
           <div className="flex items-center gap-3 mb-3">
-            <h3 className="font-semibold text-gray-900 flex items-center gap-2"><Percent className="h-4 w-4 text-indigo-600" /> Yearly Profit Rate</h3>
+            <h3 className="font-semibold text-gray-900 flex items-center gap-2"><Percent className="h-4 w-4 text-indigo-600" /> Yearly profit rate</h3>
             <span className="text-xs text-gray-400">Declared by the PF trustees — the only figure HR enters.</span>
             <Button variant="secondary" size="sm" className="ml-auto" onClick={load} disabled={loading}>
               <RefreshCw className={`h-4 w-4 mr-1 ${loading ? "animate-spin" : ""}`} /> Refresh
@@ -100,14 +100,14 @@ export function PfSetupPanel({ adminCardNo }: { adminCardNo: string }) {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end mb-4 p-3 bg-indigo-50/50 rounded-xl">
-            <Select label="Financial Year" value={rateForm.fy_from} options={fyOptions()}
+            <Select label="Financial year" value={rateForm.fy_from} options={fyOptions()}
               onChange={(e) => setRateForm((f) => ({ ...f, fy_from: e.target.value }))} />
-            <Input label="Profit Rate %" type="number" step="any" placeholder="e.g. 6.9" value={rateForm.rate}
+            <Input label="Profit rate %" type="number" step="any" placeholder="e.g. 6.9" value={rateForm.rate}
               onChange={(e) => setRateForm((f) => ({ ...f, rate: e.target.value }))} />
             <Input label="Remarks" value={rateForm.remarks} placeholder="e.g. Trustees meeting 12-Aug"
               onChange={(e) => setRateForm((f) => ({ ...f, remarks: e.target.value }))} />
             <Button size="sm" onClick={saveRate} disabled={busy === "rate"}>
-              {busy === "rate" ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : <Plus className="h-4 w-4 mr-1" />} Save Rate
+              {busy === "rate" ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : <Plus className="h-4 w-4 mr-1" />} Save rate
             </Button>
           </div>
 
@@ -116,9 +116,9 @@ export function PfSetupPanel({ adminCardNo }: { adminCardNo: string }) {
               <table className="w-full text-sm">
                 <thead className="bg-gray-50 text-gray-500 text-xs uppercase">
                   <tr>
-                    <th className="px-3 py-2 text-left">Year</th><th className="px-3 py-2 text-right">Profit Rate</th>
-                    <th className="px-3 py-2 text-right">PF Loan Markup</th><th className="px-3 py-2 text-left">Status</th>
-                    <th className="px-3 py-2 text-right">Members Posted</th><th className="px-3 py-2 text-right">Profit Credited</th>
+                    <th className="px-3 py-2 text-left">Year</th><th className="px-3 py-2 text-right">Profit rate</th>
+                    <th className="px-3 py-2 text-right">PF loan markup</th><th className="px-3 py-2 text-left">Status</th>
+                    <th className="px-3 py-2 text-right">Members posted</th><th className="px-3 py-2 text-right">Profit credited</th>
                     <th className="px-3 py-2 text-left">Remarks</th><th className="px-3 py-2 text-right">Actions</th>
                   </tr>
                 </thead>
@@ -166,24 +166,24 @@ export function PfSetupPanel({ adminCardNo }: { adminCardNo: string }) {
 
       <Card>
         <CardContent className="py-4">
-          <h3 className="font-semibold text-gray-900 flex items-center gap-2 mb-3"><Settings className="h-4 w-4 text-indigo-600" /> PF Settings</h3>
+          <h3 className="font-semibold text-gray-900 flex items-center gap-2 mb-3"><Settings className="h-4 w-4 text-indigo-600" /> PF settings</h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
-            <Input label="PF Deduction Code (payroll)" value={settings.pf_ded_code}
+            <Input label="PF deduction code (payroll)" value={settings.pf_ded_code}
               onChange={(e) => setSettings((s) => ({ ...s, pf_ded_code: e.target.value }))} />
-            <Input label="PF Loan Type Codes" value={settings.loan_codes} placeholder="e.g. 5"
+            <Input label="PF loan type codes" value={settings.loan_codes} placeholder="e.g. 5"
               onChange={(e) => setSettings((s) => ({ ...s, loan_codes: e.target.value }))} />
-            <Input label="Loan Markup above Profit Rate %" type="number" step="any" value={settings.loan_spread}
+            <Input label="Loan markup above profit rate %" type="number" step="any" value={settings.loan_spread}
               onChange={(e) => setSettings((s) => ({ ...s, loan_spread: e.target.value }))} />
-            <Input label="Zakat Rate %" type="number" step="any" value={settings.zakat_rate}
+            <Input label="Zakat rate %" type="number" step="any" value={settings.zakat_rate}
               onChange={(e) => setSettings((s) => ({ ...s, zakat_rate: e.target.value }))} />
           </div>
           <div className="mt-3 flex items-center gap-3">
             <Button size="sm" onClick={saveSettings} disabled={busy === "settings"}>
-              {busy === "settings" ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : null} Save Settings
+              {busy === "settings" ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : null} Save settings
             </Button>
             <span className="text-xs text-gray-400">
               Contribution = (earned gross − designation FPO) ÷ 1.55 × 8.33%, company share equal. PF loans and permanent withdrawals
-              (loan type 16) are entered in Payroll → Loans.
+              (loan type 16) are entered in payroll → loans.
             </span>
           </div>
         </CardContent>

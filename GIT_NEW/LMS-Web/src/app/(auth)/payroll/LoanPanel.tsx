@@ -132,16 +132,16 @@ export function LoanPanel({ adminCardNo }: { adminCardNo: string }) {
               <input className="bg-transparent text-sm outline-none w-full" placeholder="Filter name / type…" value={query} onChange={(e) => setQuery(e.target.value)} />
             </div>
             <div className="ml-auto flex gap-2">
-              <Button variant="secondary" size="sm" onClick={() => setShowTypes((v) => !v)}>Loan Types</Button>
+              <Button variant="secondary" size="sm" onClick={() => setShowTypes((v) => !v)}>Loan types</Button>
               <Button variant="secondary" size="sm" onClick={load} disabled={loading}><RefreshCw className={`h-4 w-4 mr-1 ${loading ? "animate-spin" : ""}`} /> Refresh</Button>
-              <Button size="sm" onClick={openAdd}><Plus className="h-4 w-4 mr-1" /> Add Loan</Button>
+              <Button size="sm" onClick={openAdd}><Plus className="h-4 w-4 mr-1" /> Add loan</Button>
             </div>
           </div>
 
           {showTypes && (
             <div className="mb-4 p-3 bg-gray-50 rounded-xl">
               <div className="flex items-center gap-2 mb-2">
-                <Input value={newType} onChange={(e) => setNewType(e.target.value)} placeholder="New loan type (e.g. Housing Loan)" />
+                <Input value={newType} onChange={(e) => setNewType(e.target.value)} placeholder="New loan type (e.g. Housing loan)" />
                 <Button size="sm" onClick={saveType}><Plus className="h-4 w-4 mr-1" /> Add</Button>
               </div>
               <div className="flex flex-wrap gap-2">
@@ -158,29 +158,29 @@ export function LoanPanel({ adminCardNo }: { adminCardNo: string }) {
           {showForm && (
             <div className="mb-4 p-4 bg-indigo-50/50 rounded-xl">
               <div className="flex items-center justify-between mb-3">
-                <p className="font-medium text-gray-800">{editDoc ? `Edit Loan #${editDoc}` : "New Loan"}</p>
+                <p className="font-medium text-gray-800">{editDoc ? `Edit loan #${editDoc}` : "New Loan"}</p>
                 <button onClick={() => setShowForm(false)} className="text-gray-400 hover:text-gray-700"><X className="h-4 w-4" /></button>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                 <SearchableSelect label="Employee" value={form.empcode} onChange={(v) => setForm((f) => ({ ...f, empcode: v }))}
                   placeholder="Type a name or code…"
                   options={emps.map((e) => ({ value: e.empcode, label: `${e.name} (${e.empcode})` }))} />
-                <SearchableSelect label="Loan Type" value={form.loan_cd} onChange={(v) => setForm((f) => ({ ...f, loan_cd: v }))}
+                <SearchableSelect label="Loan type" value={form.loan_cd} onChange={(v) => setForm((f) => ({ ...f, loan_cd: v }))}
                   placeholder="Search type…"
                   options={types.map((t) => ({ value: t.loan_cd, label: t.loan_desc }))} />
-                <Input label="Loan Date" type="date" value={form.loan_date} onChange={(e) => setForm((f) => ({ ...f, loan_date: e.target.value }))} />
-                <Input label="Loan Amount" amount value={form.loan_amt} onChange={(e) => setForm((f) => ({ ...f, loan_amt: e.target.value }))} />
-                <Input label="Installment Amount" amount value={form.instalment_amt} onChange={(e) => setForm((f) => ({ ...f, instalment_amt: e.target.value }))} />
-                <Input label="No. of Installments (auto)" type="number" value={computedNof || form.nof_instalment} readOnly disabled
+                <Input label="Loan date" type="date" value={form.loan_date} onChange={(e) => setForm((f) => ({ ...f, loan_date: e.target.value }))} />
+                <Input label="Loan amount" amount value={form.loan_amt} onChange={(e) => setForm((f) => ({ ...f, loan_amt: e.target.value }))} />
+                <Input label="Installment amount" amount value={form.instalment_amt} onChange={(e) => setForm((f) => ({ ...f, instalment_amt: e.target.value }))} />
+                <Input label="No. of installments (auto)" type="number" value={computedNof || form.nof_instalment} readOnly disabled
                   placeholder="amount ÷ installment" />
-                <Input label="Start Date" type="date" value={form.start_dt} onChange={(e) => setForm((f) => ({ ...f, start_dt: e.target.value }))} />
-                <Select label="Charge Interest" value={form.charge_int} onChange={(e) => setForm((f) => ({ ...f, charge_int: e.target.value }))}
+                <Input label="Start date" type="date" value={form.start_dt} onChange={(e) => setForm((f) => ({ ...f, start_dt: e.target.value }))} />
+                <Select label="Charge interest" value={form.charge_int} onChange={(e) => setForm((f) => ({ ...f, charge_int: e.target.value }))}
                   options={[{ value: "N", label: "No" }, { value: "Y", label: "Yes" }]} />
                 {form.charge_int === "Y" && (
-                  <Input label="Interest Rate %" type="number" value={form.int_rate} onChange={(e) => setForm((f) => ({ ...f, int_rate: e.target.value }))} />
+                  <Input label="Interest rate %" type="number" value={form.int_rate} onChange={(e) => setForm((f) => ({ ...f, int_rate: e.target.value }))} />
                 )}
-                <Input label="Cheque No" value={form.chq_no} onChange={(e) => setForm((f) => ({ ...f, chq_no: e.target.value }))} />
-                <Input label="Cheque Date" type="date" value={form.chq_dt} onChange={(e) => setForm((f) => ({ ...f, chq_dt: e.target.value }))} />
+                <Input label="Cheque no" value={form.chq_no} onChange={(e) => setForm((f) => ({ ...f, chq_no: e.target.value }))} />
+                <Input label="Cheque date" type="date" value={form.chq_dt} onChange={(e) => setForm((f) => ({ ...f, chq_dt: e.target.value }))} />
                 <Input label="Remarks" value={form.remarks} onChange={(e) => setForm((f) => ({ ...f, remarks: e.target.value }))} />
               </div>
               <div className="mt-3"><Button size="sm" onClick={save} disabled={saving}>{saving ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : null} {editDoc ? "Update" : "Save"} Loan</Button></div>

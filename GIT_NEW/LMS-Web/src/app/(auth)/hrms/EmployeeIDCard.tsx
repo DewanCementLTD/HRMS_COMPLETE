@@ -77,10 +77,10 @@ export function CardFront({ c, adminCardNo }: { c: EmployeeCard; adminCardNo?: s
 
         <div className="mt-auto w-full">
           <div className="rounded-xl py-2.5 px-2 text-white shadow-md" style={{ background: BRAND_GRADIENT, ...PRINT_COLOR }}>
-            <p className="text-[9px] uppercase tracking-wider font-bold opacity-90">Employee Code</p>
+            <p className="text-[9px] uppercase tracking-wider font-bold opacity-90">Employee code</p>
             <p className="text-[21px] font-extrabold font-mono leading-tight">{c.ydc_empcd?.trim() || "—"}</p>
           </div>
-          <p className="mt-2.5 text-[9px] uppercase tracking-[0.25em] text-indigo-400 font-bold">Employee ID Card</p>
+          <p className="mt-2.5 text-[9px] uppercase tracking-[0.25em] text-indigo-400 font-bold">Employee ID card</p>
         </div>
       </div>
     </div>
@@ -96,19 +96,19 @@ export function CardBack({ c }: { c: EmployeeCard }) {
     >
       {/* Gradient header */}
       <div className="px-4 py-3 text-center" style={{ background: BRAND_GRADIENT, ...PRINT_COLOR }}>
-        <p className="text-white text-[14px] font-extrabold uppercase tracking-[0.15em]">Employee Details</p>
+        <p className="text-white text-[14px] font-extrabold uppercase tracking-[0.15em]">Employee details</p>
         <p className="text-white/90 text-[10.5px] font-semibold mt-0.5 truncate">{c.company_name || ""}</p>
       </div>
 
       <div className="flex-1 px-4 pt-2">
         <Row label="Name" value={c.name} />
-        <Row label="Card No" value={c.card_no || c.empcode} />
+        <Row label="Card no" value={c.card_no || c.empcode} />
         <Row label="Designation" value={c.designation} />
         <Row label="CNIC" value={c.nicno} />
         <Row label="Phone" value={c.mobile} />
         <Row label="Department" value={c.department} />
         <Row label="Branch" value={c.branch_name} />
-        {c.bldgrp && <Row label="Blood Group" value={c.bldgrp} />}
+        {c.bldgrp && <Row label="Blood group" value={c.bldgrp} />}
         {c.dtofappt && <Row label="Joined" value={c.dtofappt} />}
       </div>
 

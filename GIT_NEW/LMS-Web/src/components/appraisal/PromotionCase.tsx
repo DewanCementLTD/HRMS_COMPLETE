@@ -65,7 +65,7 @@ export function PromotionCaseView({ cs, hr, review, designations, companyName }:
 
   function print() {
     printTablePdf({
-      companyName, title: `Promotion Evaluation — ${cs.emp_name}`,
+      companyName, title: `Promotion evaluation — ${cs.emp_name}`,
       meta: `${cs.cur_desg_desc} → ${cs.prop_desg_desc || "—"} · ${cs.status_label} · decision band ${cs.decision_band}`,
       columns: ["Item", "Value"],
       rows: [
@@ -141,13 +141,13 @@ export function PromotionCaseView({ cs, hr, review, designations, companyName }:
         {cs.status === "APPROVED" && (
           <div className="p-3 rounded-lg bg-emerald-50 text-sm text-emerald-800">
             Approved: <b>{cs.final_desg_desc}</b>{cs.final_grade_cd ? ` · grade ${cs.final_grade_cd}` : ""}{cs.new_package ? ` · ${cs.new_package}` : ""} · effective <b>{cs.effective_date}</b>.
-            HR applies it from <i>Increments &amp; Promotions</i>.
+            HR applies it from <i>Increments &amp; promotions</i>.
           </div>
         )}
         <div className="flex flex-wrap gap-2 justify-end">
           {hr && cs.status === "SIGNOFF" && !cs.signoffs.some((x) => x.role === "HR_HEAD") && <>
-            <Button variant="secondary" onClick={() => setSign({ role: "HR_HEAD", decision: "NOT_RECOMMEND" })}><X className="h-4 w-4 mr-1" />HR Head: not recommend</Button>
-            <Button onClick={() => setSign({ role: "HR_HEAD", decision: "RECOMMEND" })}><Check className="h-4 w-4 mr-1" />HR Head: recommend</Button>
+            <Button variant="secondary" onClick={() => setSign({ role: "HR_HEAD", decision: "NOT_RECOMMEND" })}><X className="h-4 w-4 mr-1" />HR head: not recommend</Button>
+            <Button onClick={() => setSign({ role: "HR_HEAD", decision: "RECOMMEND" })}><Check className="h-4 w-4 mr-1" />HR head: recommend</Button>
           </>}
           {review && (cs.can_signoff ?? []).map((role) => (
             <span key={role} className="flex gap-2">
@@ -334,7 +334,7 @@ function HistorySheet({ cs, editable, hr }: { cs: PromotionCase; editable: boole
   }
   return (
     <Section n="3" title={SHOW_KPI ? "Performance & KPI track record (HR)" : "Performance track record (HR)"} right={<span className="text-xs">Performance score {pctText(cs.perf_score)}</span>}>
-      <p className="text-xs text-gray-500">A single strong year can be an outlier — the last 3 appraisal cycles establish the track record. {SHOW_KPI ? "Performance score = average of the 3-year average rating and the 3-year average KPI achievement." : "Performance score is based on the 3-year track record."} Prefilled from completed appraisals (Total &quot;A&quot; ÷ 5).</p>
+      <p className="text-xs text-gray-500">A single strong year can be an outlier — the last 3 appraisal cycles establish the track record. {SHOW_KPI ? "Performance score = average of the 3-year average rating and the 3-year average KPI achievement." : "Performance score is based on the 3-year track record."} Prefilled from completed appraisals (total &quot;A&quot; ÷ 5).</p>
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead className="text-xs text-gray-500 uppercase"><tr><th className="text-left py-1">Appraisal year</th><th className="text-right">Overall rating %</th>{SHOW_KPI && <th className="text-right">KPI achievement %</th>}<th className="text-left pl-3">Key achievements / quantified results</th></tr></thead>
@@ -392,10 +392,10 @@ function ScorecardSheet({ cs, editable, hr }: { cs: PromotionCase; editable: boo
       {editable ? (
         <div className="space-y-3">
           <Input label="HR / assessor recommendation" value={f.hr_recommendation} onChange={(e) => setF({ ...f, hr_recommendation: e.target.value })}
-            placeholder="e.g. Promote / Promote with development plan / Defer" />
+            placeholder="e.g. Promote / promote with development plan / defer" />
           <TextArea label="Rationale / justification" value={f.rationale} onChange={(v) => setF({ ...f, rationale: v })} />
           <div className="grid gap-3 md:grid-cols-2">
-            <TextArea label='If "Promote with development plan": gap areas' rows={2} value={f.gap_areas} onChange={(v) => setF({ ...f, gap_areas: v })} />
+            <TextArea label='If "promote with development plan": gap areas' rows={2} value={f.gap_areas} onChange={(v) => setF({ ...f, gap_areas: v })} />
             <TextArea label="Recommended actions & timeline" rows={2} value={f.actions_timeline} onChange={(v) => setF({ ...f, actions_timeline: v })} />
           </div>
           <div className="flex flex-wrap items-end gap-2">

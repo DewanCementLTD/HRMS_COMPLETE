@@ -40,7 +40,7 @@ export default function TrainingAdminPage() {
       <div className="flex items-center justify-center min-h-[60vh]">
         <div className="text-center">
           <GraduationCap className="h-12 w-12 text-gray-300 mx-auto mb-4" />
-          <h2 className="text-xl font-semibold text-gray-900">Access Denied</h2>
+          <h2 className="text-xl font-semibold text-gray-900">Access denied</h2>
           <p className="text-gray-500 mt-2">You don&apos;t have HR admin privileges.</p>
         </div>
       </div>
@@ -54,12 +54,12 @@ export default function TrainingAdminPage() {
 
   return (
     <div className="animate-fade-in">
-      <PageHeader title="Training & Development" subtitle={`Training management for ${user.selected_company?.name ?? "the selected company"}`} />
+      <PageHeader title="Training & development" subtitle={`Training management for ${user.selected_company?.name ?? "the selected company"}`} />
       <Tabs<Tab> value={tab} onChange={setTab} desc={DESC[tab]} tabs={[
         { id: "dashboard", label: "Dashboard", icon: LayoutGrid },
         { id: "requests", label: "Requests", icon: Inbox },
         { id: "sessions", label: "Sessions", icon: CalendarDays },
-        { id: "courses", label: "Courses & Tests", icon: BookOpen },
+        { id: "courses", label: "Courses & tests", icon: BookOpen },
         { id: "trainers", label: "Trainers", icon: UserSquare2 },
         { id: "budget", label: "Budget", icon: Wallet },
         { id: "reports", label: "Reports", icon: FileBarChart },

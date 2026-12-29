@@ -28,15 +28,15 @@ const GROUPS: GroupDef[] = [
   {
     id: "salary", label: "Salary", icon: FileText,
     desc: "Review processed salaries and print payslips.",
-    tabs: [{ id: "salary", label: "Salary / Payslips", icon: FileText }],
+    tabs: [{ id: "salary", label: "Salary / payslips", icon: FileText }],
   },
   {
-    id: "inputs", label: "Monthly Inputs", icon: Coins,
+    id: "inputs", label: "Monthly inputs", icon: Coins,
     desc: "Allowances, deductions and absences — editable in the open period, earlier months read-only.",
     tabs: [
       { id: "allowances", label: "Allowances", icon: Coins },
       { id: "deductions", label: "Deductions", icon: MinusCircle },
-      { id: "absent", label: "Absent Days", icon: CalendarX },
+      { id: "absent", label: "Absent days", icon: CalendarX },
     ],
   },
   {
@@ -44,21 +44,21 @@ const GROUPS: GroupDef[] = [
     desc: "Issue loans and record recoveries / adjustments.",
     tabs: [
       { id: "loans", label: "Loans", icon: Banknote },
-      { id: "recovery", label: "Loan Recovery", icon: HandCoins },
+      { id: "recovery", label: "Loan recovery", icon: HandCoins },
     ],
   },
   {
     id: "config", label: "Configuration", icon: Settings,
     desc: "Open financial years / periods and maintain tax slabs.",
     tabs: [
-      { id: "periods", label: "Period Opening", icon: CalendarRange },
-      { id: "tax", label: "Tax Slabs", icon: Percent },
+      { id: "periods", label: "Period opening", icon: CalendarRange },
+      { id: "tax", label: "Tax slabs", icon: Percent },
     ],
   },
   {
     id: "reports", label: "Reports", icon: FileSpreadsheet,
     desc: "Payroll reports — pay register for a processed period.",
-    tabs: [{ id: "pay_register", label: "Pay Register", icon: FileSpreadsheet }],
+    tabs: [{ id: "pay_register", label: "Pay register", icon: FileSpreadsheet }],
   },
 ];
 
@@ -91,7 +91,7 @@ export default function PayrollPage() {
       <div className="flex items-center justify-center min-h-[60vh]">
         <div className="text-center">
           <Wallet className="h-12 w-12 text-gray-300 mx-auto mb-4" />
-          <h2 className="text-xl font-semibold text-gray-900">Access Denied</h2>
+          <h2 className="text-xl font-semibold text-gray-900">Access denied</h2>
           <p className="text-gray-500 mt-2">You don&apos;t have HR admin privileges.</p>
         </div>
       </div>

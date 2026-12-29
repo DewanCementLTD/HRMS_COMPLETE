@@ -62,7 +62,7 @@ const GROUPS: SetupGroup[] = [
   },
   {
     id: "holidays", label: "Holidays", icon: CalendarHeart,
-    desc: "Public holidays for selected branches — marked as Holiday on their duty roster.",
+    desc: "Public holidays for selected branches — marked as holiday on their duty roster.",
     tabs: ["holidays"],
   },
   {
@@ -242,7 +242,7 @@ function MasterTable({
           </Button>
           <Button size="sm" onClick={() => setShowAdd((v) => !v)}>
             <Plus className="h-4 w-4 mr-1" />
-            Add New
+            Add new
           </Button>
         </div>
       </div>
@@ -439,7 +439,7 @@ function LocationsTable({
           </Button>
           <Button size="sm" onClick={() => { setShowAdd((v) => !v); setEditLcode(null); }}>
             <Plus className="h-4 w-4 mr-1" />
-            Add New
+            Add new
           </Button>
         </div>
       </div>
@@ -457,8 +457,8 @@ function LocationsTable({
             {showAdd && (
               <AddRow
                 fields={[
-                  { key: "descr",      label: "Description", placeholder: "e.g. Dhaka Office" },
-                  { key: "sname",      label: "Short Name",  placeholder: "Optional", optional: true },
+                  { key: "descr",      label: "Description", placeholder: "e.g. Dhaka office" },
+                  { key: "sname",      label: "Short name",  placeholder: "Optional", optional: true },
                   { key: "regioncode", label: "Region",      placeholder: "Optional", optional: true },
                   { key: "city",       label: "City",        placeholder: "e.g. Dhaka",        optional: true },
                 ]}
@@ -718,7 +718,7 @@ export function SetupPanel({ adminCardNo }: { adminCardNo: string }) {
       loading={loading}
       onRefresh={() => load("departments")}
       addFields={[
-        { key: "dept_name", label: "Department Name", placeholder: "e.g. Human Resources", col: 1 },
+        { key: "dept_name", label: "Department name", placeholder: "e.g. Human resources", col: 1 },
       ]}
       onAdd={async (v) => {
         await addDepartment(adminCardNo, v.dept_name, compc);
@@ -743,13 +743,13 @@ export function SetupPanel({ adminCardNo }: { adminCardNo: string }) {
           onChange={(e) => setDesigGradeFilter(e.target.value)}
           className="border border-gray-200 rounded-lg px-2.5 py-1.5 text-sm bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-300"
         >
-          <option value="">All Grades</option>
+          <option value="">All grades</option>
           {grades.map((g) => (
             <option key={g.grade_cd} value={g.grade_cd}>{g.grade_cd} — {g.descr}</option>
           ))}
         </select>
         <span className="text-xs text-gray-400 ml-auto">
-          Click the pencil on a row to edit its grade, description and PF FPO (e.g. 625 below Manager, 300 Manager &amp; above) — PF = (earned gross − FPO) ÷ 1.55 × 8.33%.
+          Click the pencil on a row to edit its grade, description and PF FPO (e.g. 625 below manager, 300 manager &amp; above) — PF = (earned gross − FPO) ÷ 1.55 × 8.33%.
         </span>
       </div>
       <MasterTable
@@ -770,8 +770,8 @@ export function SetupPanel({ adminCardNo }: { adminCardNo: string }) {
         }}
         onDelete={async (i) => { await deleteDesignation(adminCardNo, filteredDesigs[i].desg_cd, compc); }}
         addFields={[
-          { key: "grade_cd",  label: "Grade Code",   placeholder: "e.g. G1", col: 0 },
-          { key: "desg_desc", label: "Designation",  placeholder: "e.g. Senior Officer", col: 2 },
+          { key: "grade_cd",  label: "Grade code",   placeholder: "e.g. G1", col: 0 },
+          { key: "desg_desc", label: "Designation",  placeholder: "e.g. Senior officer", col: 2 },
         ]}
         onAdd={async (v) => {
           await addDesignation(adminCardNo, v.grade_cd, v.desg_desc, compc);
@@ -801,7 +801,7 @@ export function SetupPanel({ adminCardNo }: { adminCardNo: string }) {
       loading={loading}
       onRefresh={() => load("blood_groups")}
       addFields={[
-        { key: "blood_group", label: "Blood Group", placeholder: "e.g. AB+" },
+        { key: "blood_group", label: "Blood group", placeholder: "e.g. AB+" },
       ]}
       onAdd={async (v) => {
         await addBloodGroup(adminCardNo, v.blood_group);
@@ -858,7 +858,7 @@ export function SetupPanel({ adminCardNo }: { adminCardNo: string }) {
       rows={ivTypes.map((t) => [t.descr, t.compc == null ? "Default (all companies)" : "This company"])}
       loading={loading}
       onRefresh={() => load("interview_types")}
-      addFields={[{ key: "descr", label: "Interview Type", placeholder: "e.g. Panel Discussion" }]}
+      addFields={[{ key: "descr", label: "Interview type", placeholder: "e.g. Panel discussion" }]}
       onAdd={async (v) => { await addInterviewType(adminCardNo, v.descr, compc); }}
       editColumn={0}
       onEdit={async (i, v) => { await updateInterviewType(adminCardNo, ivTypes[i].type_id, v, compc); }}
@@ -873,7 +873,7 @@ export function SetupPanel({ adminCardNo }: { adminCardNo: string }) {
       rows={banks.map((b) => [b.bnkcode, b.bnkname])}
       loading={loading}
       onRefresh={() => load("banks")}
-      addFields={[{ key: "bnkname", label: "Bank Name", placeholder: "e.g. HBL" }]}
+      addFields={[{ key: "bnkname", label: "Bank name", placeholder: "e.g. HBL" }]}
       onAdd={async (v) => { await addBank(adminCardNo, v.bnkname, compc); }}
       onEdit={async (i, v) => { await updateBank(adminCardNo, banks[i].bnkcode, v, compc); }}
       onDelete={async (i) => { await deleteBank(adminCardNo, banks[i].bnkcode, compc); }}
@@ -900,7 +900,7 @@ export function SetupPanel({ adminCardNo }: { adminCardNo: string }) {
           rows={bankBranches.map((b) => [b.brncode, b.brnname])}
           loading={loading}
           onRefresh={() => load("bank_branches")}
-          addFields={[{ key: "brnname", label: "Branch Name", placeholder: "e.g. Main Branch" }]}
+          addFields={[{ key: "brnname", label: "Branch name", placeholder: "e.g. Main branch" }]}
           onAdd={async (v) => { await addBankBranch(adminCardNo, branchBank, v.brnname, compc); }}
           onEdit={async (i, v) => { await updateBankBranch(adminCardNo, branchBank, bankBranches[i].brncode, v, compc); }}
           onDelete={async (i) => { await deleteBankBranch(adminCardNo, branchBank, bankBranches[i].brncode, compc); }}
@@ -969,8 +969,8 @@ export function SetupPanel({ adminCardNo }: { adminCardNo: string }) {
       {/* Header */}
       <div className="flex items-center gap-2">
         <Settings className="h-5 w-5 text-indigo-500" />
-        <h2 className="text-lg font-bold text-ink">Setup — Master Tables</h2>
-        <span className="text-xs text-gray-400 ml-2">HR Admin only</span>
+        <h2 className="text-lg font-bold text-ink">Setup — master tables</h2>
+        <span className="text-xs text-gray-400 ml-2">HR admin only</span>
       </div>
 
       {/* Level 1 — area cards */}

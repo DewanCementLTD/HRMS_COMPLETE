@@ -39,7 +39,7 @@ function VisitsScreen() {
     const all = await mdApi.visits(f, 1, PAGE, true);
     const head = companyHeading(f, lists, [...new Set(all.visits.map((v) => v.company.compc))]);
     return {
-      companyName: head.name, logoUrl: head.logo, title: "Market Visits", meta: filtersMeta(f, lists),
+      companyName: head.name, logoUrl: head.logo, title: "Market visits", meta: filtersMeta(f, lists),
       columns: ["Visit #", "Visit date", "Received", "Company", "Employee code", "Employee", "Branch", "Market", "GPS location", "Shops", "Feedback", "Flags"],
       rows: all.visits.map((v) => [
         v.visit_id, v.visit_date, fmtTime(v.received_at), v.company.name, v.employee.empcode, v.employee.name ?? "", v.branch_name ?? "",
@@ -52,7 +52,7 @@ function VisitsScreen() {
   const pages = data ? Math.max(1, Math.ceil(data.total / PAGE)) : 1;
   return (
     <div>
-      <PageHeader title="Market Visits" subtitle="All submissions from the mobile app (read-only)" actions={<MdExport screen="MD_VISITS" build={build} />} />
+      <PageHeader title="Market visits" subtitle="All submissions from the mobile app (read-only)" actions={<MdExport screen="MD_VISITS" build={build} />} />
       <MdFilterBar value={f} onChange={(v) => go(v, 1)} lists={lists}
         show={["compc", "range", "empcode", "market_id", "retailer_id", "brand_id"]} />
       {(error || listError) && <div className="mb-4"><Alert type="error" message={error || listError} /></div>}
@@ -141,7 +141,7 @@ function VisitModal({ id, onClose }: { id: number; onClose: () => void }) {
             </div>
           ))}
           <div>
-            <p className="font-semibold">Market Feedback</p>
+            <p className="font-semibold">Market feedback</p>
             <p>{v.feedback_text ?? "-"}</p>
             {v.feedback_reasons.length > 0 && <p className="text-xs text-slate-600"><b>Reasons:</b> {v.feedback_reasons.map((r) => r.name).join(", ")}</p>}
           </div>

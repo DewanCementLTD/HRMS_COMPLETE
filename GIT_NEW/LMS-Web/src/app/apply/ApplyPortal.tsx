@@ -36,7 +36,7 @@ const declarationQuestions = (company: string) => [
   { key: "terminated", q: "Have you ever been terminated in any previous employment?" },
   { key: "disciplinary", q: "Has there ever been any disciplinary action against you in previous employment?" },
   { key: "applied_before", q: `Have you previously applied to / been interviewed at ${company}?` },
-  { key: "employed_before", q: `Have you previously been employed at ${company} or a group company?`, hint: "Previous Emp. No, designation, department, location, reason for leaving" },
+  { key: "employed_before", q: `Have you previously been employed at ${company} or a group company?`, hint: "Previous emp. No, designation, department, location, reason for leaving" },
   { key: "relative_working", q: `Do you have any relative working for ${company} or the group?`, hint: "Name, designation, department, location, relation" },
 ];
 
@@ -323,7 +323,7 @@ export function ApplyPortal() {
         {company && <CompanyLogo compc={company.compc} className="h-9 w-auto max-w-[120px]" />}
         <div className="min-w-0">
           <p className="truncate font-semibold text-ink">{company?.name || "Careers"}</p>
-          <p className="text-xs text-gray-500">Careers · Online application</p>
+          <p className="text-xs text-gray-500">Careers · online application</p>
         </div>
         {company?.careers_url && (
           <a href={company.careers_url} className="ml-auto inline-flex items-center gap-1 text-sm text-brand hover:underline" rel="noopener">
@@ -456,7 +456,7 @@ export function ApplyPortal() {
           <Section title="About this role" icon={<Briefcase className="h-5 w-5 text-brand" />}>
             <JobDetails job={job} />
             <div className="mt-6 flex flex-wrap gap-3">
-              <Button onClick={() => go(1)}>Apply Now</Button>
+              <Button onClick={() => go(1)}>Apply now</Button>
               {jobs.length > 1 && <Button variant="ghost" onClick={() => setJob(null)}>See other positions</Button>}
             </div>
           </Section>
@@ -524,7 +524,7 @@ export function ApplyPortal() {
             <Section title="Personal information">
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Input label="Full name *" value={form.name} error={fieldErr("name")} onChange={(e) => set("name", e.target.value)} autoComplete="name" />
-                <Input label="Father's / Husband's name" value={form.father_name} onChange={(e) => set("father_name", e.target.value)} />
+                <Input label="Father's / husband's name" value={form.father_name} onChange={(e) => set("father_name", e.target.value)} />
                 <Input label="CNIC" placeholder="42101-1234567-1" value={form.cnic} error={fieldErr("cnic")} onChange={(e) => set("cnic", e.target.value)} inputMode="numeric" />
                 <Input label="Date of birth" type="date" value={form.dob} onChange={(e) => set("dob", e.target.value)} />
                 <Select label="Gender" value={form.gender} onChange={(e) => set("gender", e.target.value)}
@@ -535,7 +535,7 @@ export function ApplyPortal() {
                 <Input label="Religion" value={form.religion} onChange={(e) => set("religion", e.target.value)} />
                 <Select label="Blood group" value={form.blood_group} onChange={(e) => set("blood_group", e.target.value)}
                   options={[{ value: "", label: "Select" }, ...["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"].map((v) => ({ value: v, label: v }))]} />
-                <Input label="EOBI No." value={form.eobi_no} onChange={(e) => set("eobi_no", e.target.value)} />
+                <Input label="EOBI no." value={form.eobi_no} onChange={(e) => set("eobi_no", e.target.value)} />
                 <div className="sm:col-span-2 space-y-1.5">
                   <label className="block text-sm font-medium text-gray-700">Photograph (optional, JPEG/PNG, max 2 MB)</label>
                   <input type="file" accept="image/jpeg,image/png" onChange={(e) => setPhoto(e.target.files?.[0] || null)}
@@ -730,7 +730,7 @@ export function ApplyPortal() {
             </label>
             {fieldErr("declaration") && <p className="mt-2 text-sm text-red-500">{fieldErr("declaration")}</p>}
             <div className="mt-6 flex gap-3">
-              <Button onClick={handleSubmit} loading={submitting}>Submit Application</Button>
+              <Button onClick={handleSubmit} loading={submitting}>Submit application</Button>
             </div>
           </Section>
         )}

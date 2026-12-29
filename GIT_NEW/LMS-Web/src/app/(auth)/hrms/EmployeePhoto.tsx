@@ -31,7 +31,7 @@ export function EmployeePhoto({ empcode, adminCardNo }: { empcode: string; admin
 
   const url = employeePhotoUrl(empcode, adminCardNo, bust);
   return (
-    <CollapsibleCard className="mb-6" title="Profile Photo" icon={<Camera className="h-5 w-5 text-indigo-500" />}>
+    <CollapsibleCard className="mb-6" title="Profile photo" icon={<Camera className="h-5 w-5 text-indigo-500" />}>
       <CardContent>
         <div className="flex items-center gap-5">
           <div className="h-28 w-28 rounded-xl overflow-hidden border border-gray-200 bg-gray-50 flex items-center justify-center shrink-0">
@@ -46,7 +46,7 @@ export function EmployeePhoto({ empcode, adminCardNo }: { empcode: string; admin
             <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp" onChange={onFile} className="hidden" />
             <Button size="sm" type="button" onClick={() => fileRef.current?.click()} disabled={uploading}>
               {uploading ? <Loader2 className="h-4 w-4 mr-1.5 animate-spin" /> : <Upload className="h-4 w-4 mr-1.5" />}
-              Upload Photo
+              Upload photo
             </Button>
             <p className="text-xs text-gray-400 mt-2">JPG / PNG / WebP. Appears on the employee ID card.</p>
             {error && <p className="text-xs text-red-500 mt-1">{error}</p>}

@@ -164,7 +164,7 @@ export function MarketEntryPanel({ onError, onNotice }: { onError: (m: string) =
   return (
     <div className="space-y-3">
       <p className="text-sm text-gray-500">
-        Employees with this switch on see &quot;Add Market Data&quot; in the mobile app. Default is off.
+        Employees with this switch on see &quot;Add market Data&quot; in the mobile app. Default is off.
       </p>
       <div className="flex gap-2">
         <input className={`${selectCls} flex-1`} placeholder="Employee name, code or card (2+ characters)" value={q}
@@ -181,7 +181,7 @@ export function MarketEntryPanel({ onError, onNotice }: { onError: (m: string) =
               </div>
               <label className="flex items-center gap-2 text-sm">
                 <input type="checkbox" checked={e.market_entry} disabled={busy === e.empcode} onChange={() => toggle(e)} />
-                Add Market Data
+                Add market data
               </label>
             </div>
           ))}

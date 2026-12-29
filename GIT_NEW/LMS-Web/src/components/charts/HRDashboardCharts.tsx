@@ -97,7 +97,7 @@ function Delta({ today, yesterday, invert = false, suffix = "%" }: {
   return (
     <span className={`inline-flex items-center gap-0.5 text-xs font-semibold ${good ? "text-emerald-500" : "text-red-500"}`}>
       <Icon className="h-3 w-3" />
-      {pct}{suffix} vs Yesterday
+      {pct}{suffix} vs yesterday
     </span>
   );
 }
@@ -149,13 +149,13 @@ function buildInsights(stats: HRDashboardStats, kpis: HRAnalytics["kpis"]) {
 
 // ─── Quick Actions ─────────────────────────────────────────
 const QUICK = [
-  { label: "Mark Attendance\nManually",    Icon: ClipboardCheck, bg: "bg-indigo-50",  ic: "text-indigo-600",  href: "/hrms?section=attendance" },
-  { label: "Apply Leave\nfor Employee",    Icon: UserCog,        bg: "bg-emerald-50", ic: "text-emerald-600", href: "/leave/apply" },
-  { label: "Regularization\nRequest",     Icon: ClipboardList,  bg: "bg-purple-50",  ic: "text-purple-600",  href: "/hrms?section=attendance" },
-  { label: "Attendance\nReport",           Icon: BarChart2,      bg: "bg-blue-50",    ic: "text-blue-600",    href: "/hrms?section=attendance" },
-  { label: "Absence\nReport",             Icon: UserMinus,      bg: "bg-amber-50",   ic: "text-amber-600",   href: "/hrms?section=attendance" },
-  { label: "Overtime\nReport",            Icon: AlarmClock,     bg: "bg-violet-50",  ic: "text-violet-600",  href: "/hrms?section=attendance" },
-  { label: "Export\nData",               Icon: FileDown,       bg: "bg-teal-50",    ic: "text-teal-600",    href: "/hrms" },
+  { label: "Mark attendance\nmanually",    Icon: ClipboardCheck, bg: "bg-indigo-50",  ic: "text-indigo-600",  href: "/hrms?section=attendance" },
+  { label: "Apply leave\nfor employee",    Icon: UserCog,        bg: "bg-emerald-50", ic: "text-emerald-600", href: "/leave/apply" },
+  { label: "Regularization\nrequest",     Icon: ClipboardList,  bg: "bg-purple-50",  ic: "text-purple-600",  href: "/hrms?section=attendance" },
+  { label: "Attendance\nreport",           Icon: BarChart2,      bg: "bg-blue-50",    ic: "text-blue-600",    href: "/hrms?section=attendance" },
+  { label: "Absence\nreport",             Icon: UserMinus,      bg: "bg-amber-50",   ic: "text-amber-600",   href: "/hrms?section=attendance" },
+  { label: "Overtime\nreport",            Icon: AlarmClock,     bg: "bg-violet-50",  ic: "text-violet-600",  href: "/hrms?section=attendance" },
+  { label: "Export\ndata",               Icon: FileDown,       bg: "bg-teal-50",    ic: "text-teal-600",    href: "/hrms" },
 ];
 
 // ─── Status badge ──────────────────────────────────────────
@@ -344,14 +344,14 @@ export function HRDashboard({
     : new Date().toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
 
   const kpiCards = [
-    { label: "Total Employees",     sub: "All Employees",  value: stats.total_employees,                                icon: Users,    bg: "bg-blue-50",    ic: "text-blue-600",    today: stats.total_employees,  yest: 0, inv: false },
-    { label: "Present Today",       sub: `${presentPct.toFixed(1)}% of total`, value: stats.present_today,             icon: UserCheck,bg: "bg-emerald-50", ic: "text-emerald-500", today: stats.present_today,    yest: stats.yesterday_present ?? 0, inv: false },
-    { label: "Absent Today",        sub: `${absentPct.toFixed(1)}% of total`,  value: stats.absent_today,              icon: UserX,    bg: "bg-red-50",     ic: "text-red-500",     today: stats.absent_today,     yest: stats.yesterday_absent ?? 0, inv: true },
-    { label: "On Leave",            sub: `${onLeavePct.toFixed(1)}% of total`, value: stats.on_leave_today,            icon: CalendarDays, bg: "bg-purple-50", ic: "text-purple-500", today: stats.on_leave_today,  yest: stats.yesterday_on_leave ?? 0, inv: false },
-    { label: "Late Logins",         sub: "Today",          value: kpis?.late_logins ?? stats.late_today,               icon: Clock,    bg: "bg-amber-50",   ic: "text-amber-500",   today: kpis?.late_logins ?? 0, yest: 0, inv: true },
-    { label: "On-Time Logins",      sub: "Today",          value: kpis?.early_logins ?? (stats.present_today - stats.late_today), icon: Zap, bg: "bg-emerald-50", ic: "text-emerald-500", today: kpis?.early_logins ?? 0, yest: stats.yesterday_present ?? 0, inv: false },
-    { label: "Overtime Hours",      sub: "Today",          value: `${kpis?.overtime_hours ?? 0}h`,                     icon: Timer,    bg: "bg-violet-50",  ic: "text-violet-500",  today: kpis?.overtime_hours ?? 0, yest: 0, inv: false },
-    { label: "New Joiners",         sub: "Last 30 days",   value: stats.recent_hires,                                  icon: UserPlus, bg: "bg-cyan-50",    ic: "text-cyan-500",    today: stats.recent_hires,     yest: 0, inv: false },
+    { label: "Total employees",     sub: "All Employees",  value: stats.total_employees,                                icon: Users,    bg: "bg-blue-50",    ic: "text-blue-600",    today: stats.total_employees,  yest: 0, inv: false },
+    { label: "Present today",       sub: `${presentPct.toFixed(1)}% of total`, value: stats.present_today,             icon: UserCheck,bg: "bg-emerald-50", ic: "text-emerald-500", today: stats.present_today,    yest: stats.yesterday_present ?? 0, inv: false },
+    { label: "Absent today",        sub: `${absentPct.toFixed(1)}% of total`,  value: stats.absent_today,              icon: UserX,    bg: "bg-red-50",     ic: "text-red-500",     today: stats.absent_today,     yest: stats.yesterday_absent ?? 0, inv: true },
+    { label: "On leave",            sub: `${onLeavePct.toFixed(1)}% of total`, value: stats.on_leave_today,            icon: CalendarDays, bg: "bg-purple-50", ic: "text-purple-500", today: stats.on_leave_today,  yest: stats.yesterday_on_leave ?? 0, inv: false },
+    { label: "Late logins",         sub: "Today",          value: kpis?.late_logins ?? stats.late_today,               icon: Clock,    bg: "bg-amber-50",   ic: "text-amber-500",   today: kpis?.late_logins ?? 0, yest: 0, inv: true },
+    { label: "On-time logins",      sub: "Today",          value: kpis?.early_logins ?? (stats.present_today - stats.late_today), icon: Zap, bg: "bg-emerald-50", ic: "text-emerald-500", today: kpis?.early_logins ?? 0, yest: stats.yesterday_present ?? 0, inv: false },
+    { label: "Overtime hours",      sub: "Today",          value: `${kpis?.overtime_hours ?? 0}h`,                     icon: Timer,    bg: "bg-violet-50",  ic: "text-violet-500",  today: kpis?.overtime_hours ?? 0, yest: 0, inv: false },
+    { label: "New joiners",         sub: "Last 30 days",   value: stats.recent_hires,                                  icon: UserPlus, bg: "bg-cyan-50",    ic: "text-cyan-500",    today: stats.recent_hires,     yest: 0, inv: false },
   ];
 
   const axisTick = { fontSize: 10, fill: "#94a3b8" };
@@ -361,7 +361,7 @@ export function HRDashboard({
 
       {/* ══ HERO ═════════════════════════════════════════════ */}
       <WelcomeHero
-        title="Welcome to HR Dashboard"
+        title="Welcome to HR dashboard"
         subtitle="Here's what's happening across your organization today."
         busy={refreshing}
         actions={
@@ -378,7 +378,7 @@ export function HRDashboard({
                 className="flex items-center gap-2 px-4 py-2 rounded-xl bg-brand text-white hover:bg-blue-700 transition-colors text-sm font-medium whitespace-nowrap shadow-sm"
               >
                 <ToggleRight className="h-4 w-4" />
-                Switch to Personal
+                Switch to personal
               </button>
             )}
           </>
@@ -411,8 +411,8 @@ export function HRDashboard({
 
         {/* Attendance Trend — 14 days */}
         <Card className="p-4 sm:p-5">
-          <PanelTitle icon={BarChart2} title="Attendance Trend" right={
-            <span className="text-[11px] font-medium text-slate-500 border border-line rounded-lg px-2 py-1 whitespace-nowrap">Last 14 Days</span>
+          <PanelTitle icon={BarChart2} title="Attendance trend" right={
+            <span className="text-[11px] font-medium text-slate-500 border border-line rounded-lg px-2 py-1 whitespace-nowrap">Last 14 days</span>
           } />
           <div className="flex gap-3 text-[11px] text-slate-500 mb-1">
             <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-emerald-500" />Present</span>
@@ -440,7 +440,7 @@ export function HRDashboard({
 
         {/* Monthly Overview — grouped bars */}
         <Card className="p-4 sm:p-5">
-          <PanelTitle icon={BarChart2} title="Monthly Overview" />
+          <PanelTitle icon={BarChart2} title="Monthly overview" />
           <div className="flex gap-3 text-[11px] text-slate-500 mb-1">
             <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-emerald-500" />Present</span>
             <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-red-500" />Absent</span>
@@ -463,7 +463,7 @@ export function HRDashboard({
 
         {/* Department Attendance */}
         <Card className="p-4 sm:p-5 lg:col-span-2 xl:col-span-1">
-          <PanelTitle icon={ClipboardList} title="Department Attendance" />
+          <PanelTitle icon={ClipboardList} title="Department attendance" />
           {depts.length === 0 ? (
             <p className="text-xs text-slate-400 py-8 text-center">No data</p>
           ) : (
@@ -515,7 +515,7 @@ export function HRDashboard({
 
         {/* HR Insights */}
         <Card className="p-4 sm:p-5">
-          <PanelTitle icon={Brain} title="HR Insights" right={
+          <PanelTitle icon={Brain} title="HR insights" right={
             <span className="text-[9px] font-bold bg-brand-soft text-brand px-1.5 py-0.5 rounded">AI</span>
           } />
           <div className="space-y-2">
@@ -544,7 +544,7 @@ export function HRDashboard({
 
         {/* Attendance Health Score */}
         <Card className="p-4 sm:p-5">
-          <PanelTitle icon={Activity} title="Attendance Health Score" />
+          <PanelTitle icon={Activity} title="Attendance health score" />
           <div className="max-w-[240px] mx-auto">
             <HalfGauge value={presentPct} color={healthColor} centerLabel={String(healthScore)} subLabel={healthLabel} />
           </div>
@@ -560,7 +560,7 @@ export function HRDashboard({
             {[
               { label: "Present",  value: stats.present_today,  dot: "bg-emerald-500" },
               { label: "Absent",   value: stats.absent_today,   dot: "bg-red-500" },
-              { label: "On Leave", value: stats.on_leave_today, dot: "bg-purple-500" },
+              { label: "On leave", value: stats.on_leave_today, dot: "bg-purple-500" },
             ].map((r) => (
               <div key={r.label} className="flex justify-between text-slate-500">
                 <span className="flex items-center gap-1.5"><span className={`h-2 w-2 rounded-full ${r.dot}`} />{r.label}</span>
@@ -572,7 +572,7 @@ export function HRDashboard({
 
         {/* Absenteeism Rate */}
         <Card className="p-4 sm:p-5">
-          <PanelTitle icon={UserX} title="Absenteeism Rate" />
+          <PanelTitle icon={UserX} title="Absenteeism rate" />
           <RingGauge
             pct={absentPct}
             color={R}
@@ -588,7 +588,7 @@ export function HRDashboard({
 
         {/* Shift Wise Attendance */}
         <Card className="p-4 sm:p-5">
-          <PanelTitle icon={BarChart2} title="Shift-wise Attendance" />
+          <PanelTitle icon={BarChart2} title="Shift-wise attendance" />
           <div className="flex flex-col items-center gap-4">
             <SegmentDonut
               segments={shiftRows.map((s) => ({ value: s.present, color: s.color }))}
@@ -614,7 +614,7 @@ export function HRDashboard({
 
         {/* Top Reasons for Absence */}
         <Card className="p-4 sm:p-5">
-          <PanelTitle icon={FileText} title="Top Reasons for Absence" />
+          <PanelTitle icon={FileText} title="Top reasons for absence" />
           {reasons.length === 0 ? (
             <p className="text-xs text-slate-400 py-8 text-center">No leave data this year</p>
           ) : (
@@ -639,24 +639,24 @@ export function HRDashboard({
                   </div>
                 ))}
               </div>
-              <p className="text-[10px] text-slate-400 mt-2">Total Records: {reasonTotal}</p>
+              <p className="text-[10px] text-slate-400 mt-2">Total records: {reasonTotal}</p>
             </>
           )}
         </Card>
 
         {/* Employee Turnover YTD */}
         <Card className="p-4 sm:p-5">
-          <PanelTitle icon={UserMinus} title="Employee Turnover (YTD)" />
+          <PanelTitle icon={UserMinus} title="Employee turnover (YTD)" />
           <RingGauge
             pct={stats.turnover_ytd ?? 0}
             color="#f43f5e"
             center={`${stats.turnover_ytd ?? 0}%`}
-            sub={<span className="text-[11px] text-slate-400">Turnover Rate</span>}
+            sub={<span className="text-[11px] text-slate-400">Turnover rate</span>}
           />
           <div className="grid grid-cols-2 gap-2 text-center mt-4">
             <div className="bg-red-50 rounded-xl py-2.5">
               <p className="text-xs font-bold text-red-500">Left</p>
-              <p className="text-[10px] text-slate-400">See HR Records</p>
+              <p className="text-[10px] text-slate-400">See HR records</p>
             </div>
             <div className="bg-emerald-50 rounded-xl py-2.5">
               <p className="text-lg font-extrabold text-emerald-600 leading-none">{stats.recent_hires}</p>
@@ -667,7 +667,7 @@ export function HRDashboard({
 
         {/* Upcoming Birthdays */}
         <Card className="p-4 sm:p-5">
-          <PanelTitle icon={CalendarDays} title="Upcoming Birthdays" />
+          <PanelTitle icon={CalendarDays} title="Upcoming birthdays" />
           {!(stats.upcoming_birthdays?.length) ? (
             <p className="text-xs text-slate-400 py-6 text-center">No birthdays in next 14 days</p>
           ) : (
@@ -688,7 +688,7 @@ export function HRDashboard({
 
         {/* Work Anniversary */}
         <Card className="p-4 sm:p-5">
-          <PanelTitle icon={CalendarDays} title="Work Anniversary" />
+          <PanelTitle icon={CalendarDays} title="Work anniversary" />
           {!(stats.upcoming_anniversaries?.length) ? (
             <p className="text-xs text-slate-400 py-6 text-center">No anniversaries in next 14 days</p>
           ) : (
@@ -713,7 +713,7 @@ export function HRDashboard({
 
         {/* Quick Actions */}
         <Card className="p-4 sm:p-5">
-          <PanelTitle icon={Zap} title="Quick Actions" />
+          <PanelTitle icon={Zap} title="Quick actions" />
           <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-3 gap-2.5">
             {QUICK.map(({ label, Icon, bg, ic, href }) => (
               <button key={label}
@@ -728,7 +728,7 @@ export function HRDashboard({
 
         {/* Upcoming Leave Requests */}
         <Card className="p-4 sm:p-5 lg:col-span-2">
-          <PanelTitle icon={FileText} title="Upcoming Leave Requests" right={
+          <PanelTitle icon={FileText} title="Upcoming leave requests" right={
             <span className="text-[11px] text-slate-400 whitespace-nowrap">Next 30 days</span>
           } />
           {!(stats.upcoming_leaves?.length) ? (
@@ -791,11 +791,11 @@ export function HRDashboardCharts({ data }: { data: HRAnalytics }) {
     <div className="space-y-6">
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
         {[
-          { label: "Late Logins",       value: kpis.late_logins,       icon: Clock,        color: "bg-amber-50 text-amber-600" },
-          { label: "On-Time Logins",    value: kpis.early_logins,      icon: Zap,          color: "bg-emerald-50 text-emerald-600" },
+          { label: "Late logins",       value: kpis.late_logins,       icon: Clock,        color: "bg-amber-50 text-amber-600" },
+          { label: "On-time logins",    value: kpis.early_logins,      icon: Zap,          color: "bg-emerald-50 text-emerald-600" },
           { label: "Overtime (h)",      value: kpis.overtime_hours,    icon: Timer,        color: "bg-purple-50 text-purple-600" },
-          { label: "Pending Leaves",    value: kpis.unapproved_leaves, icon: AlertTriangle,color: "bg-red-50 text-red-600" },
-          { label: "Avg Work Hrs",      value: kpis.avg_work_hrs,      icon: Activity,     color: "bg-cyan-50 text-cyan-600" },
+          { label: "Pending leaves",    value: kpis.unapproved_leaves, icon: AlertTriangle,color: "bg-red-50 text-red-600" },
+          { label: "Avg work hrs",      value: kpis.avg_work_hrs,      icon: Activity,     color: "bg-cyan-50 text-cyan-600" },
           { label: "Attendance %",      value: `${kpis.attendance_pct}%`, icon: TrendingUp, color: "bg-indigo-50 text-indigo-600" },
         ].map(({ label, value, icon: Icon, color }) => (
           <Card key={label}>
@@ -809,7 +809,7 @@ export function HRDashboardCharts({ data }: { data: HRAnalytics }) {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <Card>
           <CardContent className="pt-4">
-            <p className="text-sm font-semibold text-gray-900 mb-2">Attendance Status — Last 14 days</p>
+            <p className="text-sm font-semibold text-gray-900 mb-2">Attendance status — last 14 days</p>
             <ResponsiveContainer width="100%" height={220}>
               <BarChart data={daily14} barCategoryGap="30%">
                 <CartesianGrid strokeDasharray="3 3" stroke="#f3f4f6" />
@@ -825,7 +825,7 @@ export function HRDashboardCharts({ data }: { data: HRAnalytics }) {
         </Card>
         <Card>
           <CardContent className="pt-4">
-            <p className="text-sm font-semibold text-gray-900 mb-2">Overall Attendance % — Last 6 months</p>
+            <p className="text-sm font-semibold text-gray-900 mb-2">Overall attendance % — last 6 months</p>
             <ResponsiveContainer width="100%" height={220}>
               <LineChart data={monthly}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#f3f4f6" />

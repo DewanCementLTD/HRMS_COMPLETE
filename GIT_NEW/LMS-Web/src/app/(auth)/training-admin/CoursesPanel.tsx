@@ -115,7 +115,7 @@ export function CoursesPanel({ h }: { h: Hr }) {
                     <th className="px-3 py-2 text-left">Type</th>
                     <th className="px-3 py-2 text-left">Mode</th>
                     <th className="px-3 py-2 text-right">Hours</th>
-                    <th className="px-3 py-2 text-center">Pass / Attend.</th>
+                    <th className="px-3 py-2 text-center">Pass / attend.</th>
                     <th className="px-3 py-2 text-center">Tests</th>
                     <th className="px-3 py-2 text-center">Sessions</th>
                     <th className="px-3 py-2 text-right">Actions</th>

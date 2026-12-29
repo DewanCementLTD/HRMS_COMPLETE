@@ -24,31 +24,31 @@ interface ReportMeta {
 
 const REPORT_CATALOG: ReportMeta[] = [
   // Payroll (monetary)
-  { id: "allowance-detail", title: "Employee Allowances Detail Report", category: "payroll", description: "Monthly allowance breakdown per employee, one column per allowance type" },
-  { id: "allowance-recon", title: "Payroll Reconciliation Detail Report (Allowance)", category: "payroll", description: "Allowance variance between two periods, grouped by allowance" },
-  { id: "deduction-detail", title: "Employee Deduction Detail Report", category: "payroll", description: "Monthly deduction breakdown per employee, one column per deduction type" },
-  { id: "deduction-recon", title: "Payroll Reconciliation Detail Report (Deduction)", category: "payroll", description: "Deduction variance between two periods, grouped by deduction" },
-  { id: "month-wise-deduction", title: "Month Wise Deduction Report", category: "payroll", description: "One deduction tracked across a range of months" },
-  { id: "bank-advice", title: "Bank Advice Report", category: "payroll", description: "Disbursement schedule grouped by bank and branch with account details" },
-  { id: "pf-detail", title: "P.F Detail Report", category: "payroll", description: "Provident Fund ledger, employer matching and account statement for one employee" },
+  { id: "allowance-detail", title: "Employee allowances detail report", category: "payroll", description: "Monthly allowance breakdown per employee, one column per allowance type" },
+  { id: "allowance-recon", title: "Payroll reconciliation detail report (allowance)", category: "payroll", description: "Allowance variance between two periods, grouped by allowance" },
+  { id: "deduction-detail", title: "Employee deduction detail report", category: "payroll", description: "Monthly deduction breakdown per employee, one column per deduction type" },
+  { id: "deduction-recon", title: "Payroll reconciliation detail report (deduction)", category: "payroll", description: "Deduction variance between two periods, grouped by deduction" },
+  { id: "month-wise-deduction", title: "Month wise deduction report", category: "payroll", description: "One deduction tracked across a range of months" },
+  { id: "bank-advice", title: "Bank advice report", category: "payroll", description: "Disbursement schedule grouped by bank and branch with account details" },
+  { id: "pf-detail", title: "P.F detail report", category: "payroll", description: "Provident fund ledger, employer matching and account statement for one employee" },
 
   // General (non-monetary)
-  { id: "absent-supp", title: "Employee Absent and Supplimentary Days Report", category: "general", description: "Absent days and supplementary days per employee for a period" },
-  { id: "active-employees", title: "ALL Active Employee Detail Report", category: "general", description: "Active employee roster with grade, designation, department and joining dates" },
-  { id: "complete-employee-detail", title: "Complete Employee Detail", category: "general", description: "Every employee field — identity, contact, employment, pay, next of kin — with all filters" },
-  { id: "monthly-attendance", title: "Monthly Attendance Report", category: "general", description: "Colour-coded day grid (PO, PL, HD, A, R, H, leaves) per department with DED and earned days" },
-  { id: "monthly-absent", title: "Monthly Absent Report", category: "general", description: "Absent and half days per employee, by department, with deduction days" },
-  { id: "monthly-late", title: "Monthly Late Report", category: "general", description: "Late (PL) days per employee on the day grid, by department, with the late count" },
-  { id: "monthly-late-times", title: "Monthly Late Report (In / Out Times)", category: "general", description: "In and out time of every day for employees who came late, late days highlighted" },
-  { id: "late-arrival", title: "Monthly Late Arrival Report", category: "general", description: "Arrival time on each late day, only the dates someone was late, with total" },
-  { id: "time-sheet", title: "Time Sheet", category: "general", description: "One page per employee: daily in/out, date out, work hours, late arrival and remarks" },
-  { id: "late", title: "Employee Late Report", category: "general", description: "Late arrivals and early outs per employee for any date range, with the dates and time late" },
-  { id: "staff-strength", title: "Contractual And Permanent Staff", category: "general", description: "All-location total strength: permanent, contract and salary per department and location" },
+  { id: "absent-supp", title: "Employee absent and supplimentary days report", category: "general", description: "Absent days and supplementary days per employee for a period" },
+  { id: "active-employees", title: "ALL active employee detail report", category: "general", description: "Active employee roster with grade, designation, department and joining dates" },
+  { id: "complete-employee-detail", title: "Complete employee detail", category: "general", description: "Every employee field — identity, contact, employment, pay, next of kin — with all filters" },
+  { id: "monthly-attendance", title: "Monthly attendance report", category: "general", description: "Colour-coded day grid (PO, PL, HD, A, R, H, leaves) per department with DED and earned days" },
+  { id: "monthly-absent", title: "Monthly absent report", category: "general", description: "Absent and half days per employee, by department, with deduction days" },
+  { id: "monthly-late", title: "Monthly late report", category: "general", description: "Late (PL) days per employee on the day grid, by department, with the late count" },
+  { id: "monthly-late-times", title: "Monthly late report (in / out times)", category: "general", description: "In and out time of every day for employees who came late, late days highlighted" },
+  { id: "late-arrival", title: "Monthly late arrival report", category: "general", description: "Arrival time on each late day, only the dates someone was late, with total" },
+  { id: "time-sheet", title: "Time sheet", category: "general", description: "One page per employee: daily in/out, date out, work hours, late arrival and remarks" },
+  { id: "late", title: "Employee late report", category: "general", description: "Late arrivals and early outs per employee for any date range, with the dates and time late" },
+  { id: "staff-strength", title: "Contractual and permanent staff", category: "general", description: "All-location total strength: permanent, contract and salary per department and location" },
 ];
 
 const CATEGORIES = [
-  { id: "payroll" as const, label: "Payroll Reports", icon: DollarSign, desc: "Monetary reports built from the salary process." },
-  { id: "general" as const, label: "General Reports", icon: Users, desc: "Non-monetary HR and attendance reports." },
+  { id: "payroll" as const, label: "Payroll reports", icon: DollarSign, desc: "Monetary reports built from the salary process." },
+  { id: "general" as const, label: "General reports", icon: Users, desc: "Non-monetary HR and attendance reports." },
 ];
 
 // Table container + cell classes shared with the rest of the app so these
@@ -281,7 +281,7 @@ export default function ReportsPage() {
       <div className="flex items-center justify-center min-h-[60vh]">
         <div className="text-center">
           <FileText className="h-12 w-12 text-slate-300 mx-auto mb-4" />
-          <h2 className="text-xl font-semibold text-ink">Access Denied</h2>
+          <h2 className="text-xl font-semibold text-ink">Access denied</h2>
           <p className="text-slate-500 mt-2">You don&apos;t have HR admin privileges.</p>
         </div>
       </div>
@@ -302,7 +302,7 @@ export default function ReportsPage() {
       )}
 
       <PageHeader
-        title="HR & Payroll Reports"
+        title="HR & payroll reports"
         subtitle="Company- and branch-scoped reports with print-ready output"
       />
 
@@ -398,7 +398,7 @@ export default function ReportsPage() {
                 disabled={loading || !reportData}
                 className="bg-indigo-600 hover:bg-indigo-700 text-white gap-2 whitespace-nowrap"
               >
-                <Printer className="h-4 w-4" /> Generate Report ({isStrength ? "All" : selectedKeys.size > 0 ? selectedKeys.size : "All"})
+                <Printer className="h-4 w-4" /> Generate report ({isStrength ? "All" : selectedKeys.size > 0 ? selectedKeys.size : "All"})
               </Button>
             </div>
           </div>
@@ -453,7 +453,7 @@ export default function ReportsPage() {
               {allFilteredSelected
                 ? <CheckSquare className="h-4 w-4 text-indigo-600" />
                 : <Square className="h-4 w-4 text-gray-400" />}
-              Select All Visible ({filteredRows.length})
+              Select all visible ({filteredRows.length})
             </button>
             {selectedKeys.size > 0 && (
               <span className="bg-indigo-100 text-indigo-800 text-[11px] px-2 py-0.5 rounded-full font-semibold">
@@ -594,14 +594,14 @@ function ReportHead({ reportId, columns, hasOtHours }: { reportId: ReportType; c
         <>
           <th className={`${TH} w-14`}>Sr.#</th>
           <th className={`${TH} ${STICKY_ID}`}>Code</th>
-          <th className={TH}>Card No</th>
-          <th className={TH}>Employee Name</th>
+          <th className={TH}>Card no</th>
+          <th className={TH}>Employee name</th>
           <th className={TH}>Designation</th>
           <th className={TH}>Department</th>
           <th className={TH}>Branch</th>
-          <th className={`${TH} text-center`}>Late Days</th>
-          <th className={`${TH} text-center`}>Late Time</th>
-          <th className={`${TH} text-center`}>Early Out</th>
+          <th className={`${TH} text-center`}>Late days</th>
+          <th className={`${TH} text-center`}>Late time</th>
+          <th className={`${TH} text-center`}>Early out</th>
           <th className={TH}>Dates (in time, late by)</th>
         </>
       );
@@ -610,8 +610,8 @@ function ReportHead({ reportId, columns, hasOtHours }: { reportId: ReportType; c
         <>
           <th className={`${TH} w-14`}>Sr.#</th>
           <th className={`${TH} ${STICKY_ID}`}>Code</th>
-          <th className={TH}>Card No</th>
-          <th className={TH}>Employee Name</th>
+          <th className={TH}>Card no</th>
+          <th className={TH}>Employee name</th>
           <th className={TH}>Designation</th>
           <th className={TH}>Department</th>
           <th className={`${TH} text-center`}>Absent</th>
@@ -624,9 +624,9 @@ function ReportHead({ reportId, columns, hasOtHours }: { reportId: ReportType; c
       return (
         <>
           <th className={`${TH} ${STICKY_ID}`}>Code</th>
-          <th className={TH}>Card No</th>
-          <th className={TH}>Employee Name</th>
-          {hasOtHours && <th className={`${TH} text-center`}>OT Hours</th>}
+          <th className={TH}>Card no</th>
+          <th className={TH}>Employee name</th>
+          {hasOtHours && <th className={`${TH} text-center`}>OT hours</th>}
           {columns.map((c) => <th key={c} className={`${TH} text-right`}>{c}</th>)}
           <th className={`${TH} text-right text-indigo-900`}>Total</th>
         </>
@@ -637,22 +637,22 @@ function ReportHead({ reportId, columns, hasOtHours }: { reportId: ReportType; c
         <>
           <th className={TH}>Type</th>
           <th className={`${TH} ${STICKY_ID}`}>Code</th>
-          <th className={TH}>Card No</th>
-          <th className={TH}>Employee Name</th>
-          <th className={`${TH} text-right`}>From Period</th>
-          <th className={`${TH} text-right`}>To Period</th>
+          <th className={TH}>Card no</th>
+          <th className={TH}>Employee name</th>
+          <th className={`${TH} text-right`}>From period</th>
+          <th className={`${TH} text-right`}>To period</th>
           <th className={`${TH} text-right`}>Variance</th>
         </>
       );
     case "bank-advice":
       return (
         <>
-          <th className={TH}>Bank / Branch</th>
+          <th className={TH}>Bank / branch</th>
           <th className={`${TH} ${STICKY_ID}`}>Code</th>
-          <th className={TH}>Card No</th>
-          <th className={TH}>Employee Name</th>
-          <th className={TH}>Account Number</th>
-          <th className={`${TH} text-right`}>Salary Payable</th>
+          <th className={TH}>Card no</th>
+          <th className={TH}>Employee name</th>
+          <th className={TH}>Account number</th>
+          <th className={`${TH} text-right`}>Salary payable</th>
         </>
       );
     case "active-employees":
@@ -660,8 +660,8 @@ function ReportHead({ reportId, columns, hasOtHours }: { reportId: ReportType; c
         <>
           <th className={`${TH} w-12`}>S.#</th>
           <th className={`${TH} ${STICKY_ID}`}>Code</th>
-          <th className={TH}>Card No</th>
-          <th className={TH}>Employee Name</th>
+          <th className={TH}>Card no</th>
+          <th className={TH}>Employee name</th>
           <th className={TH}>Unit</th>
           <th className={TH}>Location</th>
           <th className={TH}>Grade</th>
@@ -670,9 +670,9 @@ function ReportHead({ reportId, columns, hasOtHours }: { reportId: ReportType; c
           <th className={TH}>Section</th>
           <th className={TH}>Qualification</th>
           <th className={TH}>Type</th>
-          <th className={TH}>Date Of Birth</th>
-          <th className={TH}>Date Of Joining</th>
-          <th className={TH}>Date Of Confirm</th>
+          <th className={TH}>Date of birth</th>
+          <th className={TH}>Date of joining</th>
+          <th className={TH}>Date of confirm</th>
           <th className={`${TH} text-right`}>Gross</th>
         </>
       );
@@ -689,12 +689,12 @@ function ReportHead({ reportId, columns, hasOtHours }: { reportId: ReportType; c
       return (
         <>
           <th className={`${TH} w-14`}>S.No</th>
-          <th className={`${TH} ${STICKY_ID}`}>Month / Year</th>
-          <th className={`${TH} text-right`}>Actual Basic</th>
-          <th className={`${TH} text-right`}>Earned Basic</th>
-          <th className={`${TH} text-right`}>Actual Gross</th>
-          <th className={`${TH} text-right`}>Earned Gross</th>
-          <th className={`${TH} text-right`}>P.F Contribution</th>
+          <th className={`${TH} ${STICKY_ID}`}>Month / year</th>
+          <th className={`${TH} text-right`}>Actual basic</th>
+          <th className={`${TH} text-right`}>Earned basic</th>
+          <th className={`${TH} text-right`}>Actual gross</th>
+          <th className={`${TH} text-right`}>Earned gross</th>
+          <th className={`${TH} text-right`}>P.F contribution</th>
           <th className={`${TH} text-right`}>Balance</th>
         </>
       );
@@ -846,8 +846,8 @@ function StaffStrengthTable({ data }: { data: StaffStrengthReport }) {
             {locs.map((l) => (
               <th key={l.key} colSpan={4} className={`${TH} text-center border-l border-gray-200`}>{l.name}</th>
             ))}
-            <th rowSpan={2} className={`${TH} text-center border-l border-gray-200`}>Total Strength</th>
-            <th rowSpan={2} className={`${TH} text-right`}>Total Gross Salary</th>
+            <th rowSpan={2} className={`${TH} text-center border-l border-gray-200`}>Total strength</th>
+            <th rowSpan={2} className={`${TH} text-right`}>Total gross salary</th>
           </tr>
           <tr className="bg-gray-50 border-b border-gray-200">
             {locs.map((l) => (

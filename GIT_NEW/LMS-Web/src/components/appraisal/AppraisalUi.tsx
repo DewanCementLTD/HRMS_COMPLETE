@@ -246,7 +246,7 @@ function Tile({ k, v, sub }: { k: string; v: React.ReactNode; sub?: string }) {
 export const ScaleLegend = () => (
   <div className="flex flex-wrap gap-2 text-[11px] text-gray-600">
     {GRADES.map((g) => <span key={g} className="inline-flex items-center gap-1"><GradeBadge g={g} />{GRADE_MEANING[g]} = {GRADE_POINTS[g]}</span>)}
-    <span className="text-gray-400">Score = weightage × points · Total &quot;A&quot; out of 5.00</span>
+    <span className="text-gray-400">Score = weightage × points · total &quot;A&quot; out of 5.00</span>
   </div>
 );
 
@@ -610,7 +610,7 @@ function taskSheetTable(a: Appraisal, companyName?: string, internal = false): T
   const done = a.stage === "COMPLETED" || internal;
   return {
     companyName,
-    title: `Employee Task Setting & Performance Appraisal — ${a.cycle.name}`,
+    title: `Employee task setting & performance appraisal — ${a.cycle.name}`,
     meta: `${a.emp_name} (${a.empno || a.empcode}) · ${a.desg_desc} · ${a.dept_name} · joined ${a.join_date ?? "—"} · appraiser ${a.line_manager_name ?? "HR"} · `
       + `period ${a.cycle.period_from} to ${a.cycle.period_to}${done && a.final_rating ? ` · final grade ${a.final_rating}` : ""}`,
     landscape: true,
@@ -643,7 +643,7 @@ function competencyTable(a: Appraisal, companyName?: string): TableExport {
   const note = (k: string, v: string) => ["", k, v || "—", "", "", "", ...(hod ? ["", ""] : [])];
   return {
     companyName,
-    title: `Competency Self-Assessment — ${a.cycle.name}`,
+    title: `Competency self-assessment — ${a.cycle.name}`,
     meta: `${a.emp_name} (${a.empno || a.empcode}) · ${a.desg_desc} · ${a.dept_name} · HOD ${(a.obj_hod2 ? a.hod2_name : a.obj_reviewer_name) ?? "HR"} · `
       + `review period ${a.cycle.period_from} to ${a.cycle.period_to} · date of assessment ${c.declared_at ?? "—"} · `
       + COMP_RATINGS.map((r) => `${r} = ${COMP_RATING_LABEL[r]}`).join(", "),

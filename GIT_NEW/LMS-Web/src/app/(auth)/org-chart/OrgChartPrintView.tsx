@@ -140,7 +140,7 @@ export function OrgChartPrintView({
     <div className="org-chart-print-modal fixed inset-0 z-[1000] bg-slate-900/80 overflow-auto">
       <div className="ocp-toolbar sticky top-0 z-10 flex flex-wrap items-center gap-3 px-4 py-3 bg-white shadow">
         <Printer className="h-5 w-5 text-indigo-600" />
-        <span className="font-semibold text-gray-900">Print Organogram</span>
+        <span className="font-semibold text-gray-900">Print organogram</span>
         <Seg value={scope} onChange={setScope} options={[{ v: "screen", label: "As on screen" }, { v: "all", label: "Entire chart" }]} />
         <Seg value={paper} onChange={setPaper} options={[{ v: "A4", label: "A4" }, { v: "A3", label: "A3" }]} />
         <Seg
@@ -184,7 +184,7 @@ export function OrgChartPrintView({
             <div className="min-w-0">
               <div className="text-lg font-bold text-indigo-900 leading-tight truncate">{companyName}</div>
               <div className="text-xs font-semibold uppercase tracking-wider text-gray-500">
-                Organizational Chart{subtitle ? ` · ${subtitle}` : ""}{filterCaption ? ` · ${filterCaption}` : ""}
+                Organizational chart{subtitle ? ` · ${subtitle}` : ""}{filterCaption ? ` · ${filterCaption}` : ""}
               </div>
             </div>
             <div className="ml-auto text-right text-[10px] text-gray-400 leading-snug">

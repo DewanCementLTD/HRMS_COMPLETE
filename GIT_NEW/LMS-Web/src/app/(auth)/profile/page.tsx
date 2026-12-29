@@ -115,21 +115,21 @@ export default function ProfilePage() {
   if (loading) return <Spinner />;
 
   const infoFields = [
-    { icon: User, label: "Full Name", value: profile?.emp_name },
-    { icon: CreditCard, label: "Card No / EMP Code", value: profile?.card_no || profile?.emp_code },
+    { icon: User, label: "Full name", value: profile?.emp_name },
+    { icon: CreditCard, label: "Card no / EMP code", value: profile?.card_no || profile?.emp_code },
     { icon: Building2, label: "Department", value: profile?.department },
     { icon: Briefcase, label: "Designation", value: profile?.designation },
     { icon: Mail, label: "Email", value: profile?.email_address },
     { icon: Phone, label: "Mobile", value: profile?.mobile_no },
-    { icon: CalendarDays, label: "Date of Birth", value: formatDate(profile?.date_of_birth || "") },
-    { icon: CalendarDays, label: "Date of Joining", value: formatDate(profile?.date_of_join || "") },
-    { icon: User, label: "Father / Husband Name", value: profile?.father_name },
-    { icon: Shield, label: "NIC No", value: profile?.nic_no },
+    { icon: CalendarDays, label: "Date of birth", value: formatDate(profile?.date_of_birth || "") },
+    { icon: CalendarDays, label: "Date of joining", value: formatDate(profile?.date_of_join || "") },
+    { icon: User, label: "Father / husband name", value: profile?.father_name },
+    { icon: Shield, label: "NIC no", value: profile?.nic_no },
   ];
 
   return (
     <div className="animate-fade-in">
-      <PageHeader title="My Profile" subtitle="View and manage your profile" />
+      <PageHeader title="My profile" subtitle="View and manage your profile" />
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Profile Card */}
@@ -175,7 +175,7 @@ export default function ProfilePage() {
           <CardHeader>
             <div className="flex items-center gap-2">
               <Lock className="h-5 w-5 text-indigo-600" />
-              <h2 className="text-lg font-semibold text-gray-900">Change Password</h2>
+              <h2 className="text-lg font-semibold text-gray-900">Change password</h2>
             </div>
           </CardHeader>
           <CardContent>
@@ -192,7 +192,7 @@ export default function ProfilePage() {
 
             <form onSubmit={onChangePassword} className="space-y-4">
               <Input
-                label="Current Password"
+                label="Current password"
                 type="password"
                 value={oldPassword}
                 onChange={(e) => setOldPassword(e.target.value)}
@@ -200,7 +200,7 @@ export default function ProfilePage() {
                 required
               />
               <Input
-                label="New Password"
+                label="New password"
                 type="password"
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
@@ -208,7 +208,7 @@ export default function ProfilePage() {
                 required
               />
               <Input
-                label="Confirm Password"
+                label="Confirm password"
                 type="password"
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
@@ -216,7 +216,7 @@ export default function ProfilePage() {
                 required
               />
               <Button type="submit" loading={changingPassword} className="w-full">
-                Update Password
+                Update password
               </Button>
             </form>
           </CardContent>

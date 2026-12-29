@@ -152,7 +152,7 @@ function ScaleCard({ h }: { h: Hr }) {
           <Button size="sm" onClick={save} loading={saving}><Save className="h-4 w-4 mr-1" />Save</Button>
         </div>
       </div>
-      <p className="text-xs text-gray-500">The final grade comes from the Total &quot;A&quot; of the task sheet (weightage × points, 1.00–5.00). Grades must cover 1–5 without gaps.</p>
+      <p className="text-xs text-gray-500">The final grade comes from the total &quot;A&quot; of the task sheet (weightage × points, 1.00–5.00). Grades must cover 1–5 without gaps.</p>
       <ErrorBox error={error} />
       {!bands ? <Spinner /> : (
         <div className="overflow-x-auto">

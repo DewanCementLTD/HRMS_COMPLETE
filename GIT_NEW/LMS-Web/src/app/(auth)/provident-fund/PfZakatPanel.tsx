@@ -67,7 +67,7 @@ export function PfZakatPanel({ adminCardNo }: { adminCardNo: string }) {
       <Card>
         <CardContent className="py-4">
           <div className="flex flex-wrap items-center gap-3 mb-1">
-            <h3 className="font-semibold text-gray-900 flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-indigo-600" /> Zakat Exemption</h3>
+            <h3 className="font-semibold text-gray-900 flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-indigo-600" /> Zakat exemption</h3>
             <div className="flex items-center gap-2 bg-gray-50 border border-gray-200 rounded-xl px-3 py-1.5 w-56">
               <Search className="h-4 w-4 text-gray-400" />
               <input className="bg-transparent text-sm outline-none w-full" placeholder="Filter name / code…" value={query} onChange={(e) => setQuery(e.target.value)} />
@@ -89,7 +89,7 @@ export function PfZakatPanel({ adminCardNo }: { adminCardNo: string }) {
               <table className="w-full text-sm">
                 <thead className="bg-gray-50 text-gray-500 text-xs uppercase">
                   <tr>
-                    <th className="px-3 py-2 text-left">Employee</th><th className="px-3 py-2 text-left">PF Member</th>
+                    <th className="px-3 py-2 text-left">Employee</th><th className="px-3 py-2 text-left">PF member</th>
                     <th className="px-3 py-2 text-left">Zakat</th><th className="px-3 py-2 text-left">Declaration</th>
                     <th className="px-3 py-2 text-right">Action</th>
                   </tr>
@@ -131,7 +131,7 @@ export function PfZakatPanel({ adminCardNo }: { adminCardNo: string }) {
                             </Button>
                           </div>
                         ) : (
-                          <Button size="sm" variant="secondary" onClick={() => openExempt(r)}><ShieldCheck className="h-4 w-4 mr-1" /> Mark Exempt</Button>
+                          <Button size="sm" variant="secondary" onClick={() => openExempt(r)}><ShieldCheck className="h-4 w-4 mr-1" /> Mark exempt</Button>
                         )}
                       </td>
                     </tr>

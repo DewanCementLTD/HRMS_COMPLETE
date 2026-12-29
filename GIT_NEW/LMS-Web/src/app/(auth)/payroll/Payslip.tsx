@@ -56,7 +56,7 @@ export function Payslip({ data, onClose }: { data: PayslipData; onClose: () => v
     <div className="fixed inset-0 z-[1000] bg-slate-900/70 overflow-auto payslip-modal" onClick={onClose}>
       <div className="payslip-toolbar sticky top-0 z-10 flex items-center gap-3 px-4 py-3 bg-white shadow">
         <Printer className="h-5 w-5 text-indigo-600" />
-        <span className="font-semibold text-gray-900">Pay Slip — {h.name}</span>
+        <span className="font-semibold text-gray-900">Pay slip — {h.name}</span>
         <span className="text-xs text-gray-400">{h.period_label}</span>
         <div className="ml-auto flex gap-2">
           <button onClick={(e) => { e.stopPropagation(); window.print(); }}
@@ -72,7 +72,7 @@ export function Payslip({ data, onClose }: { data: PayslipData; onClose: () => v
             <CompanyLogo compc={h.company_compc} className="h-14 max-w-[150px]" />
             <div>
               <h1 className="text-[18px] font-extrabold text-red-700">{h.company_name || "Company"}</h1>
-              <p className="text-[12px] font-bold text-blue-700">Pay Slip For the Month of {h.period_label}</p>
+              <p className="text-[12px] font-bold text-blue-700">Pay slip for the month of {h.period_label}</p>
             </div>
           </div>
 
@@ -81,9 +81,9 @@ export function Payslip({ data, onClose }: { data: PayslipData; onClose: () => v
             <div className="space-y-1">
               <HdrField label="Department" value={h.dept_name} />
               <HdrField label="Grade" value={h.grade} />
-              <HdrField label="Working Days" value={String(h.w_day ?? "")} />
-              <HdrField label="Total Absent" value={String(h.absent_days ?? "")} />
-              <HdrField label="Total Earning Days" value={String(h.earning_days ?? "")} />
+              <HdrField label="Working days" value={String(h.w_day ?? "")} />
+              <HdrField label="Total absent" value={String(h.absent_days ?? "")} />
+              <HdrField label="Total earning days" value={String(h.earning_days ?? "")} />
             </div>
             <div className="space-y-1">
               <HdrField label="Name" value={h.name} />
@@ -92,10 +92,10 @@ export function Payslip({ data, onClose }: { data: PayslipData; onClose: () => v
               <HdrField label="Designation" value={h.designation} />
             </div>
             <div className="space-y-1">
-              <HdrField label="Bank Account # / Cash" value={h.bank_acct} />
-              <HdrField label="Bank Branch" value="" />
-              <HdrField label="Employee Type" value={h.emp_type} />
-              <HdrField label="Joining Date" value={h.joining_date} />
+              <HdrField label="Bank account # / cash" value={h.bank_acct} />
+              <HdrField label="Bank branch" value="" />
+              <HdrField label="Employee type" value={h.emp_type} />
+              <HdrField label="Joining date" value={h.joining_date} />
             </div>
           </div>
 
@@ -106,7 +106,7 @@ export function Payslip({ data, onClose }: { data: PayslipData; onClose: () => v
               <thead className="bg-gray-100 text-gray-600">
                 <tr>
                   <th className="px-2 py-1 text-left border-b border-gray-300">Description</th>
-                  <th className="px-2 py-1 text-right border-b border-gray-300">This Month</th>
+                  <th className="px-2 py-1 text-right border-b border-gray-300">This month</th>
                   <th className="px-2 py-1 text-right border-b border-gray-300">Jul to Jun</th>
                   <th className="px-2 py-1 text-right border-b border-gray-300">Jan to Dec</th>
                 </tr>
@@ -115,21 +115,21 @@ export function Payslip({ data, onClose }: { data: PayslipData; onClose: () => v
                 {type1.map((e, i) => (
                   <tr key={`t1-${i}`}><td className="px-2 py-[3px]">{e.desc}</td><Cell v={e.this} /><Cell v={e.fiscal} /><Cell v={e.cal} /></tr>
                 ))}
-                <tr className={SUB}><td className="px-2 py-[3px]">Actual Gross :-</td><Cell v={actualGross.this} bold /><Cell v={actualGross.fiscal} bold /><Cell v={actualGross.cal} bold /></tr>
+                <tr className={SUB}><td className="px-2 py-[3px]">Actual gross :-</td><Cell v={actualGross.this} bold /><Cell v={actualGross.fiscal} bold /><Cell v={actualGross.cal} bold /></tr>
                 {adjustments.map((e, i) => (
                   <tr key={`adj-${i}`}><td className="px-2 py-[3px]">{e.desc}</td><Cell v={e.this} /><Cell v={e.fiscal} /><Cell v={e.cal} /></tr>
                 ))}
                 {adjustments.length > 0 && (
-                  <tr className={SUB}><td className="px-2 py-[3px]">Days Adjustment :-</td><Cell v={daysAdj.this} bold /><Cell v={daysAdj.fiscal} bold /><Cell v={daysAdj.cal} bold /></tr>
+                  <tr className={SUB}><td className="px-2 py-[3px]">Days adjustment :-</td><Cell v={daysAdj.this} bold /><Cell v={daysAdj.fiscal} bold /><Cell v={daysAdj.cal} bold /></tr>
                 )}
                 {leave.map((e, i) => (
                   <tr key={`lv-${i}`}><td className="px-2 py-[3px]">{e.desc}</td><Cell v={e.this} /><Cell v={e.fiscal} /><Cell v={e.cal} /></tr>
                 ))}
                 {leave.length > 0 && (
-                  <tr className={SUB}><td className="px-2 py-[3px]">Leave Without Pay :-</td><Cell v={leaveSum.this} bold /><Cell v={leaveSum.fiscal} bold /><Cell v={leaveSum.cal} bold /></tr>
+                  <tr className={SUB}><td className="px-2 py-[3px]">Leave without pay :-</td><Cell v={leaveSum.this} bold /><Cell v={leaveSum.fiscal} bold /><Cell v={leaveSum.cal} bold /></tr>
                 )}
-                <tr className={EG}><td className="px-2 py-[3px]">Earned Gross :-</td><Cell v={earnedGross.this} bold /><Cell v={earnedGross.fiscal} bold /><Cell v={earnedGross.cal} bold /></tr>
-                <tr className={EG}><td className="px-2 py-[3px]">Total Earning</td><Cell v={totalEarning.this} bold /><Cell v={totalEarning.fiscal} bold /><Cell v={totalEarning.cal} bold /></tr>
+                <tr className={EG}><td className="px-2 py-[3px]">Earned gross :-</td><Cell v={earnedGross.this} bold /><Cell v={earnedGross.fiscal} bold /><Cell v={earnedGross.cal} bold /></tr>
+                <tr className={EG}><td className="px-2 py-[3px]">Total earning</td><Cell v={totalEarning.this} bold /><Cell v={totalEarning.fiscal} bold /><Cell v={totalEarning.cal} bold /></tr>
               </tbody>
             </table>
 
@@ -139,7 +139,7 @@ export function Payslip({ data, onClose }: { data: PayslipData; onClose: () => v
                 <thead className="bg-gray-100 text-gray-600">
                   <tr>
                     <th className="px-2 py-1 text-left border-b border-gray-300">Deductions</th>
-                    <th className="px-2 py-1 text-right border-b border-gray-300">This Month</th>
+                    <th className="px-2 py-1 text-right border-b border-gray-300">This month</th>
                     <th className="px-2 py-1 text-right border-b border-gray-300">Jul to Jun</th>
                     <th className="px-2 py-1 text-right border-b border-gray-300">Jan to Dec</th>
                   </tr>
@@ -150,11 +150,11 @@ export function Payslip({ data, onClose }: { data: PayslipData; onClose: () => v
                   ) : data.deductions.map((d, i) => (
                     <tr key={`d-${i}`}><td className="px-2 py-[3px]">{d.desc}</td><Cell v={d.this} /><Cell v={d.fiscal} /><Cell v={d.cal} /></tr>
                   ))}
-                  <tr className={SUB}><td className="px-2 py-[3px]">Total Deductions</td><Cell v={ded.deduction_this} bold /><Cell v={ded.deduction_fiscal} bold /><Cell v={ded.deduction_cal} bold /></tr>
+                  <tr className={SUB}><td className="px-2 py-[3px]">Total deductions</td><Cell v={ded.deduction_this} bold /><Cell v={ded.deduction_fiscal} bold /><Cell v={ded.deduction_cal} bold /></tr>
                 </tbody>
               </table>
 
-              <p className="text-[12px] font-bold text-emerald-700 mt-4 mb-1">Outstanding Loan Balances..</p>
+              <p className="text-[12px] font-bold text-emerald-700 mt-4 mb-1">Outstanding loan balances..</p>
               {data.loans.length === 0 ? (
                 <p className="text-[11px] text-gray-400">None</p>
               ) : (
@@ -171,10 +171,10 @@ export function Payslip({ data, onClose }: { data: PayslipData; onClose: () => v
 
           {/* Summary box */}
           <div className="mt-5 w-[280px] border-2 border-blue-200 rounded-xl p-3">
-            <div className="flex justify-between text-[12px] py-0.5"><span className="font-bold">Total Earning</span><span className="font-bold tabular-nums">{money(totalEarning.this)}</span></div>
-            <div className="flex justify-between text-[12px] py-0.5"><span className="font-bold">Total Deduction</span><span className="font-bold tabular-nums">{money(ded.deduction_this)}</span></div>
-            <div className="flex justify-between text-[12px] py-0.5"><span className="font-bold">Less Amount</span><span className="font-bold tabular-nums">0</span></div>
-            <div className="flex justify-between text-[13px] py-1 border-t border-blue-200 mt-1"><span className="font-extrabold text-red-700">Net Payable</span><span className="font-extrabold text-red-700 tabular-nums">{money(ded.net_payable)}</span></div>
+            <div className="flex justify-between text-[12px] py-0.5"><span className="font-bold">Total earning</span><span className="font-bold tabular-nums">{money(totalEarning.this)}</span></div>
+            <div className="flex justify-between text-[12px] py-0.5"><span className="font-bold">Total deduction</span><span className="font-bold tabular-nums">{money(ded.deduction_this)}</span></div>
+            <div className="flex justify-between text-[12px] py-0.5"><span className="font-bold">Less amount</span><span className="font-bold tabular-nums">0</span></div>
+            <div className="flex justify-between text-[13px] py-1 border-t border-blue-200 mt-1"><span className="font-extrabold text-red-700">Net payable</span><span className="font-extrabold text-red-700 tabular-nums">{money(ded.net_payable)}</span></div>
           </div>
 
           {/* Footer */}

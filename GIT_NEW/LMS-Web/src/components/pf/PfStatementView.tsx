@@ -48,7 +48,7 @@ export function PfStatementView({ data, companyName }: { data: PfStatement; comp
   function print() {
     printTablePdf({
       companyName: companyName || data.unit_name,
-      title: "Provident Fund Statement",
+      title: "Provident fund statement",
       meta: `${m.name || "—"} (${m.empcode})${m.dept_name ? ` · ${m.dept_name}` : ""} · Balance ${pfMoney(m.balance)}`
         + (m.loan_outstanding ? ` · Loan outstanding ${pfMoney(m.loan_outstanding)} · Available ${pfMoney(m.available)}` : ""),
       columns: [

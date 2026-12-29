@@ -64,7 +64,7 @@ export function OutlineEditor({ outline, readOnly, onSaveText, onUpload, onDelet
       <div className="space-y-1.5">
         <label className="flex items-center gap-1.5 text-sm font-medium text-gray-700"><MapIcon className="h-4 w-4 text-indigo-500" />Course outline / roadmap</label>
         <textarea rows={8} value={text} maxLength={4000} onChange={(e) => { setText(e.target.value); setSaved(false); }}
-          placeholder={"Day 1 — Introduction & basics\nDay 2 — Hands-on exercises\n…\nWhat to bring / prerequisites"}
+          placeholder={"Day 1 — introduction & basics\nday 2 — hands-on exercises\n…\nwhat to bring / prerequisites"}
           className="w-full px-4 py-2.5 rounded-xl border border-gray-300 bg-white text-gray-900 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent" />
         <div className="flex items-center gap-2">
           <span className="text-xs text-gray-400">{text.length}/4000 · participants see exactly this</span>
@@ -86,7 +86,7 @@ export function OutlineEditor({ outline, readOnly, onSaveText, onUpload, onDelet
           </>
         ) : (
           <>
-            <span className="text-sm text-gray-500">Attach a document (PDF, Word, PowerPoint, Excel, image — max 20 MB)</span>
+            <span className="text-sm text-gray-500">Attach a document (PDF, word, PowerPoint, Excel, image — max 20 MB)</span>
             <Button size="sm" variant="secondary" className="ml-auto" loading={busy === "file"} onClick={() => fileRef.current?.click()}>
               <Upload className="h-4 w-4 mr-1" />Upload</Button>
           </>

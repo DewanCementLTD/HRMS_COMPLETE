@@ -74,7 +74,7 @@ export function MidYearForm({ a, onSave, onSubmit }: {
       </div>
       <ErrorBox error={error} />
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-sm">Self Total &quot;A&quot;: <b className="tabular-nums">{total == null ? "—" : total.toFixed(2)}</b></span>
+        <span className="text-sm">Self total &quot;A&quot;: <b className="tabular-nums">{total == null ? "—" : total.toFixed(2)}</b></span>
         {missing > 0 && <Pill tone="amber">{missing} rating(s) still to give</Pill>}
         {saved && <span className="text-xs text-emerald-600">Draft saved</span>}
         <div className="ml-auto flex gap-2">

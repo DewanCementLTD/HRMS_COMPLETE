@@ -134,7 +134,7 @@ export function PfOpeningPanel({ adminCardNo }: { adminCardNo: string }) {
               Replace existing opening balances
             </label>
             <Button size="sm" onClick={runImport} disabled={busy === "import"}>
-              {busy === "import" ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : <Download className="h-4 w-4 mr-1" />} Import Balances
+              {busy === "import" ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : <Download className="h-4 w-4 mr-1" />} Import balances
             </Button>
           </div>
           {skipped.length > 0 && (
@@ -157,14 +157,14 @@ export function PfOpeningPanel({ adminCardNo }: { adminCardNo: string }) {
       <Card>
         <CardContent className="py-4">
           <div className="flex flex-wrap items-center gap-3 mb-3">
-            <h3 className="font-semibold text-gray-900 flex items-center gap-2"><Landmark className="h-4 w-4 text-indigo-600" /> Opening Balances</h3>
+            <h3 className="font-semibold text-gray-900 flex items-center gap-2"><Landmark className="h-4 w-4 text-indigo-600" /> Opening balances</h3>
             <div className="flex items-center gap-2 bg-gray-50 border border-gray-200 rounded-xl px-3 py-1.5 w-56">
               <Search className="h-4 w-4 text-gray-400" />
               <input className="bg-transparent text-sm outline-none w-full" placeholder="Filter name / code…" value={query} onChange={(e) => setQuery(e.target.value)} />
             </div>
             <div className="ml-auto flex gap-2">
               <Button variant="secondary" size="sm" onClick={load} disabled={loading}><RefreshCw className={`h-4 w-4 mr-1 ${loading ? "animate-spin" : ""}`} /> Refresh</Button>
-              <Button size="sm" onClick={openAdd}><Plus className="h-4 w-4 mr-1" /> Add Manually</Button>
+              <Button size="sm" onClick={openAdd}><Plus className="h-4 w-4 mr-1" /> Add manually</Button>
             </div>
           </div>
 
@@ -182,13 +182,13 @@ export function PfOpeningPanel({ adminCardNo }: { adminCardNo: string }) {
                   onChange={(e) => setForm((f) => ({ ...f, as_of_fy: e.target.value }))} />
                 <Input label="Remarks" value={form.remarks} onChange={set("remarks")} />
                 <div />
-                <Input label="Employee — Contribution B/F" amount value={form.emp_contrib} onChange={set("emp_contrib")} />
-                <Input label="Employee — Profit B/F" amount value={form.emp_profit} onChange={set("emp_profit")} />
-                <Input label="Employee — Deductions" amount value={form.emp_deductions} onChange={set("emp_deductions")} />
+                <Input label="Employee — contribution B/F" amount value={form.emp_contrib} onChange={set("emp_contrib")} />
+                <Input label="Employee — profit B/F" amount value={form.emp_profit} onChange={set("emp_profit")} />
+                <Input label="Employee — deductions" amount value={form.emp_deductions} onChange={set("emp_deductions")} />
                 <div />
-                <Input label="Company — Contribution B/F" amount value={form.co_contrib} onChange={set("co_contrib")} />
-                <Input label="Company — Profit B/F" amount value={form.co_profit} onChange={set("co_profit")} />
-                <Input label="Company — Deductions" amount value={form.co_deductions} onChange={set("co_deductions")} />
+                <Input label="Company — contribution B/F" amount value={form.co_contrib} onChange={set("co_contrib")} />
+                <Input label="Company — profit B/F" amount value={form.co_profit} onChange={set("co_profit")} />
+                <Input label="Company — deductions" amount value={form.co_deductions} onChange={set("co_deductions")} />
               </div>
               <p className="mt-2 text-xs text-gray-400">Deductions = permanent withdrawals already taken (plus their profit) and PF loan interest already charged in Excel.</p>
               <div className="mt-3"><Button size="sm" onClick={save} disabled={busy === "save"}>{busy === "save" ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : null} Save</Button></div>

@@ -281,7 +281,7 @@ export function CompanyPicker({
             <input type="checkbox" className="h-4 w-4 rounded border-gray-300 text-indigo-600"
               checked={picked.length === codes.length}
               onChange={() => emit(picked.length === codes.length ? [codes[0]] : codes)} />
-            <span className="text-sm font-semibold text-gray-800">All Companies</span>
+            <span className="text-sm font-semibold text-gray-800">All companies</span>
           </label>
           {companies.map((c) => (
             <label key={c.code} className="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-gray-50 cursor-pointer">
@@ -520,14 +520,14 @@ function FilterRenderer({
     <>
       {keys.includes("periodRange") && (
         <>
-          <Field label="Period From *">
+          <Field label="Period from *">
             <select className={selectCls} value={filters.periodFrom ?? ""}
               onChange={(e) => set("periodFrom", e.target.value ? Number(e.target.value) : null)}>
               {!periodOptions.length && <option value="">No periods</option>}
               {periodOptions.map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}
             </select>
           </Field>
-          <Field label="Period To *">
+          <Field label="Period to *">
             <select className={selectCls} value={filters.periodTo ?? ""}
               onChange={(e) => set("periodTo", e.target.value ? Number(e.target.value) : null)}>
               {!periodOptions.length && <option value="">No periods</option>}
@@ -552,11 +552,11 @@ function FilterRenderer({
               <option value="cycle">Pay cycle (21–20)</option>
             </select>
           </Field>
-          <Field label="From Date *">
+          <Field label="From date *">
             <input type="date" className={selectCls} value={filters.fromDate}
               onChange={(e) => set("fromDate", e.target.value)} />
           </Field>
-          <Field label="To Date *">
+          <Field label="To date *">
             <input type="date" className={selectCls} value={filters.toDate}
               min={filters.fromDate || undefined}
               onChange={(e) => set("toDate", e.target.value)} />
@@ -575,11 +575,11 @@ function FilterRenderer({
       )}
 
       {keys.includes("salaryData") && (
-        <Field label="Salary Data">
+        <Field label="Salary data">
           <select className={selectCls} value={filters.salaryData}
             onChange={(e) => set("salaryData", e.target.value as "C" | "P")}>
             <option value="C">Current</option>
-            <option value="P">Posted (Final)</option>
+            <option value="P">Posted (final)</option>
           </select>
         </Field>
       )}
@@ -588,7 +588,7 @@ function FilterRenderer({
         <Field label="Employees">
           <select className={selectCls} value={filters.employeeStatusType}
             onChange={(e) => set("employeeStatusType", e.target.value as "A" | "U" | "C")}>
-            <option value="A">All Active</option>
+            <option value="A">All active</option>
             <option value="C">Confirmed</option>
             <option value="U">Un-Confirmed</option>
           </select>
@@ -599,7 +599,7 @@ function FilterRenderer({
         <Field label="Type">
           <select className={selectCls} value={filters.staffType}
             onChange={(e) => set("staffType", e.target.value as "" | "P" | "C")}>
-            <option value="">Permanent &amp; Contract</option>
+            <option value="">Permanent &amp; contract</option>
             <option value="P">Permanent</option>
             <option value="C">Contract</option>
           </select>
@@ -607,7 +607,7 @@ function FilterRenderer({
       )}
 
       {keys.includes("bankAdviceType") && (
-        <Field label="Advice Type">
+        <Field label="Advice type">
           <select className={selectCls} value={filters.bankAdviceType}
             onChange={(e) => set("bankAdviceType", e.target.value as "IN" | "OT")}>
             <option value="IN">Included</option>
@@ -639,10 +639,10 @@ function FilterRenderer({
       )}
 
       {keys.includes("desgGroup") && (
-        <Field label="Designation Group">
+        <Field label="Designation group">
           <select className={selectCls} value={filters.desgGroup}
             onChange={(e) => set("desgGroup", e.target.value)}>
-            <option value="">All Designations</option>
+            <option value="">All designations</option>
             {desgGroups.map((g) => <option key={g} value={g}>{g}</option>)}
           </select>
         </Field>
@@ -663,17 +663,17 @@ function FilterRenderer({
         <Field label="Grade">
           <select className={selectCls} value={filters.grade}
             onChange={(e) => set("grade", e.target.value)}>
-            <option value="">All Grades</option>
+            <option value="">All grades</option>
             {grades.map((g) => <option key={g.grade_cd} value={g.grade_cd}>{g.descr || g.grade_cd}</option>)}
           </select>
         </Field>
       )}
 
       {keys.includes("empStatus") && (
-        <Field label="Employee Status">
+        <Field label="Employee status">
           <select className={selectCls} value={filters.empStatus}
             onChange={(e) => set("empStatus", e.target.value)}>
-            <option value="">All Statuses</option>
+            <option value="">All statuses</option>
             {empStatuses.map((s) => <option key={s.emp_status} value={s.emp_status}>{s.descr}</option>)}
           </select>
         </Field>
@@ -681,11 +681,11 @@ function FilterRenderer({
 
       {keys.includes("grossRange") && (
         <>
-          <Field label="Gross From">
+          <Field label="Gross from">
             <input type="number" className={selectCls} placeholder="0" value={filters.grossFrom}
               onChange={(e) => set("grossFrom", e.target.value)} />
           </Field>
-          <Field label="Gross To">
+          <Field label="Gross to">
             <input type="number" className={selectCls} placeholder="999999" value={filters.grossTo}
               onChange={(e) => set("grossTo", e.target.value)} />
           </Field>
@@ -693,7 +693,7 @@ function FilterRenderer({
       )}
 
       {keys.includes("search") && (
-        <Field label="Search Employee" wide>
+        <Field label="Search employee" wide>
           <input className={selectCls} placeholder="Name, code, CNIC, card or mobile" value={filters.search}
             onChange={(e) => set("search", e.target.value)} />
         </Field>
@@ -727,7 +727,7 @@ function FilterRenderer({
             onChange={(e) => set("activeStatus", e.target.value as "A" | "L" | "")}>
             <option value="A">Active</option>
             <option value="L">Left</option>
-            <option value="">All (Active &amp; Left)</option>
+            <option value="">All (active &amp; left)</option>
           </select>
         </Field>
       )}
@@ -736,7 +736,7 @@ function FilterRenderer({
         <Field label="Cadre">
           <select className={selectCls} value={filters.cadre}
             onChange={(e) => set("cadre", e.target.value)}>
-            <option value="">All Cadres</option>
+            <option value="">All cadres</option>
             {CADRE_CODES.map((c) => <option key={c} value={c}>{c}</option>)}
           </select>
         </Field>
@@ -755,11 +755,11 @@ function FilterRenderer({
 
       {keys.includes("joinRange") && (
         <>
-          <Field label="Joined From">
+          <Field label="Joined from">
             <input type="date" className={selectCls} value={filters.joinFrom}
               onChange={(e) => set("joinFrom", e.target.value)} />
           </Field>
-          <Field label="Joined To">
+          <Field label="Joined to">
             <input type="date" className={selectCls} value={filters.joinTo}
               min={filters.joinFrom || undefined}
               onChange={(e) => set("joinTo", e.target.value)} />

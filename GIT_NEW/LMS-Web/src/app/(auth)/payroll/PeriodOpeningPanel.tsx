@@ -129,19 +129,19 @@ export function PeriodOpeningPanel({ adminCardNo }: { adminCardNo: string }) {
       <Card>
         <CardContent className="py-4">
           <div className="flex items-center justify-between mb-3">
-            <h3 className="font-semibold text-gray-900 flex items-center gap-2"><Calendar className="h-4 w-4 text-indigo-600" /> Financial Years</h3>
+            <h3 className="font-semibold text-gray-900 flex items-center gap-2"><Calendar className="h-4 w-4 text-indigo-600" /> Financial years</h3>
             <div className="flex gap-2">
               <Button variant="secondary" size="sm" onClick={loadYears} disabled={loading}>
                 <RefreshCw className={`h-4 w-4 mr-1 ${loading ? "animate-spin" : ""}`} /> Refresh
               </Button>
-              <Button size="sm" onClick={() => setShowAdd((v) => !v)}><Plus className="h-4 w-4 mr-1" /> Add Year</Button>
+              <Button size="sm" onClick={() => setShowAdd((v) => !v)}><Plus className="h-4 w-4 mr-1" /> Add year</Button>
             </div>
           </div>
 
           {showAdd && (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end mb-4 p-3 bg-indigo-50/50 rounded-xl">
-              <Input label="From Date" type="date" value={form.from_date} onChange={(e) => setForm((f) => ({ ...f, from_date: e.target.value }))} />
-              <Input label="To Date" type="date" value={form.to_date} onChange={(e) => setForm((f) => ({ ...f, to_date: e.target.value }))} />
+              <Input label="From date" type="date" value={form.from_date} onChange={(e) => setForm((f) => ({ ...f, from_date: e.target.value }))} />
+              <Input label="To date" type="date" value={form.to_date} onChange={(e) => setForm((f) => ({ ...f, to_date: e.target.value }))} />
               <Input label="Code" value={form.scode} onChange={(e) => setForm((f) => ({ ...f, scode: e.target.value }))} placeholder="e.g. 2025" />
               <Input label="Description" value={form.descr} onChange={(e) => setForm((f) => ({ ...f, descr: e.target.value }))} placeholder="optional" />
               <div className="flex flex-col gap-2">
@@ -232,7 +232,7 @@ export function PeriodOpeningPanel({ adminCardNo }: { adminCardNo: string }) {
         <CardContent className="py-4">
           <div className="flex items-center justify-between mb-3">
             <h3 className="font-semibold text-gray-900 flex items-center gap-2">
-              <Calendar className="h-4 w-4 text-indigo-600" /> Monthly Periods
+              <Calendar className="h-4 w-4 text-indigo-600" /> Monthly periods
               {selectedYear != null && <span className="text-xs text-gray-400">(year {years.find((y) => y.rule_id === selectedYear)?.scode || selectedYear})</span>}
             </h3>
           </div>

@@ -1,3 +1,5 @@
+import { caseData } from "@/lib/textCase";
+
 // Use Next.js rewrite proxy to avoid CORS issues with the backend
 const API_BASE_URL = "/api";
 
@@ -39,13 +41,18 @@ interface RequestOptions {
   method?: string;
   body?: unknown;
   headers?: Record<string, string>;
+  /** Keep names exactly as stored (edit forms). */
+  raw?: boolean;
 }
+
+// Answers that feed edit forms keep the stored value, so saving never rewrites a name's case.
+const RAW_PATHS = [/^\/reference\//, /^\/hrms\/holidays/, /^\/market\/masters\//, /^\/hrms\/employees\/(?!search)[^/?]+(\?|$)/];
 
 export async function apiRequest<T>(
   endpoint: string,
   options: RequestOptions = {}
 ): Promise<T> {
-  const { method = "GET", body, headers = {} } = options;
+  const { method = "GET", body, headers = {}, raw = false } = options;
 
   const config: RequestInit = {
     method,
@@ -77,5 +84,7 @@ export async function apiRequest<T>(
     throw new Error(msg || `HTTP ${response.status}`);
   }
 
-  return response.json();
+  const data = await response.json();
+  // Names from the database are shown in display case ("HAMMAD ALI" -> "Hammad Ali").
+  return method === "GET" && !raw && !RAW_PATHS.some((r) => r.test(endpoint)) ? caseData(data) : data;
 }

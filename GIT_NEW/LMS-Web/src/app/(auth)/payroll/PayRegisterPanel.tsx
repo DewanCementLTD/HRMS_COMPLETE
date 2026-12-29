@@ -169,7 +169,7 @@ export function PayRegisterPanel({ adminCardNo, initialPeriod }: { adminCardNo: 
     ]);
     const t = sumTotals(employees, allow, ded);
     rows.push([
-      "", "", "", "", `Grand Total (${employees.length})`, "",
+      "", "", "", "", `Grand total (${employees.length})`, "",
       num(t.actual_gross), num(t.earned_basic), num(t.earned_gross),
       ...allow.map((c) => num(t.allows[c])), num(t.tot_all),
       ...ded.map((c) => num(t.deds[c])), num(t.tot_ded), num(t.net), "",
@@ -288,18 +288,18 @@ export function PayRegisterPanel({ adminCardNo, initialPeriod }: { adminCardNo: 
       {/* Toolbar — not printed */}
       <div className="flex flex-wrap items-center gap-3 print:hidden">
         <h3 className="font-semibold text-gray-900 flex items-center gap-2">
-          <FileSpreadsheet className="h-4 w-4 text-indigo-600" /> Pay Register
+          <FileSpreadsheet className="h-4 w-4 text-indigo-600" /> Pay register
         </h3>
 
         {/* Financial Year Selector */}
         <div className="flex items-center gap-1.5">
-          <span className="text-xs font-semibold text-gray-500">Financial Year:</span>
+          <span className="text-xs font-semibold text-gray-500">Financial year:</span>
           <select
             value={selectedYear ?? ""}
             onChange={(e) => setSelectedYear(e.target.value ? Number(e.target.value) : null)}
             className="border border-gray-200 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300 bg-white font-medium"
           >
-            {years.length === 0 && <option value="">All Years</option>}
+            {years.length === 0 && <option value="">All years</option>}
             {years.map((y) => (
               <option key={y.rule_id} value={y.rule_id}>
                 {y.from_date && y.to_date ? `${y.from_date.slice(0, 4)} - ${y.to_date.slice(0, 4)}${y.scode ? ` (${y.scode})` : ""}` : (y.scode || `FY ${y.rule_id}`)}
@@ -350,11 +350,11 @@ export function PayRegisterPanel({ adminCardNo, initialPeriod }: { adminCardNo: 
           <CompanyLogo compc={compc} className="h-16 max-w-[120px]" />
           <div className="flex-1 min-w-0">
             <h2 className="text-xl font-extrabold text-gray-900 uppercase tracking-wide">{companyName || data?.unit_name || "Company"}</h2>
-            <p className="text-sm font-semibold text-gray-700">Payroll Register</p>
+            <p className="text-sm font-semibold text-gray-700">Payroll register</p>
             <div className="mt-1 flex flex-wrap gap-x-6 gap-y-0.5 text-xs text-gray-600">
               <span><span className="font-semibold">Period:</span> {data?.period_name || "—"}</span>
               <span><span className="font-semibold">Unit:</span> {data?.unit_name || "—"}</span>
-              <span><span className="font-semibold">No. of Employees:</span> {employees.length}</span>
+              <span><span className="font-semibold">No. of employees:</span> {employees.length}</span>
             </div>
           </div>
         </div>
@@ -366,17 +366,17 @@ export function PayRegisterPanel({ adminCardNo, initialPeriod }: { adminCardNo: 
             <thead>
               <tr className="bg-indigo-600 text-white">
                 <th className="px-2 py-1.5 border border-indigo-500 text-left">S#</th>
-                <th className="px-2 py-1.5 border border-indigo-500 text-left">Emp Code</th>
+                <th className="px-2 py-1.5 border border-indigo-500 text-left">Emp code</th>
                 <th className="px-2 py-1.5 border border-indigo-500 text-left">Name</th>
                 <th className="px-2 py-1.5 border border-indigo-500 text-right">W.Day</th>
-                <th className="px-2 py-1.5 border border-indigo-500 text-right">Actual Gross</th>
-                <th className="px-2 py-1.5 border border-indigo-500 text-right">Earned Basic</th>
-                <th className="px-2 py-1.5 border border-indigo-500 text-right">Earned Gross</th>
+                <th className="px-2 py-1.5 border border-indigo-500 text-right">Actual gross</th>
+                <th className="px-2 py-1.5 border border-indigo-500 text-right">Earned basic</th>
+                <th className="px-2 py-1.5 border border-indigo-500 text-right">Earned gross</th>
                 {allow.map((c) => <th key={c} className="px-2 py-1.5 border border-indigo-500 text-right whitespace-nowrap">{c}</th>)}
-                <th className="px-2 py-1.5 border border-indigo-500 text-right">Total Allow</th>
+                <th className="px-2 py-1.5 border border-indigo-500 text-right">Total allow</th>
                 {ded.map((c) => <th key={c} className="px-2 py-1.5 border border-indigo-500 text-right whitespace-nowrap">{c}</th>)}
-                <th className="px-2 py-1.5 border border-indigo-500 text-right">Total Ded</th>
-                <th className="px-2 py-1.5 border border-indigo-500 text-right">Net Pay</th>
+                <th className="px-2 py-1.5 border border-indigo-500 text-right">Total ded</th>
+                <th className="px-2 py-1.5 border border-indigo-500 text-right">Net pay</th>
                 <th className="px-2 py-1.5 border border-indigo-500 text-center">Hold</th>
               </tr>
             </thead>
@@ -422,7 +422,7 @@ export function PayRegisterPanel({ adminCardNo, initialPeriod }: { adminCardNo: 
                   <TotalRow label={`Total of ${L.location}`} list={L.depts.flatMap((d) => d.rows)} cls="bg-indigo-100 text-indigo-900 font-semibold" />
                 </FragmentLoc>
               ))}
-              <TotalRow label="Grand Total" list={employees} cls="bg-gray-800 text-white" />
+              <TotalRow label="Grand total" list={employees} cls="bg-gray-800 text-white" />
             </tbody>
           </table>
         )}
