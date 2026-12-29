@@ -9,6 +9,7 @@ const id = z.number().int().positive();
 const text = (max) => z.string().max(max).nullable().optional();
 const twoDecimals = (v) => v == null || Math.abs(Math.round(v * 100) - v * 100) < 1e-6;
 const price = z.number().min(0).max(10_000_000).refine(twoDecimals, 'At most 2 decimal places').nullable().optional();
+const phone = z.string().trim().max(30).regex(/^[\d+\s()-]*$/, 'Not a phone number').nullable().optional();
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use YYYY-MM-DD');
 
 const gps = z.object({
@@ -32,6 +33,9 @@ const shop = z.object({
   retailer_id: id.nullable().optional(),
   // A trader not in the list yet: saved to the visit's market (found by name, else added).
   new_retailer_name: text(100),
+  // Only with new_retailer_name: saved on the new trader (or fills a blank on the existing one).
+  new_retailer_contact_no: phone,
+  new_retailer_address: text(300),
   typed_location: text(200),
   note: text(1000),
   gps,
@@ -45,6 +49,7 @@ export const visitSubmitSchema = z.object({
   market_id: id.nullable().optional(),
   // A market not in the list yet: found by name in the company, else added.
   new_market_name: text(100),
+  new_market_city: text(100), // only with new_market_name
   feedback_text: text(2000),
   reason_ids: z.array(id).max(50).default([]),
   gps,
@@ -55,12 +60,18 @@ export const visitSubmitSchema = z.object({
   if (v.market_id != null && filled(v.new_market_name)) {
     ctx.addIssue({ code: 'custom', path: ['new_market_name'], message: 'Send market_id or new_market_name, not both' });
   }
+  if (filled(v.new_market_city) && !filled(v.new_market_name)) {
+    ctx.addIssue({ code: 'custom', path: ['new_market_city'], message: 'new_market_city goes with new_market_name' });
+  }
   const hasMarket = v.market_id != null || filled(v.new_market_name);
   const lines = new Set();
   v.shops.forEach((s, i) => {
     if (filled(s.new_retailer_name)) {
       if (s.retailer_id != null) ctx.addIssue({ code: 'custom', path: ['shops', i, 'new_retailer_name'], message: 'Send retailer_id or new_retailer_name, not both' });
       if (!hasMarket) ctx.addIssue({ code: 'custom', path: ['shops', i, 'new_retailer_name'], message: 'Choose or add the market before adding a new retailer' });
+    }
+    for (const k of ['new_retailer_contact_no', 'new_retailer_address']) {
+      if (filled(s[k]) && !filled(s.new_retailer_name)) ctx.addIssue({ code: 'custom', path: ['shops', i, k], message: `${k} goes with new_retailer_name` });
     }
     if (lines.has(s.line_id)) ctx.addIssue({ code: 'custom', path: ['shops', i, 'line_id'], message: 'line_id is repeated' });
     lines.add(s.line_id);

@@ -28,7 +28,7 @@ Field employees record market visits (competitor prices per shop) in the YDC mob
   "detail": { "code": "EMPTY_VISIT", "message": "..." } }
 ```
 
-Read `message` and show it to the user. A 422 `INVALID` error also has an `issues` array that lists every field problem. When the first problem is inside a shop, the body also has `line_id` (that shop's `line_id`), so the app can open that shop. The new fields (`new_market_name`, `new_retailer_name`) have no codes of their own: their problems come as `INVALID`.
+Read `message` and show it to the user. A 422 `INVALID` error also has an `issues` array that lists every field problem. When the first problem is inside a shop, the body also has `line_id` (that shop's `line_id`), so the app can open that shop. The new fields (`new_market_name`, `new_market_city`, `new_retailer_name`, `new_retailer_contact_no`, `new_retailer_address`) have no codes of their own: their problems come as `INVALID`.
 
 | Status | Code | What the app should do |
 |---|---|---|
@@ -128,6 +128,9 @@ The request body is JSON. Only `client_ref`, `visit_date` and each shop's `line_
 | `market_id`, `retailer_id`, `reason_ids`, `brand_id` | Must belong to the employee's company (422 `UNKNOWN_ITEM`). Brands must also belong to the visit's product. Deactivated items are still accepted, because a draft may be older than the change. |
 | `new_market_name` | Up to 100 characters. A market that is not in the list yet: send its name **instead of** `market_id` (both together get 422). The server looks for a market with that name in the employee's company, ignoring case and extra spaces. If it finds one, the visit uses it; otherwise it adds the market. |
 | `new_retailer_name` | Up to 100 characters, per shop. A trader that is not in the list yet: send its name **instead of** `retailer_id`. It is matched or added in the visit's market the same way, so the visit must have a `market_id` or a `new_market_name` (422 otherwise). If two shops of one visit send the same new name, both use the same trader. |
+| `new_market_city` | Up to 100 characters, optional. Only together with `new_market_name` (422 otherwise). Saved as the new market's city. If the name matched an existing market, it only fills that market's city when the city is blank; it never overwrites one. |
+| `new_retailer_contact_no` | Up to 30 characters, per shop, optional: digits, spaces, `+ ( ) -` only (422 otherwise). Only together with `new_retailer_name`. Saved on the new trader, or fills a blank contact on the matched one. |
+| `new_retailer_address` | Up to 300 characters, per shop, optional. Only together with `new_retailer_name`. Saved like the contact number. |
 | New items | Added in the same save as the visit, so a refused visit adds nothing. They are active straight away, appear in the next `GET /market/app/form`, and show on the web's Market Lists with the employee's code as "added by". A matching name that HR has deactivated is reused but stays deactivated. |
 | Retailer | A shop with neither `retailer_id` nor `new_retailer_name` is still accepted (older drafts); it shows as an unnamed shop, described by `note` or `typed_location`. |
 | `gps` | Optional at visit and shop level. `latitude` and `longitude` are required whenever `gps` is sent. `accuracy` is in metres. `mocked: true` is stored and shown on the reports. |

@@ -139,7 +139,10 @@ const ownedIds = async (connection, table, key, ids, compc, extra = '', extraBin
  * adding it when there is none. Runs inside the visit's transaction, so a
  * visit that fails adds nothing. An inactive match is reused, not revived.
  */
-const findOrAdd = async (connection, kind, name, emp, marketId = null) => {
+// extra: { COLUMN: value } saved on a new row; on an existing row it only fills blanks.
+const findOrAdd = async (connection, kind, name, emp, marketId = null, extra = {}) => {
+  const ex = Object.entries(extra).filter(([, val]) => val != null);
+  const exBinds = Object.fromEntries(ex.map(([col, val]) => [`x_${col}`, val]));
   const t = kind === 'market'
     ? { table: 'MD_MARKET', key: 'MARKET_ID', scope: 'COMPC = :c', binds: { c: emp.compc }, cols: 'COMPC', vals: ':c' }
     : { table: 'MD_RETAILER', key: 'RETAILER_ID', scope: 'MARKET_ID = :m', binds: { m: marketId }, cols: 'COMPC, MARKET_ID', vals: ':c, :m' };
@@ -148,13 +151,21 @@ const findOrAdd = async (connection, kind, name, emp, marketId = null) => {
     { ...t.binds, n: name }, OBJ,
   )).rows[0]?.ID ?? null;
   const found = await find();
-  if (found != null) return found;
+  if (found != null) {
+    if (ex.length) {
+      await connection.execute(
+        `UPDATE ${t.table} SET ${ex.map(([col]) => `${col} = NVL(${col}, :x_${col})`).join(', ')} WHERE ${t.key} = :id`,
+        { ...exBinds, id: found },
+      );
+    }
+    return found;
+  }
   try {
     const r = await connection.execute(
-      `INSERT INTO ${t.table} (${t.cols}, NAME, SORT_ORDER, CREATED_BY)
-       VALUES (${t.vals}, :n, (SELECT NVL(MAX(SORT_ORDER), 0) + 10 FROM ${t.table} WHERE ${t.scope}), :cby)
+      `INSERT INTO ${t.table} (${t.cols}, NAME, ${ex.map(([col]) => `${col}, `).join('')}SORT_ORDER, CREATED_BY)
+       VALUES (${t.vals}, :n, ${ex.map(([col]) => `:x_${col}, `).join('')} (SELECT NVL(MAX(SORT_ORDER), 0) + 10 FROM ${t.table} WHERE ${t.scope}), :cby)
        RETURNING ${t.key} INTO :out_id`,
-      { c: emp.compc, ...t.binds, n: name, cby: emp.empcode, out_id: { dir: oracledb.BIND_OUT, type: oracledb.NUMBER } },
+      { c: emp.compc, ...t.binds, ...exBinds, n: name, cby: emp.empcode, out_id: { dir: oracledb.BIND_OUT, type: oracledb.NUMBER } },
     );
     return r.outBinds.out_id[0];
   } catch (err) {
@@ -214,9 +225,9 @@ export const submitVisit = async (emp, input) => {
     if ((await ownedIds(connection, 'MD_BRAND', 'BRAND_ID', brandIds, emp.compc, 'AND PRODUCT_ID = :pid', { pid: productId })).size !== brandIds.length) return bad('brand');
 
     // New market / traders typed on the phone (schema: never with an id; a new trader needs a market).
-    const marketId = nv.new_market_name ? await findOrAdd(connection, 'market', nv.new_market_name, emp) : nv.market_id;
+    const marketId = nv.new_market_name ? await findOrAdd(connection, 'market', nv.new_market_name, emp, null, { CITY_NAME: nv.new_market_city }) : nv.market_id;
     for (const s of nv.shops) {
-      if (s.new_retailer_name) s.retailer_id = await findOrAdd(connection, 'retailer', s.new_retailer_name, emp, marketId);
+      if (s.new_retailer_name) s.retailer_id = await findOrAdd(connection, 'retailer', s.new_retailer_name, emp, marketId, { CONTACT_NO: s.new_retailer_contact_no, ADDRESS: s.new_retailer_address });
     }
 
     const ins = await connection.execute(
