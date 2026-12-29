@@ -2928,15 +2928,41 @@ const scheduleQuotaRetry = (appId, candidateId, jobId) => {
 };
 
 // ── "Re-run AI": evaluate a job's applications that have no evaluation row ──
-const RE_EVAL_PER_CALL = 25; // more than that: press again (keeps one request short)
 const RE_EVAL_AT_ONCE = 2;   // parallel Gemini calls, to stay under the rate limit
 const reEvalRunning = new Set();
 
+// Runs in the background: one CV can take minutes with Gemini retries, longer than any proxy waits.
+const runReEval = async (jid, rows) => {
+  const out = { done: 0, failed: 0, quota_deferred: 0 };
+  let quotaHit = false;
+  let i = 0;
+  try {
+    for (; i < rows.length && !quotaHit; i += RE_EVAL_AT_ONCE) {
+      const group = rows.slice(i, i + RE_EVAL_AT_ONCE);
+      const results = await Promise.all(group.map((r) => evaluateApplication(rToInt(r.APP_ID), rToInt(r.CANDIDATE_ID), jid)));
+      results.forEach((res, k) => {
+        if (res?.status === "success") out.done++;
+        else if (res?.quota) { out.quota_deferred++; quotaHit = true; }
+        else { out.failed++; logger.warn(`[AI] re-run job ${jid}: app ${rToInt(group[k].APP_ID)} failed: ${String(res?.message || "Unknown error").slice(0, 200)}`); }
+      });
+    }
+    // Quota gone: don't spend the rest of the list on certain 429s.
+    if (quotaHit) out.quota_deferred += rows.length - Math.min(i, rows.length);
+    logger.info(`[AI] re-run job ${jid}: ${out.done} done, ${out.failed} failed, ${out.quota_deferred} kept for quota`);
+  } catch (e) {
+    logger.error({ err: e }, `[AI] re-run job ${jid} stopped`);
+  } finally {
+    reEvalRunning.delete(jid);
+  }
+  return out;
+};
+
 export const reEvaluateMissing = async (jobId, compc = null, brnch = null) => {
   const jid = rToInt(jobId);
-  if (reEvalRunning.has(jid)) return { status: "busy", message: "AI re-run is already going for this job" };
+  if (reEvalRunning.has(jid)) return { status: "running", job_id: jid, message: "AI re-run is already going for this job" };
   reEvalRunning.add(jid);
   let connection;
+  let started = false;
   try {
     if (!(await getJobScope(jid))) return { status: "error", message: `Job ${jobId} not found` };
     connection = await getDirectConnection();
@@ -2960,30 +2986,17 @@ export const reEvaluateMissing = async (jobId, compc = null, brnch = null) => {
     await connection.close();
     connection = null;
 
-    const batch = rows.slice(0, RE_EVAL_PER_CALL);
-    const out = { status: "success", job_id: jid, missing: rows.length, done: 0, failed: 0, quota_deferred: 0, remaining: 0, failures: [] };
-    let quotaHit = false;
-    let i = 0;
-    for (; i < batch.length && !quotaHit; i += RE_EVAL_AT_ONCE) {
-      const group = batch.slice(i, i + RE_EVAL_AT_ONCE);
-      const results = await Promise.all(group.map((r) => evaluateApplication(rToInt(r.APP_ID), rToInt(r.CANDIDATE_ID), jid)));
-      results.forEach((res, k) => {
-        if (res?.status === "success") out.done++;
-        else if (res?.quota) { out.quota_deferred++; quotaHit = true; }
-        else { out.failed++; out.failures.push({ app_id: rToInt(group[k].APP_ID), message: String(res?.message || "Unknown error").slice(0, 200) }); }
-      });
-    }
-    // Quota gone: don't spend the rest of the list on certain 429s.
-    if (quotaHit) out.quota_deferred += batch.length - Math.min(i, batch.length);
-    out.remaining = rows.length - out.done; // still without a score (failed, kept for quota, or past this call's 25)
-    out.quota_exhausted = quotaHit;
-    logger.info(`[AI] re-run job ${jid}: ${out.done} done, ${out.failed} failed, ${out.quota_deferred} kept for quota, ${out.remaining} still without a score`);
-    return out;
+    if (!rows.length) return { status: "success", job_id: jid, missing: 0 };
+    started = true;
+    runReEval(jid, rows); // not awaited; it clears reEvalRunning when done
+    return { status: "started", job_id: jid, missing: rows.length };
   } finally {
-    reEvalRunning.delete(jid);
+    if (!started) reEvalRunning.delete(jid);
     await connection?.close();
   }
 };
+
+export const _reEvalDone = (jid) => !reEvalRunning.has(rToInt(jid)); // for tests
 
 export const matchCandidatesDeep = async (jobId, top = 20, compc = null, brnch = null) => {
   const result = await matchCandidatesForJob(jobId, top, compc, brnch);

@@ -127,13 +127,9 @@ export interface RankedApplicant {
 
 /** POST /recruitment/jobs/:id/re-evaluate-missing */
 export interface ReEvaluateResult {
-  missing: number;
-  done: number;
-  failed: number;
-  quota_deferred: number;
-  remaining: number;
-  quota_exhausted: boolean;
-  failures: { app_id: number; message: string }[];
+  // started: running in the background; running: a re-run for this job is already going; success: nothing to do
+  status: "started" | "running" | "success";
+  missing?: number;
 }
 
 export interface TopCandidatesResponse {

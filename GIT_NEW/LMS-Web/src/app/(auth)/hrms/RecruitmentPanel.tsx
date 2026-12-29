@@ -365,12 +365,14 @@ function AiRankingTab({
     setNotice(null);
     try {
       const r = await reEvaluateMissing(adminCardNo, jobId, scope);
-      const parts = [`${r.done} scored`];
-      if (r.failed) parts.push(`${r.failed} failed (${r.failures[0]?.message ?? "see the server log"})`);
-      if (r.quota_exhausted) parts.push(`AI quota used up, ${r.quota_deferred} kept for later. Try again in a while`);
-      else if (r.remaining) parts.push(`${r.remaining} still without a score. Press again to continue`);
-      setNotice(`Re-run AI: ${parts.join("; ")}.`);
-      await loadRanking();
+      setNotice(
+        r.status === "started"
+          ? `AI started on ${r.missing} application(s). Scores appear as each one finishes; refresh the list in a few minutes.`
+          : r.status === "running"
+            ? "AI is already running for this job. Refresh the list in a few minutes."
+            : "Every application already has a score."
+      );
+      if (r.status === "success") await loadRanking();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Failed to re-run the AI");
     } finally {

@@ -39,7 +39,7 @@ export const getTopCandidates = (adminCardNo: string, jobId: number, topK?: numb
     `/recruitment/jobs/${jobId}/top-candidates?${q(adminCardNo, (topK != null ? `&top_k=${topK}` : "") + scopeQS(scope))}`
   );
 
-// Run the AI again on this job's applications that have no score yet (25 per call).
+// Start the AI again (in the background) on this job's applications that have no score yet.
 export const reEvaluateMissing = (adminCardNo: string, jobId: number, scope?: RecruitmentScope) =>
   apiRequest<ReEvaluateResult>(
     `/recruitment/jobs/${jobId}/re-evaluate-missing?${q(adminCardNo, scopeQS(scope))}`, { method: "POST" }
