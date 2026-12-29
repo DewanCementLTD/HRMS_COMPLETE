@@ -120,6 +120,21 @@ test('new market / retailer typed on the phone: never with an id, a new retailer
   assert.equal(clean({ new_market_name: '   ' }).new_market_name, null);
 });
 
+test('new market city and new trader contact / address: only with the new name, phone checked, tidied', () => {
+  const shop = (x) => ({ line_id: 'L1', brands: [], ...x });
+  assert.equal(parse({ new_market_name: 'Saddar', new_market_city: 'Hattar' }).success, true);
+  assert.equal(parse({ market_id: 1, new_market_city: 'Hattar' }).success, false, 'city without a new market');
+  const ok = shop({ new_retailer_name: 'Ali Traders', new_retailer_contact_no: '+92 300-1234567', new_retailer_address: 'Main road' });
+  assert.equal(parse({ market_id: 1, shops: [ok] }).success, true);
+  assert.equal(parse({ market_id: 1, shops: [shop({ retailer_id: 2, new_retailer_contact_no: '0300' })] }).success, false, 'contact without a new trader');
+  assert.equal(parse({ market_id: 1, shops: [shop({ new_retailer_name: 'A', new_retailer_contact_no: 'call me' })] }).success, false, 'not a phone');
+  assert.equal(parse({ market_id: 1, shops: [shop({ new_retailer_name: 'A', new_retailer_address: 'x'.repeat(301) })] }).success, false);
+  const v = clean({ new_market_name: 'Saddar', new_market_city: '  Hattar  ', market_id: null, shops: [shop({ new_retailer_name: 'A', new_retailer_contact_no: ' 0300 ', new_retailer_address: '  ' })] });
+  assert.equal(v.new_market_city, 'Hattar');
+  assert.equal(v.shops[0].new_retailer_contact_no, '0300');
+  assert.equal(v.shops[0].new_retailer_address, null);
+});
+
 test('a 422 about a shop names its line_id', async () => {
   const { appSubmit } = await import('../src/controllers/marketData.controller.js');
   let status, body;
