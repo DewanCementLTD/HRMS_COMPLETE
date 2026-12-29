@@ -11,7 +11,7 @@ import { CADRE_CODES } from "@/lib/cadre";
 import { AttendanceRecord } from "@/models/attendance";
 import { printTimesheetWindow } from "@/lib/printTimesheet";
 import { printTablePdf } from "@/lib/printTable";
-import { Card, CardContent, CardHeader } from "@/components/ui/Card";
+import { Card, CardContent, CardHeader, CollapsibleCard } from "@/components/ui/Card";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
@@ -1697,12 +1697,7 @@ export default function HRMSPage() {
 
       <form onSubmit={isEdit ? onSubmitEdit : onSubmitRegister}>
         {/* Personal */}
-        <Card className="mb-6">
-          <CardHeader>
-            <h2 className="text-lg font-semibold text-gray-900">
-              Personal Information
-            </h2>
-          </CardHeader>
+        <CollapsibleCard className="mb-6" title="Personal Information" defaultOpen>
           <CardContent>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               <Input
@@ -1795,15 +1790,10 @@ export default function HRMSPage() {
               </div>
             </div>
           </CardContent>
-        </Card>
+        </CollapsibleCard>
 
         {/* Employment */}
-        <Card className="mb-6">
-          <CardHeader>
-            <h2 className="text-lg font-semibold text-gray-900">
-              Employment Information
-            </h2>
-          </CardHeader>
+        <CollapsibleCard className="mb-6" title="Employment Information">
           <CardContent>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               <Input
@@ -2012,15 +2002,10 @@ export default function HRMSPage() {
               />
             </div>
           </CardContent>
-        </Card>
+        </CollapsibleCard>
 
         {/* Salary & Admin */}
-        <Card className="mb-6">
-          <CardHeader>
-            <h2 className="text-lg font-semibold text-gray-900">
-              Salary & Access
-            </h2>
-          </CardHeader>
+        <CollapsibleCard className="mb-6" title="Salary & Access">
           <CardContent>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {/* Basic is shown as payroll computes it: (gross − designation FPO) ÷ 1.55.
@@ -2138,16 +2123,10 @@ export default function HRMSPage() {
               />
             </div>
           </CardContent>
-        </Card>
+        </CollapsibleCard>
 
         {/* Location Tracking */}
-        <Card className="mb-6">
-          <CardHeader>
-            <div className="flex items-center gap-2">
-              <MapPin className="h-5 w-5 text-indigo-500" />
-              <h2 className="text-lg font-semibold text-gray-900">Location Tracking</h2>
-            </div>
-          </CardHeader>
+        <CollapsibleCard className="mb-6" title="Location Tracking" icon={<MapPin className="h-5 w-5 text-indigo-500" />}>
           <CardContent>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               <Select
@@ -2185,7 +2164,7 @@ export default function HRMSPage() {
               )}
             </div>
           </CardContent>
-        </Card>
+        </CollapsibleCard>
 
         {/* Profile photo + Documents — only for an existing employee (needs an empcode) */}
         {isEdit && ctrl.selectedEmployee?.empcode && (
