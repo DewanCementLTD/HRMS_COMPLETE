@@ -195,6 +195,6 @@ export const matchQuerySchema = z.object({
 
 export const topCandidatesQuerySchema = z.object({
   query: z.object({
-    top_k: z.coerce.number().int().min(1).max(200).optional(),
+    top_k: z.coerce.number().int().min(0).optional(), // 0 = every applicant
   }).loose(),
 });
