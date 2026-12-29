@@ -21,6 +21,8 @@ router.get("/jobs/:job_id", recruitmentController.getJob);
 router.put("/jobs/:job_id", validate(schemas.jobUpdateSchema), recruitmentController.updateJob);
 router.post("/jobs/:job_id/match", validate(schemas.matchQuerySchema), recruitmentController.matchCandidates);
 router.get("/jobs/:job_id/top-candidates", validate(schemas.topCandidatesQuerySchema), recruitmentController.topCandidates);
+// Evaluate this job's applications that have no AI score yet (e.g. Gemini 503/429 at the time).
+router.post("/jobs/:job_id/re-evaluate-missing", recruitmentController.reEvaluateMissing);
 
 // ===================================
 // APPLICATIONS

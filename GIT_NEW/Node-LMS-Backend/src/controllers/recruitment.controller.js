@@ -473,6 +473,20 @@ export const matchCandidates = async (req, res, next) => {
   }
 };
 
+export const reEvaluateMissing = async (req, res, next) => {
+  try {
+    const jobId = Number(req.params.job_id);
+    if (!Number.isInteger(jobId) || jobId < 1) return res.status(422).json({ detail: "job_id must be a number" });
+    const { final_c, final_b } = await _getScope(req, res);
+    const result = await recruitmentService.reEvaluateMissing(jobId, final_c, final_b);
+    if (result.status === "busy") return res.status(409).json({ detail: result.message });
+    if (result.status === "error") return res.status(404).json({ detail: result.message });
+    res.json(result);
+  } catch (err) {
+    next(err);
+  }
+};
+
 export const topCandidates = async (req, res, next) => {
   try {
     const { job_id } = req.params;

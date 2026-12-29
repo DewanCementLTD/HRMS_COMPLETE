@@ -58,6 +58,8 @@ function getClient() {
   }
   return client;
 }
+/** Tests only: answer Gemini calls with a stand-in ({ models: { generateContent } }). */
+export const _setClientForTest = (c) => { client = c; };
 
 const SYSTEM_INSTRUCTION = "You are a fast, precise CV screening engine. Do not narrate reasoning. Respond with only the final JSON object matching the required schema -- no preamble, no explanation, no markdown code fences.";
 
@@ -302,6 +304,7 @@ export async function runLlm(cvText, jobDescription, detectedJobTitle, metricsOn
   let maxTokens = MAX_OUTPUT_TOKENS;
   let escalationsLeft = LLM_MAX_TOKEN_ESCALATIONS;
   let lastError = null;
+  let lastKind = null;
 
   for (let attempt = 1; attempt <= LLM_MAX_RETRIES; attempt++) {
     const caps = getCaps(model);
@@ -325,6 +328,7 @@ export async function runLlm(cvText, jobDescription, detectedJobTitle, metricsOn
         }
       }
       lastError = e;
+      lastKind = kind;
       logger.warn(`LLM attempt ${attempt}/${LLM_MAX_RETRIES} failed (${kind}): ${e.message.substring(0, 200)}`);
       if (attempt < LLM_MAX_RETRIES) {
         await sleepBeforeRetry(e, kind, attempt);
@@ -332,6 +336,7 @@ export async function runLlm(cvText, jobDescription, detectedJobTitle, metricsOn
       continue;
     }
 
+    lastKind = null; // the model answered; a later failure is not a quota one
     const raw = response.text;
     const finish = response.candidates?.[0]?.finishReason || "NO_CANDIDATES";
     let truncated = finish.includes("MAX_TOKENS");
@@ -383,7 +388,13 @@ export async function runLlm(cvText, jobDescription, detectedJobTitle, metricsOn
 
     return { assessment, stats };
   }
-  throw new Error(`LLM evaluation failed after ${LLM_MAX_RETRIES} attempts. ${lastError ? lastError.message : ''}`);
+  const err = new Error(`LLM evaluation failed after ${LLM_MAX_RETRIES} attempts. ${lastError ? lastError.message : ''}`);
+  if (lastKind === 'rate_limit') {
+    // 429 / RESOURCE_EXHAUSTED on every attempt: the Gemini quota is used up. Callers keep the work for later.
+    err.quota = true;
+    logger.error(`[AI] Gemini quota exhausted (429, model=${model}): evaluation kept for a later retry`);
+  }
+  throw err;
 }
 
 export async function evaluateCv(cvText, jobDescription, detectedJobTitle) {

@@ -35,6 +35,7 @@ import {
   Building2,
   Send,
   Sparkles,
+  RefreshCw,
   UploadCloud,
   Loader2,
   X,
@@ -69,6 +70,7 @@ import {
   uploadCandidateCv,
   candidateCvUrl,
   getTopCandidates,
+  reEvaluateMissing,
   uploadCvsBulk,
   getCvStatus,
   setJobPortal,
@@ -281,6 +283,8 @@ function AiRankingTab({
   const [more, setMore] = useState({ key: "", n: RANK_PAGE });
   const [busyApp, setBusyApp] = useState<number | null>(null);
   const [notifyCtx, setNotifyCtx] = useState<NotifyContext | null>(null);
+  const [rerunning, setRerunning] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
 
   // Load the job list (for the selector) once per scope; default to the first.
   useEffect(() => {
@@ -339,7 +343,28 @@ function AiRankingTab({
     }
   }
 
+  async function rerunAi() {
+    if (jobId == null) return;
+    setRerunning(true);
+    setError(null);
+    setNotice(null);
+    try {
+      const r = await reEvaluateMissing(adminCardNo, jobId, scope);
+      const parts = [`${r.done} scored`];
+      if (r.failed) parts.push(`${r.failed} failed (${r.failures[0]?.message ?? "see the server log"})`);
+      if (r.quota_exhausted) parts.push(`AI quota used up, ${r.quota_deferred} kept for later. Try again in a while`);
+      else if (r.remaining) parts.push(`${r.remaining} still without a score. Press again to continue`);
+      setNotice(`Re-run AI: ${parts.join("; ")}.`);
+      await loadRanking();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Failed to re-run the AI");
+    } finally {
+      setRerunning(false);
+    }
+  }
+
   const all = data?.candidates ?? [];
+  const unscored = all.filter((c) => c.evaluation_id == null).length;
   // Client-side partition so the chips sum to the total (matches the mockup).
   const bucket = (c: RankedApplicant): RankFilter => {
     if (c.status === "SHORTLISTED") return "shortlisted";
@@ -387,6 +412,7 @@ function AiRankingTab({
   return (
     <div className="animate-fade-in">
       {error && <div className="mb-4"><Alert type="error" message={error} onClose={() => setError(null)} /></div>}
+      {notice && <div className="mb-4"><Alert type="success" message={notice} onClose={() => setNotice(null)} /></div>}
 
       {notifyCtx && (
         <NotificationDialog
@@ -431,6 +457,17 @@ function AiRankingTab({
             {chip.label} ({chip.count})
           </button>
         ))}
+        {unscored > 0 && (
+          <button
+            onClick={rerunAi}
+            disabled={rerunning}
+            title="Run the AI again on applicants whose score is pending"
+            className="ml-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-indigo-300 text-sm font-medium text-indigo-700 hover:bg-indigo-50 disabled:opacity-50"
+          >
+            {rerunning ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
+            {rerunning ? "Re-running AI…" : `Re-run AI (${unscored} score pending)`}
+          </button>
+        )}
       </div>
 
       {loading ? (
@@ -468,7 +505,7 @@ function AiRankingTab({
                       title={c.recommendation || undefined}
                       className={`px-2.5 py-1 rounded-md text-sm font-semibold ${scorePillClasses(c.score_band)}`}
                     >
-                      {c.overall_score != null ? `${c.overall_score}%` : "Pending"}
+                      {c.overall_score != null ? `${c.overall_score}%` : "Score pending"}
                     </span>
                     {c.candidate_id && c.cv_file_name ? (
                       <a

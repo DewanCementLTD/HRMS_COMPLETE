@@ -2877,10 +2877,111 @@ export const evaluateApplication = async (appId, candidateId, jobId) => {
     const total = Number((process.uptime() - start).toFixed(3));
     
     const result = await storeEvaluation(appId, assessment.evaluation || {}, stats, total);
+    quotaRetries.delete(appId);
     return result;
   } catch (err) {
+    if (err.quota) {
+      const kept = scheduleQuotaRetry(appId, candidateId, jobId);
+      return { status: "error", quota: true, retry_scheduled: kept, message: "AI quota used up; kept for a later retry" };
+    }
+    quotaRetries.delete(appId);
     logger.error("Apply-eval failed:", err.message);
     return { status: "error", message: err.message };
+  }
+};
+
+// ── Gemini quota (429): keep the application and try again later ──
+// shortcut: retries live in memory, so a restart forgets them; the application
+// still shows "Score pending" and the ranking screen's "Re-run AI" picks it up.
+const QUOTA_RETRY_MS = 30 * 60 * 1000;
+const QUOTA_RETRY_MAX = 6; // 3 hours, then leave it to "Re-run AI"
+const quotaRetries = new Map(); // appId -> retries scheduled so far
+
+const hasEvaluation = async (appId) => {
+  const c = await getDirectConnection();
+  try {
+    const r = await c.execute(`SELECT 1 FROM RECRUITMENT_AI_EVALUATIONS WHERE APPLICATION_ID = :a FETCH FIRST 1 ROWS ONLY`, { a: appId });
+    return (r.rows || []).length > 0;
+  } finally {
+    await c.close();
+  }
+};
+
+const scheduleQuotaRetry = (appId, candidateId, jobId) => {
+  const tries = (quotaRetries.get(appId) ?? 0) + 1;
+  if (tries > QUOTA_RETRY_MAX) {
+    quotaRetries.delete(appId);
+    logger.error(`[AI] Gemini quota still exhausted: application ${appId} not evaluated after ${QUOTA_RETRY_MAX} retries; use "Re-run AI" on the ranking screen`);
+    return false;
+  }
+  quotaRetries.set(appId, tries);
+  logger.warn(`[AI] Gemini quota exhausted: application ${appId} (job ${jobId}) will be evaluated again in ${QUOTA_RETRY_MS / 60000} min (retry ${tries}/${QUOTA_RETRY_MAX})`);
+  setTimeout(async () => {
+    try {
+      if (await hasEvaluation(appId)) { quotaRetries.delete(appId); return; }
+      await evaluateApplication(appId, candidateId, jobId);
+    } catch (e) {
+      logger.error(`[AI] quota retry for application ${appId} failed: ${e.message}`);
+    }
+  }, QUOTA_RETRY_MS).unref();
+  return true;
+};
+
+// ── "Re-run AI": evaluate a job's applications that have no evaluation row ──
+const RE_EVAL_PER_CALL = 25; // more than that: press again (keeps one request short)
+const RE_EVAL_AT_ONCE = 2;   // parallel Gemini calls, to stay under the rate limit
+const reEvalRunning = new Set();
+
+export const reEvaluateMissing = async (jobId, compc = null, brnch = null) => {
+  const jid = rToInt(jobId);
+  if (reEvalRunning.has(jid)) return { status: "busy", message: "AI re-run is already going for this job" };
+  reEvalRunning.add(jid);
+  let connection;
+  try {
+    if (!(await getJobScope(jid))) return { status: "error", message: `Job ${jobId} not found` };
+    connection = await getDirectConnection();
+    const params = { jid };
+    const scopeSql = _jobScopeFilter(params, compc, brnch);
+    const missingQuery = (scope, p) => connection.execute(`
+      SELECT a.APP_ID, a.CANDIDATE_ID
+      FROM RECRUITMENT_APPLICATIONS a
+      JOIN RECRUITMENT_JOBS j ON j.JOB_ID = a.JOB_ID
+      WHERE a.JOB_ID = :jid ${scope}
+        AND NOT EXISTS (SELECT 1 FROM RECRUITMENT_AI_EVALUATIONS e WHERE e.APPLICATION_ID = a.APP_ID)
+      ORDER BY a.APP_ID`, p, { outFormat: oracledb.OUT_FORMAT_OBJECT });
+    let rows;
+    try {
+      rows = (await missingQuery(scopeSql, params)).rows || [];
+    } catch (e) {
+      // Same fallback as rankJobApplicants: a schema without the scope columns.
+      if (!e.message.includes("ORA-00904") || !scopeSql) throw e;
+      rows = (await missingQuery("", { jid })).rows || [];
+    }
+    await connection.close();
+    connection = null;
+
+    const batch = rows.slice(0, RE_EVAL_PER_CALL);
+    const out = { status: "success", job_id: jid, missing: rows.length, done: 0, failed: 0, quota_deferred: 0, remaining: 0, failures: [] };
+    let quotaHit = false;
+    let i = 0;
+    for (; i < batch.length && !quotaHit; i += RE_EVAL_AT_ONCE) {
+      const group = batch.slice(i, i + RE_EVAL_AT_ONCE);
+      const results = await Promise.all(group.map((r) => evaluateApplication(rToInt(r.APP_ID), rToInt(r.CANDIDATE_ID), jid)));
+      results.forEach((res, k) => {
+        if (res?.status === "success") out.done++;
+        else if (res?.quota) { out.quota_deferred++; quotaHit = true; }
+        else { out.failed++; out.failures.push({ app_id: rToInt(group[k].APP_ID), message: String(res?.message || "Unknown error").slice(0, 200) }); }
+      });
+    }
+    // Quota gone: don't spend the rest of the list on certain 429s.
+    if (quotaHit) out.quota_deferred += batch.length - Math.min(i, batch.length);
+    out.remaining = rows.length - out.done; // still without a score (failed, kept for quota, or past this call's 25)
+    out.quota_exhausted = quotaHit;
+    logger.info(`[AI] re-run job ${jid}: ${out.done} done, ${out.failed} failed, ${out.quota_deferred} kept for quota, ${out.remaining} still without a score`);
+    return out;
+  } finally {
+    reEvalRunning.delete(jid);
+    await connection?.close();
   }
 };
 
