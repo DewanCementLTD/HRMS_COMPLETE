@@ -2,7 +2,7 @@ import { apiRequest, sessionHeaders, withSession } from "./api";
 import {
   Job, Application, Interview, Offer, RecruitmentAnalytics,
   CandidateListItem, CandidateDetail, TopCandidatesResponse,
-  CvBulkUploadResponse, CvStatusResponse,
+  CvBulkUploadResponse, CvStatusResponse, ReEvaluateResult,
   PanelPoolResponse, PanelOption, InterviewAssignment,
   NotificationTemplate, NotificationSelection,
 } from "@/models/recruitment";
@@ -37,6 +37,12 @@ export const updateJob = (adminCardNo: string, jobId: number, data: Record<strin
 export const getTopCandidates = (adminCardNo: string, jobId: number, topK?: number, scope?: RecruitmentScope) =>
   apiRequest<TopCandidatesResponse>(
     `/recruitment/jobs/${jobId}/top-candidates?${q(adminCardNo, (topK != null ? `&top_k=${topK}` : "") + scopeQS(scope))}`
+  );
+
+// Run the AI again on this job's applications that have no score yet (25 per call).
+export const reEvaluateMissing = (adminCardNo: string, jobId: number, scope?: RecruitmentScope) =>
+  apiRequest<ReEvaluateResult>(
+    `/recruitment/jobs/${jobId}/re-evaluate-missing?${q(adminCardNo, scopeQS(scope))}`, { method: "POST" }
   );
 
 // "Add candidates to a job" — queue multiple CV PDFs for AI processing.

@@ -125,6 +125,17 @@ export interface RankedApplicant {
   ai_flagged: boolean;                     // borderline score → needs review
 }
 
+/** POST /recruitment/jobs/:id/re-evaluate-missing */
+export interface ReEvaluateResult {
+  missing: number;
+  done: number;
+  failed: number;
+  quota_deferred: number;
+  remaining: number;
+  quota_exhausted: boolean;
+  failures: { app_id: number; message: string }[];
+}
+
 export interface TopCandidatesResponse {
   status: string;
   job_id: number;
