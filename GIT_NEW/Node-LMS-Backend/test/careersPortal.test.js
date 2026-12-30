@@ -83,3 +83,32 @@ test('CV Python: CV_PYTHON, then the AI venv, then the LMS-Backend venv, then py
   assert.match(pythonExe({}, (p) => lms.test(p) && !ai.test(p)), lms);
   assert.equal(pythonExe({}, () => false), 'python');
 });
+
+test('job location: same LCODE under two companies gives the job company\'s name', async (t) => {
+  const { JOB_LOCATION_SQL } = await import('../src/services/careersPortal.service.js');
+  const { getDirectConnection } = await import('../src/config/database.js');
+  let c;
+  try {
+    c = await getDirectConnection();
+  } catch {
+    t.skip('no database configured');
+    return;
+  }
+  try {
+    // The WITH names shadow the real tables, so this runs on made-up rows only.
+    // Company 4's row comes first, as the old "ROWNUM = 1" lookup picked it.
+    const sql = `
+      WITH COM_LOCATION AS (
+        SELECT '2' LCODE, 4 COMPC, 'Head Office (Sugar)' DESCR FROM DUAL UNION ALL
+        SELECT '2', 1, 'Head Office' FROM DUAL UNION ALL
+        SELECT '9', 4, 'Only Company 4' FROM DUAL),
+      j AS (SELECT 1 ID, 2 BRNCH, 1 COMPC FROM DUAL UNION ALL
+            SELECT 2, 2, 4 FROM DUAL UNION ALL
+            SELECT 3, 9, 1 FROM DUAL)
+      SELECT j.ID, ${JOB_LOCATION_SQL} AS LOCATION FROM j ORDER BY j.ID`;
+    const rows = (await c.execute(sql, {}, { outFormat: 4002 })).rows;
+    assert.deepEqual(rows.map((r) => r.LOCATION), ['Head Office', 'Head Office (Sugar)', 'Only Company 4']);
+  } finally {
+    await c.close();
+  }
+});
