@@ -20,6 +20,7 @@ import { DOCS_BASE } from './documents.service.js';
 import { extractMetrics } from './cvEvaluator.service.js';
 import * as rec from './recruitment.service.js';
 import { logger } from '../utils/logger.js';
+import { branchNameSql } from '../utils/branchName.js';
 
 const OUT = { outFormat: oracledb.OUT_FORMAT_OBJECT };
 
@@ -94,10 +95,12 @@ export const sourceLabel = (portal) =>
 // ------------------------------------------------------------------
 // Public job listings (published + OPEN + this company only)
 // ------------------------------------------------------------------
+// LCODE repeats per company (2 = "Head Office" for 1-3, "Head Office (Sugar)" for 4): match the job's company first.
+export const JOB_LOCATION_SQL = branchNameSql('j.BRNCH', 'j.COMPC');
 const PUBLIC_JOB_SQL = `
   SELECT j.JOB_ID, j.JOB_TITLE, j.BRNCH,
          d.DEPT_NAME,
-         (SELECT l.DESCR FROM COM_LOCATION l WHERE TO_CHAR(l.LCODE) = TO_CHAR(j.BRNCH) AND ROWNUM = 1) AS LOCATION,
+         ${JOB_LOCATION_SQL} AS LOCATION,
          j.EMPLOYMENT_TYPE, j.WORK_MODE, j.JOB_DESC, j.SKILLS_REQ, j.NICE_TO_HAVE_SKILLS,
          j.MIN_EXPERIENCE_YEARS, j.EDUCATION_REQ,
          TO_CHAR(p.PUBLISHED_AT, 'YYYY-MM-DD') AS POSTED_ON
