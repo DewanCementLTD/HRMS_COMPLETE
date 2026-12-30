@@ -4,6 +4,23 @@ import { z } from 'zod';
 // Only name, email, mobile and the declaration are mandatory — the existing
 // recruitment module requires nothing more.
 const s = (n) => z.string().trim().max(n).optional().nullable();
+// Years of experience: blank, "Fresh"/"fresher"/"nil"/"none" (= 0) or a number 0-60 with up to 1 decimal.
+// Kept as a string ("1.5") because the stored form has always held strings.
+const NO_EXPERIENCE = /^(fresh|fresher|nil|none)$/i;
+export const YEARS_MESSAGE = 'enter a number of years, e.g. 0 or 1.5';
+const years = z.preprocess(
+  (v) => {
+    if (v === null || v === undefined) return null;
+    const t = String(v).trim();
+    if (!t) return null;
+    return NO_EXPERIENCE.test(t) ? '0' : t;
+  },
+  z.string()
+    .regex(/^\d{1,2}(\.\d)?$/, YEARS_MESSAGE)
+    .refine((v) => Number(v) <= 60, 'enter a number of years from 0 to 60')
+    .transform((v) => String(Number(v)))
+    .nullable().optional(),
+);
 const yn = z.object({ answer: z.enum(['Y', 'N']).optional().nullable(), details: s(1000) }).optional().nullable();
 
 export const DECLARATION_KEYS = [
@@ -40,9 +57,9 @@ export const careersApplySchema = z.object({
     // Professional
     current_designation: s(200),
     current_company: s(200),
-    total_experience_years: s(10),
-    relevant_experience_years: s(10),
-    non_relevant_experience_years: s(10),
+    total_experience_years: years,
+    relevant_experience_years: years,
+    non_relevant_experience_years: years,
     summary: s(4000),
     skills: z.array(z.string().trim().max(100)).max(40).optional().nullable(),
     languages: s(300),
@@ -65,6 +82,59 @@ export const careersApplySchema = z.object({
     declaration_accepted: z.literal(true, { message: 'Please confirm the declaration' }),
   }),
 });
+
+// ------------------------------------------------------------------
+// 422 for candidates: the field's name plus a plain message.
+// ------------------------------------------------------------------
+const LABELS = {
+  job_id: 'Position', upload_token: 'CV', cv_file_name: 'CV file name', source: 'Source',
+  name: 'Full name', father_name: "Father's / husband's name", marital_status: 'Marital status', cnic: 'CNIC',
+  dob: 'Date of birth', eobi_no: 'EOBI no.', gender: 'Gender', nationality: 'Nationality', religion: 'Religion',
+  blood_group: 'Blood group', mobile: 'Mobile no.', landline: 'Landline no.', email: 'Email address',
+  current_address: 'Current address', permanent_address: 'Permanent address', city: 'City',
+  linkedin: 'LinkedIn profile', portfolio: 'Portfolio / website', current_designation: 'Current / last designation',
+  current_company: 'Current / last company', total_experience_years: 'Total experience',
+  relevant_experience_years: 'Relevant experience', non_relevant_experience_years: 'Non-relevant experience',
+  summary: 'Summary', skills: 'Skills', languages: 'Languages', certifications: 'Certifications',
+  education: 'Education', trainings: 'Training', experience: 'Experience', next_of_kin: 'Next of kin',
+  emergency_contacts: 'Emergency contact', references: 'Reference', declarations: 'Declarations',
+  declaration_accepted: 'Declaration',
+};
+const formPath = (path) => (path[0] === 'form' ? path.slice(1) : path);
+
+/** ["form","education",1,"degree"] -> "Education 2, degree". */
+export const fieldLabel = (path) => {
+  const out = [];
+  formPath(path).forEach((k, i) => {
+    if (typeof k === 'number' && out.length) out[out.length - 1] += ` ${k + 1}`;
+    else out.push(i === 0 ? (LABELS[k] ?? String(k).replace(/_/g, ' ')) : String(k).replace(/_/g, ' '));
+  });
+  return out.join(', ') || 'Form';
+};
+
+// Zod's own wording ("Too big: expected string to have <=10 characters") reads badly; our messages are kept.
+const ZOD_DEFAULT = /^(Too (big|small)|Invalid (input|option|string|type|value))\b/;
+const plainMessage = (i) => {
+  if (!ZOD_DEFAULT.test(i.message)) return i.message.charAt(0).toLowerCase() + i.message.slice(1);
+  if (i.code === 'too_big') return i.origin === 'array' ? `too many rows (at most ${i.maximum})` : `too long (at most ${i.maximum} characters)`;
+  if (i.code === 'too_small') return 'this is required';
+  if (i.code === 'invalid_type') return i.message.includes('received undefined') ? 'this is required' : 'this value is not valid';
+  if (i.code === 'invalid_value') return 'choose one of the options';
+  return 'this value is not valid';
+};
+
+/** Zod issues -> { detail, field, errors }. detail names the first field; errors maps each field path to its message. */
+export const formIssues = (issues) => {
+  const errors = {};
+  for (const i of issues) {
+    const key = formPath(i.path).join('.');
+    if (!(key in errors)) errors[key] = plainMessage(i);
+  }
+  const first = issues[0];
+  if (!first) return { detail: 'Please check the form.', field: null, errors };
+  const field = formPath(first.path).join('.');
+  return { detail: `${fieldLabel(first.path)}: ${errors[field]}`, field, errors };
+};
 
 export const portalConfigSchema = z.object({
   body: z.object({

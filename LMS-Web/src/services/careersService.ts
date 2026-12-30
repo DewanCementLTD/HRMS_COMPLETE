@@ -56,9 +56,18 @@ export interface CvUploadResult {
 
 export interface ApplyResult { application_id: number; reference: string; job_title: string; company: string | null }
 
+/** A 422 from the apply form: field is the first bad field, fields maps each field path to its message. */
+export class FormError extends Error {
+  constructor(message: string, public field: string | null, public fields: Record<string, string>) { super(message); }
+}
+
 async function readJson<T>(res: Response): Promise<T> {
   const body = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(typeof body?.detail === "string" ? body.detail : `Request failed (${res.status})`);
+  if (!res.ok) {
+    const msg = typeof body?.detail === "string" ? body.detail : `Request failed (${res.status})`;
+    if (res.status === 422 && body?.errors && typeof body.errors === "object") throw new FormError(msg, body.field ?? null, body.errors);
+    throw new Error(msg);
+  }
   return body as T;
 }
 
