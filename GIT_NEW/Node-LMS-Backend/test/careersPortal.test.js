@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { cvContentMatches, profileFromMetrics, basicProfileFromText, SLUG_RE } from '../src/services/careersPortal.service.js';
-import { careersApplySchema } from '../src/models/careers.schema.js';
+import { careersApplySchema, formIssues, fieldLabel } from '../src/models/careers.schema.js';
 import { clientIp, rateLimit } from '../src/middlewares/rateLimit.middleware.js';
 
 test('CV content must match its extension', () => {
@@ -111,4 +111,43 @@ test('job location: same LCODE under two companies gives the job company\'s name
   } finally {
     await c.close();
   }
+});
+
+test('apply schema: experience years are numbers 0-60; "Fresh" and the like mean 0', () => {
+  const years = (v) => careersApplySchema.safeParse({ ...valid, form: { ...valid.form, total_experience_years: v } });
+  for (const [input, out] of [['5', '5'], ['1.5', '1.5'], [' 12 ', '12'], ['0', '0'], ['60', '60'], [3, '3'],
+    ['Fresh', '0'], ['fresher', '0'], ['NIL', '0'], ['none', '0'], ['', null], [null, null]]) {
+    const r = years(input);
+    assert.ok(r.success, `${input} should pass`);
+    assert.equal(r.data.form.total_experience_years, out, String(input));
+  }
+  for (const bad of ['61', '1.25', '-1', 'five', '3 years 4 months', '2-3']) {
+    const r = years(bad);
+    assert.ok(!r.success, `${bad} should fail`);
+    assert.equal(formIssues(r.error.issues).field, 'total_experience_years');
+  }
+  // Relevant and non-relevant use the same rule.
+  assert.ok(!careersApplySchema.safeParse({ ...valid, form: { ...valid.form, relevant_experience_years: 'abc' } }).success);
+  assert.equal(careersApplySchema.safeParse({ ...valid, form: { ...valid.form, non_relevant_experience_years: 'Fresh' } }).data.form.non_relevant_experience_years, '0');
+});
+
+test('422 body names the field with a plain message, never Zod wording', () => {
+  const issues = (form) => careersApplySchema.safeParse({ ...valid, form: { ...valid.form, ...form } }).error.issues;
+
+  const exp = formIssues(issues({ total_experience_years: 'ten years' }));
+  assert.equal(exp.field, 'total_experience_years');
+  assert.equal(exp.detail, 'Total experience: enter a number of years, e.g. 0 or 1.5');
+
+  const long = formIssues(issues({ blood_group: 'x'.repeat(11) }));
+  assert.equal(long.detail, 'Blood group: too long (at most 10 characters)');
+
+  const many = formIssues(issues({ email: 'nope', education: [{ degree: 'x'.repeat(301) }] }));
+  assert.equal(many.errors.email, 'enter a valid email address');
+  assert.equal(many.errors['education.0.degree'], 'too long (at most 300 characters)');
+  assert.equal(fieldLabel(['form', 'education', 0, 'degree']), 'Education 1, degree');
+
+  const missing = formIssues(careersApplySchema.safeParse({ job_id: '1', upload_token: 't', form: { email: 'a@b.co', mobile: '0300 1234567', declaration_accepted: true } }).error.issues);
+  assert.equal(missing.detail, 'Full name: this is required');
+
+  for (const body of [exp, long, many, missing]) assert.doesNotMatch(body.detail, /Too big|Too small|Invalid input|expected/);
 });

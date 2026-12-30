@@ -6,7 +6,8 @@ import { getJobScope } from '../services/recruitment.service.js';
 import { resolveFilterLists } from '../services/adminRights.service.js';
 import { DOCS_BASE } from '../services/documents.service.js';
 import { sniffImageType } from '../utils/imageUpload.js';
-import { careersApplySchema } from '../models/careers.schema.js';
+import { careersApplySchema, formIssues } from '../models/careers.schema.js';
+import { logger } from '../utils/logger.js';
 import { clientIp } from '../middlewares/rateLimit.middleware.js';
 
 const PHOTO_MAX_BYTES = 2 * 1024 * 1024;
@@ -99,8 +100,10 @@ export const apply = async (req, res, next) => {
     }
     const parsed = careersApplySchema.safeParse(body);
     if (!parsed.success) {
-      const i = parsed.error.issues[0];
-      return res.status(422).json({ detail: i?.message || 'Please check the form.', field: i?.path?.join('.') });
+      const out = formIssues(parsed.error.issues);
+      // Field paths and rule codes only, never the values: they are the candidate's personal data.
+      logger.warn({ fields: Object.keys(out.errors), codes: parsed.error.issues.map((i) => i.code) }, '[CAREERS] application rejected (422)');
+      return res.status(422).json(out);
     }
 
     let photo = null;

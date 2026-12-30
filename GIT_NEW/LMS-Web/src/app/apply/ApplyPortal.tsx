@@ -13,7 +13,7 @@ import { Alert } from "@/components/ui/Alert";
 import { Spinner } from "@/components/ui/Spinner";
 import { CompanyLogo } from "@/components/ui/CompanyLogo";
 import {
-  getPortal, getPublicJob, listPortals, uploadCv, submitApplication,
+  getPortal, getPublicJob, listPortals, uploadCv, submitApplication, FormError,
   type ApplicationForm, type ContactRow, type CvUploadResult, type EducationRow, type ExperienceRow,
   type PortalCompany, type PublicJob, type ReferenceRow, type TrainingRow,
 } from "@/services/careersService";
@@ -60,6 +60,20 @@ type Step = 0 | 1 | 2 | 3 | 4 | 5;
 const CNIC_RE = /^\d{5}-?\d{7}-?\d$/;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MOBILE_RE = /^\+?[\d\s-]{7,20}$/;
+// Same rule as the server: 0-60 years, at most 1 decimal.
+const YEARS_RE = /^\d{1,2}(\.\d)?$/;
+const YEARS_FIELDS = ["total_experience_years", "relevant_experience_years", "non_relevant_experience_years"] as const;
+const YEARS_MSG = "Experience must be a number of years, e.g. 0 or 1.5";
+// Which step shows a field, so a server 422 can open the right page. Not listed: step 3 or 4 by prefix below.
+const STEP2_FIELDS = new Set(["name", "father_name", "marital_status", "cnic", "dob", "eobi_no", "gender", "nationality",
+  "religion", "blood_group", "mobile", "landline", "email", "current_address", "permanent_address", "city", "linkedin", "portfolio"]);
+const STEP4_PREFIXES = ["next_of_kin", "emergency_contacts", "references", "declarations"];
+const stepOfField = (field: string): Step => {
+  if (field === "job_id" || field === "upload_token" || field === "cv_file_name") return 1;
+  if (field === "declaration_accepted") return 5;
+  if (STEP2_FIELDS.has(field)) return 2;
+  return STEP4_PREFIXES.some((p) => field === p || field.startsWith(`${p}.`)) ? 4 : 3;
+};
 const CV_ACCEPT = ".pdf,.doc,.docx";
 const CV_MAX_MB = 5;
 
@@ -276,6 +290,12 @@ export function ApplyPortal() {
       if (photo && !["image/jpeg", "image/png"].includes(photo.type)) e.photo = "Photo must be JPEG or PNG";
       if (photo && photo.size > 2 * 1024 * 1024) e.photo = "Photo must be smaller than 2 MB";
     }
+    if (s === 3) {
+      for (const k of YEARS_FIELDS) {
+        const v = form[k].trim();
+        if (v && (!YEARS_RE.test(v) || Number(v) > 60)) e[k] = YEARS_MSG;
+      }
+    }
     if (s === 5 && !form.declaration_accepted) e.declaration = "Please confirm the declaration to submit.";
     setErrors(e);
     if (Object.keys(e).length) { setError(Object.values(e)[0]); scrollTop(); return false; }
@@ -285,7 +305,10 @@ export function ApplyPortal() {
   const next = () => { if (validate(step)) go((step + 1) as Step); };
 
   async function handleSubmit() {
-    if (!job || !cv || !validate(2) || !validate(5)) return;
+    if (!job || !cv) return;
+    if (!validate(2)) { setStep(2); return; }
+    if (!validate(3)) { setStep(3); return; }
+    if (!validate(5)) return;
     setSubmitting(true);
     setError(null);
     const clean = <T extends object>(rows: T[]) => rows.filter(hasText);
@@ -309,6 +332,13 @@ export function ApplyPortal() {
       setDone({ reference: res.reference, job_title: res.job_title });
       scrollTop();
     } catch (e) {
+      const fields = e instanceof FormError ? e.fields : null;
+      if (fields && Object.keys(fields).length) {
+        // Open the page of the first bad field and mark every field the server named.
+        setStep(stepOfField(e instanceof FormError && e.field ? e.field : Object.keys(fields)[0]));
+        const cap = Object.fromEntries(Object.entries(fields).map(([k, m]) => [k, m.charAt(0).toUpperCase() + m.slice(1)]));
+        setErrors({ ...cap, ...(cap.declaration_accepted ? { declaration: cap.declaration_accepted } : {}) });
+      }
       setError(e instanceof Error ? e.message : "Submission failed. Please try again.");
       scrollTop();
     } finally {
@@ -434,6 +464,12 @@ export function ApplyPortal() {
   }
 
   const fieldErr = (k: string) => errors[k];
+  // Number field for years: 0-60, step 0.1; maxLength trims pasted text ("12.5" is 4 characters).
+  const yearsProps = (k: (typeof YEARS_FIELDS)[number]) => ({
+    type: "number", inputMode: "decimal" as const, min: 0, max: 60, step: 0.1, maxLength: 4, placeholder: "0 if fresh",
+    value: form[k], error: fieldErr(k),
+    onChange: (e: React.ChangeEvent<HTMLInputElement>) => set(k, e.target.value.slice(0, 4)),
+  });
 
   return shell(
     <>
@@ -524,18 +560,18 @@ export function ApplyPortal() {
             <Section title="Personal information">
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Input label="Full name *" value={form.name} error={fieldErr("name")} onChange={(e) => set("name", e.target.value)} autoComplete="name" />
-                <Input label="Father's / husband's name" value={form.father_name} onChange={(e) => set("father_name", e.target.value)} />
+                <Input label="Father's / husband's name" value={form.father_name} error={fieldErr("father_name")} onChange={(e) => set("father_name", e.target.value)} />
                 <Input label="CNIC" placeholder="42101-1234567-1" value={form.cnic} error={fieldErr("cnic")} onChange={(e) => set("cnic", e.target.value)} inputMode="numeric" />
-                <Input label="Date of birth" type="date" value={form.dob} onChange={(e) => set("dob", e.target.value)} />
+                <Input label="Date of birth" type="date" value={form.dob} error={fieldErr("dob")} onChange={(e) => set("dob", e.target.value)} />
                 <Select label="Gender" value={form.gender} onChange={(e) => set("gender", e.target.value)}
                   options={[{ value: "", label: "Select" }, { value: "Male", label: "Male" }, { value: "Female", label: "Female" }, { value: "Other", label: "Other" }]} />
                 <Select label="Marital status" value={form.marital_status} onChange={(e) => set("marital_status", e.target.value)}
                   options={[{ value: "", label: "Select" }, ...["Single", "Married", "Divorced", "Widowed"].map((v) => ({ value: v, label: v }))]} />
-                <Input label="Nationality" value={form.nationality} onChange={(e) => set("nationality", e.target.value)} />
-                <Input label="Religion" value={form.religion} onChange={(e) => set("religion", e.target.value)} />
+                <Input label="Nationality" value={form.nationality} error={fieldErr("nationality")} onChange={(e) => set("nationality", e.target.value)} />
+                <Input label="Religion" value={form.religion} error={fieldErr("religion")} onChange={(e) => set("religion", e.target.value)} />
                 <Select label="Blood group" value={form.blood_group} onChange={(e) => set("blood_group", e.target.value)}
                   options={[{ value: "", label: "Select" }, ...["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"].map((v) => ({ value: v, label: v }))]} />
-                <Input label="EOBI no." value={form.eobi_no} onChange={(e) => set("eobi_no", e.target.value)} />
+                <Input label="EOBI no." value={form.eobi_no} error={fieldErr("eobi_no")} onChange={(e) => set("eobi_no", e.target.value)} />
                 <div className="sm:col-span-2 space-y-1.5">
                   <label className="block text-sm font-medium text-gray-700">Photograph (optional, JPEG/PNG, max 2 MB)</label>
                   <input type="file" accept="image/jpeg,image/png" onChange={(e) => setPhoto(e.target.files?.[0] || null)}
@@ -547,13 +583,13 @@ export function ApplyPortal() {
             <Section title="Contact details">
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Input label="Mobile no. *" value={form.mobile} error={fieldErr("mobile")} onChange={(e) => set("mobile", e.target.value)} inputMode="tel" autoComplete="tel" />
-                <Input label="Landline no." value={form.landline} onChange={(e) => set("landline", e.target.value)} inputMode="tel" />
+                <Input label="Landline no." value={form.landline} error={fieldErr("landline")} onChange={(e) => set("landline", e.target.value)} inputMode="tel" />
                 <Input label="Email address *" type="email" value={form.email} error={fieldErr("email")} onChange={(e) => set("email", e.target.value)} autoComplete="email" />
-                <Input label="City" value={form.city} onChange={(e) => set("city", e.target.value)} />
+                <Input label="City" value={form.city} error={fieldErr("city")} onChange={(e) => set("city", e.target.value)} />
                 <div className="sm:col-span-2"><TextArea label="Current address" rows={2} value={form.current_address} onChange={(v) => set("current_address", v)} /></div>
                 <div className="sm:col-span-2"><TextArea label="Permanent address" rows={2} value={form.permanent_address} onChange={(v) => set("permanent_address", v)} /></div>
-                <Input label="LinkedIn profile" value={form.linkedin} onChange={(e) => set("linkedin", e.target.value)} placeholder="https://linkedin.com/in/…" />
-                <Input label="Portfolio / website" value={form.portfolio} onChange={(e) => set("portfolio", e.target.value)} />
+                <Input label="LinkedIn profile" value={form.linkedin} error={fieldErr("linkedin")} onChange={(e) => set("linkedin", e.target.value)} placeholder="https://linkedin.com/in/…" />
+                <Input label="Portfolio / website" value={form.portfolio} error={fieldErr("portfolio")} onChange={(e) => set("portfolio", e.target.value)} />
               </div>
             </Section>
           </>
@@ -563,17 +599,17 @@ export function ApplyPortal() {
           <>
             <Section title="Professional summary" icon={<Briefcase className="h-5 w-5 text-brand" />}>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <Input label="Current / last designation" value={form.current_designation} onChange={(e) => set("current_designation", e.target.value)} />
-                <Input label="Current / last company" value={form.current_company} onChange={(e) => set("current_company", e.target.value)} />
-                <Input label="Total experience (years)" inputMode="decimal" value={form.total_experience_years} onChange={(e) => set("total_experience_years", e.target.value)} />
+                <Input label="Current / last designation" value={form.current_designation} error={fieldErr("current_designation")} onChange={(e) => set("current_designation", e.target.value)} />
+                <Input label="Current / last company" value={form.current_company} error={fieldErr("current_company")} onChange={(e) => set("current_company", e.target.value)} />
+                <Input label="Total experience (years)" {...yearsProps("total_experience_years")} />
                 <div className="grid grid-cols-2 gap-3">
-                  <Input label="Relevant" inputMode="decimal" value={form.relevant_experience_years} onChange={(e) => set("relevant_experience_years", e.target.value)} />
-                  <Input label="Non-relevant" inputMode="decimal" value={form.non_relevant_experience_years} onChange={(e) => set("non_relevant_experience_years", e.target.value)} />
+                  <Input label="Relevant" {...yearsProps("relevant_experience_years")} />
+                  <Input label="Non-relevant" {...yearsProps("non_relevant_experience_years")} />
                 </div>
                 <div className="sm:col-span-2"><TextArea label="Summary" value={form.summary} onChange={(v) => set("summary", v)} /></div>
                 <div className="sm:col-span-2"><Input label="Skills (comma separated)" value={skillsText} onChange={(e) => setSkillsText(e.target.value)} /></div>
-                <Input label="Languages" value={form.languages} onChange={(e) => set("languages", e.target.value)} />
-                <Input label="Certifications" value={form.certifications} onChange={(e) => set("certifications", e.target.value)} />
+                <Input label="Languages" value={form.languages} error={fieldErr("languages")} onChange={(e) => set("languages", e.target.value)} />
+                <Input label="Certifications" value={form.certifications} error={fieldErr("certifications")} onChange={(e) => set("certifications", e.target.value)} />
               </div>
             </Section>
 
