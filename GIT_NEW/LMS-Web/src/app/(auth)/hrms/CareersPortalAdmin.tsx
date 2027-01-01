@@ -1,5 +1,6 @@
 "use client";
 
+import { initCap } from "@/lib/textCase";
 import { useEffect, useState } from "react";
 import { Copy, Printer } from "lucide-react";
 import { Modal } from "@/components/ui/Modal";
@@ -49,7 +50,7 @@ export function CareersPortalSettings({ adminCardNo, compc, onClose, onSaved }: 
   const link = cfg?.slug ? applyLink(cfg) : "";
 
   return (
-    <Modal title="Careers portal" subtitle="Public job applications for this company" onClose={onClose} size="lg"
+    <Modal title="Careers Portal" subtitle="Public job applications for this company" onClose={onClose} size="lg"
       footer={<><Button variant="ghost" onClick={onClose}>Close</Button><Button onClick={save} loading={saving} disabled={!cfg}>Save</Button></>}>
       {error && <div className="mb-4"><Alert type="error" message={error} onClose={() => setError(null)} /></div>}
       {!cfg ? (!error && <div className="flex justify-center py-8"><Spinner /></div>) : (
@@ -139,7 +140,7 @@ function formSections(f: Obj) {
     tables: [
       { title: "Education", head: ["Qualification", "Degree / Certificate", "Institution", "Year", "GPA / %"],
         body: rows(f.education).map((r) => [r.level, r.degree, r.institution, r.year, r.grade].map(str)) },
-      { title: "Training(s) completed", head: ["Title", "Institute", "Duration", "Year"],
+      { title: "Trainings completed", head: ["Title", "Institute", "Duration", "Year"],
         body: rows(f.trainings).map((r) => [r.title, r.institute, r.duration, r.year].map(str)) },
       { title: "Experience", head: ["Organization", "Designation", "Start", "End", "Reason for leaving"],
         body: rows(f.experience).map((r) => [r.organization, r.designation, r.start_date, r.end_date, r.reason_for_leaving].map(str)) },
@@ -156,19 +157,19 @@ function formSections(f: Obj) {
   };
 }
 
-const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
+const esc = (s: string) => initCap(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
 
 function printForm(f: Obj, photoUrl: string | null, submittedAt: string | null) {
   const { fields, tables } = formSections(f);
   const html = `<!doctype html><html><head><title>Pre-Employment Application Form - ${esc(str(f.name))}</title>
-<style>body{font:12px Arial,sans-serif;margin:24px;color:#111}h1{font-size:18px;text-align:center;margin:0 0 4px}
+<style>.decl{text-transform:capitalize}body{font:12px Arial,sans-serif;margin:24px;color:#111}h1{font-size:18px;text-align:center;margin:0 0 4px}
 .sub{text-align:center;color:#555;margin-bottom:12px}h2{font-size:13px;background:#eee;padding:4px 6px;margin:14px 0 6px}
 table{width:100%;border-collapse:collapse}td,th{border:1px solid #999;padding:4px 6px;text-align:left;vertical-align:top}
 .kv td:first-child{width:32%;background:#fafafa;font-weight:bold}.photo{float:right;width:110px;height:130px;object-fit:cover;border:1px solid #999}
 .decl{margin-top:16px;font-size:11px}</style></head><body>
 ${photoUrl ? `<img class="photo" src="${esc(photoUrl)}" alt="">` : ""}
-<h1>PRE - EMPLOYMENT APPLICATION FORM</h1>
-<div class="sub">${esc(str(f.company))} · Submitted online ${esc(submittedAt || "")}</div>
+<h1>Pre - Employment Application Form</h1>
+<div class="sub">${esc(str(f.company))} · Submitted Online ${esc(submittedAt || "")}</div>
 <table class="kv">${fields.map(([k, v]) => `<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join("")}</table>
 ${tables.map((t) => `<h2>${esc(t.title)}</h2><table><tr>${t.head.map((h) => `<th>${esc(h)}</th>`).join("")}</tr>
 ${t.body.map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</table>`).join("")}
@@ -194,7 +195,7 @@ export function PortalFormModal({ adminCardNo, appId, title, onClose }: {
   const s = data ? formSections(data.form) : null;
 
   return (
-    <Modal title="Pre-employment application form" subtitle={title} onClose={onClose} size="xl"
+    <Modal title="Pre-Employment Application Form" subtitle={title} onClose={onClose} size="xl"
       footer={<>
         <Button variant="ghost" onClick={onClose}>Close</Button>
         <Button disabled={!data} onClick={() => data && printForm(data.form, photo && new URL(photo, window.location.origin).href, data.submitted_at)}>

@@ -88,7 +88,7 @@ export function PfStatementView({ data, companyName }: { data: PfStatement; comp
 
       <div className="overflow-x-auto rounded-xl border border-line">
         <table className="w-full text-sm">
-          <thead className="bg-slate-50 text-slate-500 text-xs uppercase">
+          <thead className="bg-slate-50 text-slate-500 text-xs capitalize">
             <tr>
               <th className="px-3 py-2 text-right w-10">#</th>
               <th className="px-3 py-2 text-left">Month</th>
@@ -130,7 +130,7 @@ export function PfStatementView({ data, companyName }: { data: PfStatement; comp
           <h3 className="font-semibold text-ink mb-2">Loans &amp; withdrawals against PF</h3>
           <div className="overflow-x-auto rounded-xl border border-line">
             <table className="w-full text-sm">
-              <thead className="bg-slate-50 text-slate-500 text-xs uppercase">
+              <thead className="bg-slate-50 text-slate-500 text-xs capitalize">
                 <tr>
                   <th className="px-3 py-2 text-left">Doc</th><th className="px-3 py-2 text-left">Type</th>
                   <th className="px-3 py-2 text-left">Date</th><th className="px-3 py-2 text-right">Amount</th>

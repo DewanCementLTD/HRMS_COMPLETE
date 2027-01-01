@@ -118,9 +118,9 @@ export function PromotionCaseView({ cs, hr, review, designations, companyName }:
       <HistorySheet cs={cs} editable={!!hr && !closed} hr={hr} />
       <ScorecardSheet cs={cs} editable={!!hr && ["MGR_RATING", "HR_REVIEW", "SIGNOFF"].includes(cs.status)} hr={hr} />
 
-      <Section n="5" title="Approval & sign-off">
+      <Section n="5" title="Approval & Sign-Off">
         <table className="w-full text-sm">
-          <thead className="text-xs text-gray-500 uppercase"><tr><th className="text-left py-1">Reviewer role</th><th className="text-left">Name</th><th className="text-left">Recommendation</th><th className="text-left">Date</th></tr></thead>
+          <thead className="text-xs text-gray-500 capitalize"><tr><th className="text-left py-1">Reviewer role</th><th className="text-left">Name</th><th className="text-left">Recommendation</th><th className="text-left">Date</th></tr></thead>
           <tbody className="divide-y divide-gray-50">
             {(["RM", "HOD", "HR_HEAD", "HOD_FINAL", "CEO"] as const).map((role) => {
               const s = cs.signoffs.find((x) => x.role === role);
@@ -203,13 +203,13 @@ function EligibilitySheet({ cs, editable, hr }: { cs: PromotionCase; editable: b
     }
   }
   return (
-    <Section n="1" title="Employee profile & promotion eligibility (HR)"
+    <Section n="1" title="Employee Profile & Promotion Eligibility (HR)"
       right={<span className={cn("rounded px-2 py-0.5 text-xs font-bold", result === "ELIGIBLE" ? "bg-emerald-500" : result === "NOT ELIGIBLE" ? "bg-red-500" : "bg-gray-500")}>
         {editable ? result : cs.eligibility_result.replace("_", " ")}</span>}>
       <p className="text-xs text-gray-500">Eligibility gate — every item must be &quot;Yes&quot; before scoring is decision-grade. An incomplete or not-eligible result flags the scorecard regardless of the scores.</p>
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
-          <thead className="text-xs text-gray-500 uppercase"><tr><th className="text-left py-1">Criterion</th><th className="text-left">Minimum requirement</th><th className="text-left">Status</th><th className="text-left">Remarks</th></tr></thead>
+          <thead className="text-xs text-gray-500 capitalize"><tr><th className="text-left py-1">Criterion</th><th className="text-left">Minimum requirement</th><th className="text-left">Status</th><th className="text-left">Remarks</th></tr></thead>
           <tbody className="divide-y divide-gray-50 align-top">
             {cs.eligibility.map((e, i) => (
               <tr key={e.code}>
@@ -270,18 +270,18 @@ function CompetencySheet({ cs, canRate, review }: { cs: PromotionCase; canRate: 
   }
   const totalW = cs.competencies.reduce((t, c) => t + c.weight_pct, 0);
   return (
-    <Section n="2" title="Competency assessment" right={<span className="text-xs">Self {pctText(cs.self_comp_score)} · Manager {pctText(cs.comp_score)}</span>}>
+    <Section n="2" title="Competency Assessment" right={<span className="text-xs">Self {pctText(cs.self_comp_score)} · Manager {pctText(cs.comp_score)}</span>}>
       <p className="text-xs text-gray-500">The employee&apos;s rating comes from the yearly competency self-assessment (HD = 5, D = 3, ND = 1), or they rate themself 1–5 here; the line manager / HOD then rates each competency — the manager&apos;s rating counts. Weights are set by HR.</p>
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
-          <thead className="text-[11px] text-gray-500 uppercase"><tr>
+          <thead className="text-[11px] text-gray-500 capitalize"><tr>
             <th className="text-left py-1">Competency</th><th className="text-left">Definition</th><th className="text-right">Weight</th>
             <th className="text-center">Self (1–5)</th><th className="text-right">Weighted</th><th className="text-center">Manager (1–5)</th><th className="text-right">Weighted</th>
             <th className="text-left">Evidence / development needs</th></tr></thead>
           <tbody className="divide-y divide-gray-50 align-top">
             {cs.competencies.map((c) => (
               <tr key={c.competency_id}>
-                <td className="py-2 pr-2 font-medium text-gray-900 uppercase text-xs">{c.name}</td>
+                <td className="py-2 pr-2 font-medium text-gray-900 capitalize text-xs">{c.name}</td>
                 <td className="pr-2 text-xs text-gray-600 max-w-xs">{c.definition}</td>
                 <td className="pr-2 text-right tabular-nums">{c.weight_pct}%</td>
                 <td className="text-center tabular-nums">{c.self_rating ?? "—"}</td>
@@ -337,7 +337,7 @@ function HistorySheet({ cs, editable, hr }: { cs: PromotionCase; editable: boole
       <p className="text-xs text-gray-500">A single strong year can be an outlier — the last 3 appraisal cycles establish the track record. {SHOW_KPI ? "Performance score = average of the 3-year average rating and the 3-year average KPI achievement." : "Performance score is based on the 3-year track record."} Prefilled from completed appraisals (total &quot;A&quot; ÷ 5).</p>
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
-          <thead className="text-xs text-gray-500 uppercase"><tr><th className="text-left py-1">Appraisal year</th><th className="text-right">Overall rating %</th>{SHOW_KPI && <th className="text-right">KPI achievement %</th>}<th className="text-left pl-3">Key achievements / quantified results</th></tr></thead>
+          <thead className="text-xs text-gray-500 capitalize"><tr><th className="text-left py-1">Appraisal year</th><th className="text-right">Overall rating %</th>{SHOW_KPI && <th className="text-right">KPI achievement %</th>}<th className="text-left pl-3">Key achievements / quantified results</th></tr></thead>
           <tbody className="divide-y divide-gray-50">
             {rows.map((r, i) => (
               <tr key={r.seq}>
@@ -376,7 +376,7 @@ function ScorecardSheet({ cs, editable, hr }: { cs: PromotionCase; editable: boo
     }
   }
   return (
-    <Section n="4" title="Scorecard & promotion decision">
+    <Section n="4" title="Scorecard & Promotion Decision">
       <div className="grid gap-x-6 gap-y-1 sm:grid-cols-2 text-sm">
         {([
           ["Eligibility gate result", cs.eligibility_result.replace("_", " ")],
@@ -431,7 +431,7 @@ function CeoModal({ cs, designations, onClose, onSave }: { cs: PromotionCase; de
   }
   const approve = b.decision === "APPROVE";
   return (
-    <Modal title="CEO decision" subtitle={`${cs.emp_name} · decision band ${cs.decision_band}`} onClose={onClose}
+    <Modal title="CEO Decision" subtitle={`${cs.emp_name} · decision band ${cs.decision_band}`} onClose={onClose}
       footer={<div className="flex justify-end gap-2"><Button variant="secondary" onClick={onClose}>Cancel</Button>
         <Button variant={approve ? "primary" : "danger"} onClick={save} loading={saving}
           disabled={approve ? !b.effective_date || !b.final_desg_cd : !b.remarks?.trim()}>{approve ? "Approve promotion" : "Reject"}</Button></div>}>

@@ -1,5 +1,6 @@
 "use client";
 
+import { initCap } from "@/lib/textCase";
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { Save, RefreshCw, Trash2, CalendarX, Loader2, Search, CalendarRange, Pencil } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/Card";
@@ -152,7 +153,7 @@ export function AbsentDaysPanel({ adminCardNo }: { adminCardNo: string }) {
                 {saving ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : <Save className="h-4 w-4 mr-1" />} Save absent days
               </Button>
               {empcode && current != null && (
-                <span className="text-xs text-gray-500">Current recorded: <span className="font-semibold text-gray-700">{current}</span> day(s)</span>
+                <span className="text-xs text-gray-500">Current recorded: <span className="font-semibold text-gray-700">{current}</span> days</span>
               )}
             </div>
           </div>
@@ -169,7 +170,7 @@ export function AbsentDaysPanel({ adminCardNo }: { adminCardNo: string }) {
           {loading ? <Spinner /> : (
             <div className="overflow-x-auto rounded-xl border border-gray-100">
               <table className="w-full text-sm">
-                <thead className="bg-gray-50 text-gray-500 text-xs uppercase">
+                <thead className="bg-gray-50 text-gray-500 text-xs capitalize">
                   <tr>
                     <th className="px-3 py-2 text-left">Employee</th><th className="px-3 py-2 text-left">Code</th>
                     <th className="px-3 py-2 text-left">Designation</th><th className="px-3 py-2 text-left">Department</th>
@@ -189,7 +190,7 @@ export function AbsentDaysPanel({ adminCardNo }: { adminCardNo: string }) {
                       <td className="px-3 py-2 text-right">
                         <div className="inline-flex items-center gap-3">
                           <button onClick={() => editRow(r)} className="text-indigo-600 hover:text-indigo-800" title="Edit"><Pencil className="h-4 w-4" /></button>
-                          <button onClick={() => remove(r)} disabled={!editable || busy === r.old_empcode} className="text-red-500 hover:text-red-700 disabled:opacity-30 disabled:cursor-not-allowed" title={editable ? "Remove" : "Closed period — read only"}>
+                          <button onClick={() => remove(r)} disabled={!editable || busy === r.old_empcode} className="text-red-500 hover:text-red-700 disabled:opacity-30 disabled:cursor-not-allowed" title={initCap(editable ? "Remove" : "Closed period — read only")}>
                             {busy === r.old_empcode ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
                           </button>
                         </div>

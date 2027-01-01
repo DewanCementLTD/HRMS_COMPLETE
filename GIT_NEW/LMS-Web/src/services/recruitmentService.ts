@@ -22,9 +22,9 @@ const q = (adminCardNo: string, extra = "") =>
   `admin_card_no=${encodeURIComponent(adminCardNo)}${extra}`;
 
 // --- Jobs ---
-export const listJobs = (adminCardNo: string, status?: string, scope?: RecruitmentScope) =>
+export const listJobs = (adminCardNo: string, status?: string, scope?: RecruitmentScope, raw = false) =>
   apiRequest<{ items: Job[] }>(
-    `/recruitment/jobs?${q(adminCardNo, (status ? `&status=${status}` : "") + scopeQS(scope))}`
+    `/recruitment/jobs?${q(adminCardNo, (status ? `&status=${status}` : "") + scopeQS(scope))}`, { raw }
   );
 
 export const createJob = (adminCardNo: string, data: Record<string, unknown>, scope?: RecruitmentScope) =>

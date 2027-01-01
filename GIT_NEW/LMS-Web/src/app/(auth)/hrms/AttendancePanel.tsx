@@ -1,5 +1,6 @@
 "use client";
 
+import { initCap } from "@/lib/textCase";
 import { useState, useMemo, useCallback, useEffect, Fragment } from "react";
 import { Clock, Search, RefreshCw, Download, Calendar, Users, FileText } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/Card";
@@ -66,7 +67,7 @@ function csvEscape(v: unknown) {
 }
 function downloadCsv(headers: string[], rows: string[][], filename: string) {
   const csv = [headers, ...rows].map((r) => r.map(csvEscape).join(",")).join("\n");
-  const blob = new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" });
+  const blob = new Blob(["﻿" + initCap(csv)], { type: "text/csv;charset=utf-8" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url; a.download = filename;
@@ -320,7 +321,7 @@ export function AttendancePanel({ adminCardNo }: { adminCardNo: string }) {
       ) : mode === "summary" ? (
         <div className="overflow-x-auto rounded-xl border border-gray-100">
           <table className="w-full text-sm">
-            <thead className="bg-gray-50 text-gray-500 text-xs uppercase">
+            <thead className="bg-gray-50 text-gray-500 text-xs capitalize">
               <tr>
                 <th className="px-3 py-2 text-left">Name</th>
                 <th className="px-3 py-2 text-left">Empcode</th>
@@ -360,7 +361,7 @@ export function AttendancePanel({ adminCardNo }: { adminCardNo: string }) {
       ) : (
         <div className="overflow-x-auto rounded-xl border border-gray-100">
           <table className="w-full text-sm">
-            <thead className="bg-gray-50 text-gray-500 text-xs uppercase">
+            <thead className="bg-gray-50 text-gray-500 text-xs capitalize">
               <tr>
                 {!groupByBranch && <th className="px-3 py-2 text-left">Branch</th>}
                 <th className="px-3 py-2 text-left">Name</th>
@@ -380,9 +381,9 @@ export function AttendancePanel({ adminCardNo }: { adminCardNo: string }) {
                 <Fragment key={branch || "__all__"}>
                   {groupByBranch && (
                     <tr className="bg-indigo-50/70">
-                      <td colSpan={10} className="px-3 py-1.5 text-xs font-semibold text-indigo-800 uppercase tracking-wide">
+                      <td colSpan={10} className="px-3 py-1.5 text-xs font-semibold text-indigo-800 capitalize tracking-wide">
                         {branch}
-                        <span className="ml-2 font-normal normal-case text-indigo-500">
+                        <span className="ml-2 font-normal text-indigo-500">
                           {rows.length} employee{rows.length > 1 ? "s" : ""}
                         </span>
                       </td>

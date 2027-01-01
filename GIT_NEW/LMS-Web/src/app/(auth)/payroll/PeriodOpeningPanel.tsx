@@ -159,7 +159,7 @@ export function PeriodOpeningPanel({ adminCardNo }: { adminCardNo: string }) {
           {loading ? <Spinner /> : (
             <div className="overflow-x-auto rounded-xl border border-gray-100">
               <table className="w-full text-sm">
-                <thead className="bg-gray-50 text-gray-500 text-xs uppercase">
+                <thead className="bg-gray-50 text-gray-500 text-xs capitalize">
                   <tr>
                     <th className="px-3 py-2 text-left">Code</th><th className="px-3 py-2 text-left">From</th>
                     <th className="px-3 py-2 text-left">To</th><th className="px-3 py-2 text-left">Description</th>
@@ -239,7 +239,7 @@ export function PeriodOpeningPanel({ adminCardNo }: { adminCardNo: string }) {
           {pLoading ? <Spinner /> : (
             <div className="overflow-x-auto rounded-xl border border-gray-100">
               <table className="w-full text-sm">
-                <thead className="bg-gray-50 text-gray-500 text-xs uppercase">
+                <thead className="bg-gray-50 text-gray-500 text-xs capitalize">
                   <tr>
                     <th className="px-3 py-2 text-left">Period #</th><th className="px-3 py-2 text-left">From</th>
                     <th className="px-3 py-2 text-left">To</th><th className="px-3 py-2 text-right">Days</th>

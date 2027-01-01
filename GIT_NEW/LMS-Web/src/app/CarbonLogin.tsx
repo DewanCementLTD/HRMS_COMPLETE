@@ -50,7 +50,7 @@ export function CarbonLogin(p: CarbonLoginProps) {
         </section>
 
         <main className={s.card}>
-          <h2>WELCOME BACK</h2>
+          <h2>Welcome Back</h2>
           <p className={s.subtitle}>Sign in to your account to continue</p>
           {p.error && <div className="mb-5"><Alert type="error" message={p.error} /></div>}
           <form onSubmit={p.onSubmit}>

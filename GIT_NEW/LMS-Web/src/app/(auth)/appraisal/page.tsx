@@ -39,7 +39,7 @@ export default function MyAppraisalPage() {
 
   return (
     <div className="animate-fade-in">
-      <PageHeader title="My appraisal" subtitle="Employee task setting & performance appraisal — objectives, mid-year review and year-end result" />
+      <PageHeader title="My Appraisal" subtitle="Employee task setting & performance appraisal — objectives, mid-year review and year-end result" />
       {!token ? <Card><SignInAgain /></Card> : open ? (
         <AppraisalDetail card={card} token={token} id={open} companyName={user.selected_company?.name} onBack={() => setOpen(null)} />
       ) : (
@@ -260,7 +260,7 @@ function MyHistory({ card, token }: { card: string; token: string }) {
         <TrendChart points={h.history.map((x) => ({ label: x.cycle_name, score: x.final_score, rating: x.final_rating }))} />
         {h.history.length > 0 && (
           <table className="w-full text-sm">
-            <thead className="text-xs text-gray-500 uppercase"><tr><th className="text-left py-1">Cycle</th><th className="text-left">Period to</th><th className="text-right">Total &quot;A&quot;</th><th className="text-left pl-3">Grade</th></tr></thead>
+            <thead className="text-xs text-gray-500 capitalize"><tr><th className="text-left py-1">Cycle</th><th className="text-left">Period to</th><th className="text-right">Total &quot;A&quot;</th><th className="text-left pl-3">Grade</th></tr></thead>
             <tbody className="divide-y divide-gray-50">
               {h.history.map((x) => (
                 <tr key={x.appraisal_id}><td className="py-1.5">{x.cycle_name}</td><td className="text-gray-500">{x.period_to}</td>

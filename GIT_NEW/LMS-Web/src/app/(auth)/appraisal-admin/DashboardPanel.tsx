@@ -1,5 +1,6 @@
 "use client";
 
+import { initCap } from "@/lib/textCase";
 import { useEffect, useState } from "react";
 import { Users, CheckCircle2, Inbox, Gauge, ArrowUpRight, BadgeDollarSign, GraduationCap } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/Card";
@@ -73,7 +74,7 @@ export function DashboardPanel({ h, onOpenAppraisals }: { h: Hr; onOpenAppraisal
         <Tile icon={Inbox} label="Waiting for HR" value={d.pending_hr} tone="text-blue-600 bg-blue-50" sub={`${d.awaiting_ack ?? 0} completed, not yet signed by employee`} onClick={() => onOpenAppraisals(cid)} />
         <Tile icon={Gauge} label='Average total "A"' value={scoreText(d.avg_score)} tone="text-emerald-600 bg-emerald-50" sub="Out of 5.00, from HR stage onward" />
         <Tile icon={ArrowUpRight} label="Promotions recommended" value={d.promotions_recommended} tone="text-amber-600 bg-amber-50"
-          sub={`${d.promotion_cases_open} evaluation(s) open · ${d.promotions_approved} approved`} />
+          sub={`${d.promotion_cases_open} evaluations open · ${d.promotions_approved} approved`} />
         <Tile icon={BadgeDollarSign} label="Increment cost / month" value={money(d.increment_cost)} tone="text-rose-600 bg-rose-50" sub={`${d.increments} recommended`} />
         <Tile icon={GraduationCap} label="Training requests raised" value={d.training_requests} tone="text-indigo-600 bg-indigo-50" sub="From appraisal recommendations" />
         <Tile icon={CheckCircle2} label="Completion" value={d.total ? `${Math.round(((d.completed ?? 0) / d.total) * 100)}%` : "—"} tone="text-emerald-600 bg-emerald-50" />
@@ -83,7 +84,7 @@ export function DashboardPanel({ h, onOpenAppraisals }: { h: Hr; onOpenAppraisal
         <Card><CardContent className="py-4 space-y-2">
           <p className="font-semibold text-ink">Where appraisals are</p>
           {(d.stages ?? []).map((s) => (
-            <div key={s.stage} className="grid grid-cols-[11rem_1fr_2.5rem] items-center gap-2 text-xs" title={`${s.label}: ${s.count}`}>
+            <div key={s.stage} className="grid grid-cols-[11rem_1fr_2.5rem] items-center gap-2 text-xs" title={initCap(`${s.label}: ${s.count}`)}>
               <span className="text-gray-700">{s.label}</span>
               <div className="h-4 rounded bg-gray-50"><div className="h-full rounded-r-[4px] bg-indigo-500" style={{ width: `${(s.count / maxStage) * 100}%` }} /></div>
               <span className="text-right tabular-nums text-gray-600">{s.count}</span>
@@ -101,7 +102,7 @@ export function DashboardPanel({ h, onOpenAppraisals }: { h: Hr; onOpenAppraisal
           <p className="font-semibold text-ink">Department ranking</p>
           {(d.departments ?? []).length === 0 ? <Empty>No data.</Empty> : (
             <table className="w-full text-sm">
-              <thead className="text-xs text-gray-500 uppercase"><tr><th className="text-left py-1">#</th><th className="text-left">Department</th><th className="text-right">Avg</th><th className="text-right">Done</th></tr></thead>
+              <thead className="text-xs text-gray-500 capitalize"><tr><th className="text-left py-1">#</th><th className="text-left">Department</th><th className="text-right">Avg</th><th className="text-right">Done</th></tr></thead>
               <tbody className="divide-y divide-gray-50">
                 {(d.departments ?? []).map((x) => (
                   <tr key={x.dept_no || x.dept_name}><td className="py-1.5 text-gray-400">{x.rank ?? "—"}</td><td>{x.dept_name}</td>
@@ -111,8 +112,8 @@ export function DashboardPanel({ h, onOpenAppraisals }: { h: Hr; onOpenAppraisal
             </table>
           )}
         </CardContent></Card>
-        <PerformerList title="Top performers" rows={d.top ?? []} />
-        <PerformerList title="Lowest scores" rows={d.low ?? []} />
+        <PerformerList title="Top Performers" rows={d.top ?? []} />
+        <PerformerList title="Lowest Scores" rows={d.low ?? []} />
       </div>
     </div>
   );

@@ -1,5 +1,6 @@
 import PDFDocument from 'pdfkit';
 import path from 'path';
+import { initCapDoc } from '../utils/initCap.js';
 
 import { getCompanyLogoAbs } from './documents.service.js';
 import { logger } from '../utils/logger.js';
@@ -144,12 +145,12 @@ export const buildPayslipPdf = async (data) => {
       };
       const ded = data.totals;
 
-      const doc = new PDFDocument({
+      const doc = initCapDoc(new PDFDocument({
         size: 'A4',
         layout: 'portrait',
         margins: { top: PAGE_MARGIN, bottom: PAGE_MARGIN, left: PAGE_MARGIN, right: PAGE_MARGIN },
         info: { Title: `Pay Slip ${h.code} ${h.period_label}` },
-      });
+      }));
       const buffers = [];
       doc.on('data', (b) => buffers.push(b));
       doc.on('end', () => resolve(Buffer.concat(buffers)));

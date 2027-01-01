@@ -1,5 +1,6 @@
 "use client";
 
+import { initCap } from "@/lib/textCase";
 import { useState, useEffect, useCallback } from "react";
 import { FileText, Calculator, Loader2, AlertTriangle, Lock, Printer } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/Card";
@@ -22,7 +23,7 @@ function Stat({ label, value, tone = "gray" }: { label: string; value: string; t
   const tones = { gray: "text-gray-900", indigo: "text-indigo-700", emerald: "text-emerald-700", amber: "text-amber-700" };
   return (
     <div className="rounded-xl border border-gray-100 bg-white px-3 py-2.5">
-      <p className="text-[11px] uppercase tracking-wide text-gray-400">{label}</p>
+      <p className="text-[11px] capitalize tracking-wide text-gray-400">{label}</p>
       <p className={`text-base font-semibold ${tones[tone]}`}>{value}</p>
     </div>
   );
@@ -44,7 +45,7 @@ function YearCard({ y }: { y: PfYear }) {
 
         <div className="overflow-x-auto rounded-xl border border-gray-100 mb-3">
           <table className="w-full text-sm">
-            <thead className="bg-gray-50 text-gray-500 text-xs uppercase">
+            <thead className="bg-gray-50 text-gray-500 text-xs capitalize">
               <tr>
                 <th className="px-3 py-2 text-left">Month</th>
                 <th className="px-3 py-2 text-right">Earned gross</th><th className="px-3 py-2 text-right">FPO</th>
@@ -67,7 +68,7 @@ function YearCard({ y }: { y: PfYear }) {
                       {l.line_type === "WITHDRAW" ? `${pfMoney(l.emp_amt)} / ${pfMoney(l.co_amt)}` : pfMoney(l.emp_amt)}
                     </td>
                     <td className={`px-3 py-1.5 text-right ${mismatch ? "text-amber-600" : "text-gray-400"}`}
-                      title={mismatch ? "Payroll deducted a different amount — recover / refund the difference" : undefined}>
+                      title={initCap((mismatch ? "Payroll deducted a different amount — recover / refund the difference" : undefined) ?? "")}>
                       {l.line_type === "CONTRIB" ? (l.payroll_deducted == null ? "not deducted" : pfMoney(l.payroll_deducted)) : ""}
                     </td>
                     <td className="px-3 py-1.5 text-right text-gray-600">{l.days}</td>
@@ -84,7 +85,7 @@ function YearCard({ y }: { y: PfYear }) {
             const p = y[k];
             return (
               <div key={k} className="rounded-xl border border-gray-100 p-3">
-                <p className="text-xs font-semibold text-gray-500 uppercase mb-2">{k === "emp" ? "Part I — Employee's contribution" : "Part II — Company's contribution"}</p>
+                <p className="text-xs font-semibold text-gray-500 capitalize mb-2">{k === "emp" ? "Part I — Employee's contribution" : "Part II — Company's contribution"}</p>
                 <dl className="grid grid-cols-2 gap-y-1 text-sm">
                   <dt className="text-gray-500">Opening balance</dt><dd className="text-right">{pfMoney(p.opening)}</dd>
                   <dt className="text-gray-500">Contribution</dt><dd className="text-right">{pfMoney(p.contribution)}</dd>
@@ -102,9 +103,9 @@ function YearCard({ y }: { y: PfYear }) {
 
         {loanLines.length > 0 && (
           <div className="mt-3 overflow-x-auto rounded-xl border border-gray-100">
-            <p className="px-3 pt-2 text-xs font-semibold text-gray-500 uppercase">PF loan — markup {pfPct(y.loan_rate)}</p>
+            <p className="px-3 pt-2 text-xs font-semibold text-gray-500 capitalize">PF loan — markup {pfPct(y.loan_rate)}</p>
             <table className="w-full text-sm">
-              <thead className="text-gray-500 text-xs uppercase">
+              <thead className="text-gray-500 text-xs capitalize">
                 <tr><th className="px-3 py-1.5 text-left">Date</th><th className="px-3 py-1.5 text-left">Entry</th><th className="px-3 py-1.5 text-right">Amount</th><th className="px-3 py-1.5 text-right">Days</th><th className="px-3 py-1.5 text-right">Product</th></tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
@@ -137,7 +138,7 @@ function SettlementView({ s }: { s: PfSettlement }) {
         <h4 className="font-semibold text-gray-900 mb-3">Provident fund statement — up to {s.settlement_date}</h4>
         <div className="overflow-x-auto rounded-xl border border-gray-100 mb-4">
           <table className="w-full text-sm">
-            <thead className="bg-gray-50 text-gray-500 text-xs uppercase">
+            <thead className="bg-gray-50 text-gray-500 text-xs capitalize">
               <tr>
                 <th className="px-3 py-2 text-left">Year</th>
                 <th className="px-3 py-2 text-right">Contribution</th><th className="px-3 py-2 text-right">Profit</th>

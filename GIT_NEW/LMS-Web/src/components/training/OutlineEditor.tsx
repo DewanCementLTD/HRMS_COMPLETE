@@ -16,7 +16,7 @@ export function OutlineView({ outline, onDownload }: { outline: Outline; onDownl
       {outline.outline_text && <p className="whitespace-pre-wrap text-sm text-gray-700 leading-relaxed">{outline.outline_text}</p>}
       {outline.outline_file_name && onDownload && (
         <Button size="sm" variant="secondary" onClick={onDownload}>
-          <FileText className="h-4 w-4 mr-1 text-indigo-600" />{outline.outline_file_name}<Download className="h-3.5 w-3.5 ml-1.5" />
+          <FileText className="h-4 w-4 mr-1 text-indigo-600" /><span className="normal-case">{outline.outline_file_name}</span><Download className="h-3.5 w-3.5 ml-1.5" />
         </Button>
       )}
       {outline.outline_updated_at && <p className="text-xs text-gray-400">Last updated {outline.outline_updated_at}</p>}
@@ -77,7 +77,7 @@ export function OutlineEditor({ outline, readOnly, onSaveText, onUpload, onDelet
         {outline.outline_file_name ? (
           <>
             <button onClick={onDownload} className="inline-flex items-center gap-1.5 text-sm text-indigo-600 hover:underline">
-              <FileText className="h-4 w-4" />{outline.outline_file_name}</button>
+              <FileText className="h-4 w-4" /><span className="normal-case">{outline.outline_file_name}</span></button>
             <div className="ml-auto flex gap-2">
               <Button size="sm" variant="secondary" loading={busy === "file"} onClick={() => fileRef.current?.click()}><Upload className="h-4 w-4 mr-1" />Replace</Button>
               <Button size="sm" variant="ghost" className="text-red-600" disabled={!!busy}

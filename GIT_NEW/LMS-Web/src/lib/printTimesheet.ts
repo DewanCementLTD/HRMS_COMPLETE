@@ -1,3 +1,4 @@
+import { initCap } from "@/lib/textCase";
 import { AttendanceRecord, AttendanceSummary } from "@/models/attendance";
 
 export interface PrintEmployeeInfo {
@@ -19,7 +20,7 @@ function fmtPrintDate(d: string): string {
   if (!d) return "";
   const dt = new Date(d + "T00:00:00");
   const day = String(dt.getDate()).padStart(2, "0");
-  const mon = dt.toLocaleString("en-US", { month: "short" }).toUpperCase();
+  const mon = dt.toLocaleString("en-US", { month: "short" });
   const yr = String(dt.getFullYear()).slice(2);
   return `${day}-${mon}-${yr}`;
 }
@@ -43,11 +44,11 @@ function getRowBg(rec: AttendanceRecord): string {
 }
 
 const STATUS_LABEL: Record<string, string> = {
-  A: "ACTIVE", I: "INACTIVE", D: "INACTIVE", L: "LEFT",
+  A: "Active", I: "Inactive", D: "Inactive", L: "Left",
 };
 
 function escHtml(v: unknown): string {
-  return String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  return initCap(String(v ?? "")).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
 export function printTimesheetWindow(
@@ -132,6 +133,7 @@ export function printTimesheetWindow(
       font-size: 10px;
       color: #000;
       background: #fff;
+      text-transform: capitalize;
     }
 
     @page {

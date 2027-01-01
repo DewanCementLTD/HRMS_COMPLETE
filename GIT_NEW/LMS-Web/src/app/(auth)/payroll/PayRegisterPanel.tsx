@@ -1,3 +1,4 @@
+import { initCap, nameCase } from "@/lib/textCase";
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { RefreshCw, Printer, Search, Loader2, FileSpreadsheet, FileText, Download } from "lucide-react";
 import { Button } from "@/components/ui/Button";
@@ -63,7 +64,7 @@ function num(v?: number) {
 }
 
 function esc(v: unknown): string {
-  return String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  return initCap(String(v ?? "")).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
 export function PayRegisterPanel({ adminCardNo, initialPeriod }: { adminCardNo: string; initialPeriod?: number | null }) {
@@ -158,7 +159,7 @@ export function PayRegisterPanel({ adminCardNo, initialPeriod }: { adminCardNo: 
     const headers = [
       "Location", "Department", "Designation", "Emp Code", "Name", "W.Day",
       "Actual Gross", "Earned Basic", "Earned Gross",
-      ...allow, "Total Allow", ...ded, "Total Ded", "Net Pay", "Hold",
+      ...allow.map(nameCase), "Total Allow", ...ded.map(nameCase), "Total Ded", "Net Pay", "Hold",
     ];
     const rows = employees.map((e) => [
       e.location, e.department, e.designation, e.old_empcode, e.name, e.w_day ?? "",
@@ -182,7 +183,7 @@ export function PayRegisterPanel({ adminCardNo, initialPeriod }: { adminCardNo: 
     const csv = [...meta, headers, ...rows]
       .map((r) => r.map(csvEscape).join(","))
       .join("\n");
-    downloadBlob("\ufeff" + csv, "text/csv;charset=utf-8", `${fileStem}.csv`);
+    downloadBlob("\ufeff" + initCap(csv), "text/csv;charset=utf-8", `${fileStem}.csv`);
   }
 
   /** PDF keeps the printed register's shape — location/department groups with
@@ -190,7 +191,7 @@ export function PayRegisterPanel({ adminCardNo, initialPeriod }: { adminCardNo: 
   function exportPdf() {
     const head = [
       "S#", "Emp Code", "Name", "W.Day", "Actual Gross", "Earned Basic", "Earned Gross",
-      ...allow, "Total Allow", ...ded, "Total Ded", "Net Pay", "Hold",
+      ...allow.map(nameCase), "Total Allow", ...ded.map(nameCase), "Total Ded", "Net Pay", "Hold",
     ];
     const rightFrom = 3;   // everything after Name is numeric
 
@@ -231,7 +232,7 @@ export function PayRegisterPanel({ adminCardNo, initialPeriod }: { adminCardNo: 
   html,body{font-family:Arial,sans-serif;color:#000;background:#fff}
   @page{size:${printPage} landscape;margin:8mm}
   .hdr{border-bottom:2px solid #333;padding-bottom:6px;margin-bottom:8px}
-  .hdr h1{font-size:15px;text-transform:uppercase;letter-spacing:.4px}
+  .hdr h1{font-size:15px;letter-spacing:.4px}
   .hdr h2{font-size:11px;color:#333;margin-top:1px}
   .hdr .meta{font-size:9px;color:#555;margin-top:3px}
   table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:${printFont}px}
@@ -349,7 +350,7 @@ export function PayRegisterPanel({ adminCardNo, initialPeriod }: { adminCardNo: 
         <div className="flex items-start gap-4 border-b-2 border-gray-300 pb-3 mb-3">
           <CompanyLogo compc={compc} className="h-16 max-w-[120px]" />
           <div className="flex-1 min-w-0">
-            <h2 className="text-xl font-extrabold text-gray-900 uppercase tracking-wide">{companyName || data?.unit_name || "Company"}</h2>
+            <h2 className="text-xl font-extrabold text-gray-900 capitalize tracking-wide">{companyName || data?.unit_name || "Company"}</h2>
             <p className="text-sm font-semibold text-gray-700">Payroll register</p>
             <div className="mt-1 flex flex-wrap gap-x-6 gap-y-0.5 text-xs text-gray-600">
               <span><span className="font-semibold">Period:</span> {data?.period_name || "—"}</span>
@@ -372,9 +373,9 @@ export function PayRegisterPanel({ adminCardNo, initialPeriod }: { adminCardNo: 
                 <th className="px-2 py-1.5 border border-indigo-500 text-right">Actual gross</th>
                 <th className="px-2 py-1.5 border border-indigo-500 text-right">Earned basic</th>
                 <th className="px-2 py-1.5 border border-indigo-500 text-right">Earned gross</th>
-                {allow.map((c) => <th key={c} className="px-2 py-1.5 border border-indigo-500 text-right whitespace-nowrap">{c}</th>)}
+                {allow.map((c) => <th key={c} className="px-2 py-1.5 border border-indigo-500 text-right whitespace-nowrap">{nameCase(c)}</th>)}
                 <th className="px-2 py-1.5 border border-indigo-500 text-right">Total allow</th>
-                {ded.map((c) => <th key={c} className="px-2 py-1.5 border border-indigo-500 text-right whitespace-nowrap">{c}</th>)}
+                {ded.map((c) => <th key={c} className="px-2 py-1.5 border border-indigo-500 text-right whitespace-nowrap">{nameCase(c)}</th>)}
                 <th className="px-2 py-1.5 border border-indigo-500 text-right">Total ded</th>
                 <th className="px-2 py-1.5 border border-indigo-500 text-right">Net pay</th>
                 <th className="px-2 py-1.5 border border-indigo-500 text-center">Hold</th>

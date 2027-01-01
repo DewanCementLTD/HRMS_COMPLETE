@@ -1,10 +1,12 @@
+import { initCap } from "@/lib/textCase";
+
 // Reusable "download as PDF" for any tabular data. Opens a print window with a
 // branded header (the company name — never a hardcoded brand) and auto-prints so
 // the user can Save as PDF. The document title (and therefore the suggested PDF
 // file name) is built from the company name + report title.
 
 function esc(v: unknown): string {
-  return String(v ?? "")
+  return initCap(String(v ?? ""))
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;");
@@ -41,7 +43,7 @@ export function printTablePdf(opts: {
     ? opts.rows
         .map((r) => `<tr>${cols.map((c, i) => `<td style="text-align:${c.align || "left"}">${esc(r[i])}</td>`).join("")}</tr>`)
         .join("")
-    : `<tr><td colspan="${cols.length}" style="text-align:center;color:#888;padding:14px">No data</td></tr>`;
+    : `<tr><td colspan="${cols.length}" style="text-align:center;color:#888;padding:14px">No Data</td></tr>`;
 
   const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(docTitle)}</title>
 <style>
@@ -71,7 +73,7 @@ export function printTablePdf(opts: {
         ${opts.meta ? `<div class="header-meta">${esc(opts.meta)}</div>` : ""}
       </div>
     </div>
-    <div class="header-right">Report run on:&nbsp;&nbsp;${runTime}${opts.by ? `<br>Downloaded by: ${esc(opts.by)}` : ""}<br>${opts.rows.length} record(s)</div>
+    <div class="header-right">Report Run On:&nbsp;&nbsp;${initCap(runTime)}${opts.by ? `<br>Downloaded By: ${esc(opts.by)}` : ""}<br>${opts.rows.length} Record(s)</div>
   </div>
   ${opts.bodyHtml ?? `<table class="data"><thead><tr>${thead}</tr></thead><tbody>${tbody}</tbody></table>`}
   <script>window.onload=function(){window.print();setTimeout(function(){window.close()},1000)}</script>
@@ -108,7 +110,7 @@ export function downloadTableCsv(opts: TableExport, fileName?: string) {
   const name = (fileName || [opts.companyName, opts.title].filter(Boolean).join(" - ") || "export")
     .replace(/[^\w\- ]+/g, "_").replace(/\s+/g, "_");
   const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([`﻿${lines.join("\r\n")}`], { type: "text/csv;charset=utf-8" }));
+  a.href = URL.createObjectURL(new Blob([`﻿${initCap(lines.join("\r\n"))}`], { type: "text/csv;charset=utf-8" }));
   a.download = `${name}.csv`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 10_000);

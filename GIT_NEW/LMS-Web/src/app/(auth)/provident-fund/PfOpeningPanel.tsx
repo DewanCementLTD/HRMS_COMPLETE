@@ -69,7 +69,7 @@ export function PfOpeningPanel({ adminCardNo }: { adminCardNo: string }) {
     setBusy("import"); setError(null); setNotice(null); setSkipped([]);
     try {
       const r = await importPfOpenings(adminCardNo, compc, imp.as_of_fy, imp.overwrite);
-      setNotice(`Imported ${r.imported} opening balance(s); ${r.skipped.length} skipped.`);
+      setNotice(`Imported ${r.imported} opening balances; ${r.skipped.length} skipped.`);
       setSkipped(r.skipped);
       await load();
     } catch (e) { setError(e instanceof Error ? e.message : "Import failed"); }
@@ -198,7 +198,7 @@ export function PfOpeningPanel({ adminCardNo }: { adminCardNo: string }) {
           {loading ? <Spinner /> : (
             <div className="overflow-x-auto rounded-xl border border-gray-100">
               <table className="w-full text-sm">
-                <thead className="bg-gray-50 text-gray-500 text-xs uppercase">
+                <thead className="bg-gray-50 text-gray-500 text-xs capitalize">
                   <tr>
                     <th className="px-3 py-2 text-left">Employee</th><th className="px-3 py-2 text-left">As at</th>
                     <th className="px-3 py-2 text-right">Emp. Contribution</th><th className="px-3 py-2 text-right">Emp. Profit</th>

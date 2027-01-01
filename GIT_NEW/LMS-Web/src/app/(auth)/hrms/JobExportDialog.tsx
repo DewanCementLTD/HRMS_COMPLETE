@@ -91,7 +91,7 @@ export function JobExportDialog({ adminCardNo, jobId, jobTitle, applicants, scop
   const percent = exp?.total ? Math.round((exp.done / exp.total) * 100) : 0;
 
   return (
-    <Modal title="Download all" subtitle={jobTitle} size="sm" onClose={onClose}
+    <Modal title="Download All" subtitle={jobTitle} size="sm" onClose={onClose}
       footer={<>
         <Button variant="ghost" onClick={onClose}>Close</Button>
         <Button onClick={start} loading={starting} disabled={starting || !!runningId || !count}>Start export</Button>
@@ -119,7 +119,7 @@ export function JobExportDialog({ adminCardNo, jobId, jobTitle, applicants, scop
         {exp?.status === "failed" && <Alert type="error" message="The export failed. Please start it again." />}
         {exp?.status === "ready" && (
           <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3">
-            <p className="break-all font-medium text-emerald-900">{exp.file_name}</p>
+            <p className="break-all normal-case font-medium text-emerald-900">{exp.file_name}</p>
             <p className="mb-2 text-xs text-emerald-800">{exp.total} applicants, {sizeText(exp.size ?? 0)}. Kept for 24 hours.</p>
             {exp.can_download ? (
               <a href={jobExportFileUrl(adminCardNo, exp.export_id)} download

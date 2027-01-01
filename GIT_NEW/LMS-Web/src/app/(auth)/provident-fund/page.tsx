@@ -44,7 +44,7 @@ export default function ProvidentFundPage() {
 
   return (
     <div className="animate-fade-in">
-      <PageHeader title="Provident fund" subtitle="Employee PF balances, profit, loans, withdrawals, zakat and settlement" />
+      <PageHeader title="Provident Fund" subtitle="Employee PF balances, profit, loans, withdrawals, zakat and settlement" />
 
       <div className="flex flex-wrap items-center gap-2 mb-5">
         <div className="flex flex-wrap gap-1 p-1 bg-gray-100 rounded-xl">

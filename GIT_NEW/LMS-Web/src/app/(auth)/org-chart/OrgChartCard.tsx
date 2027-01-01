@@ -1,5 +1,6 @@
 "use client";
 
+import { initCap } from "@/lib/textCase";
 import { Building2, ChevronDown, ChevronUp, Minus, Plus } from "lucide-react";
 import { CompanyLogo } from "@/components/ui/CompanyLogo";
 import { EmployeeAvatar } from "../hrms/EmployeeAvatar";
@@ -41,19 +42,19 @@ export function EmployeeCard({
     >
       <div className={`absolute top-2 bottom-2 left-10 right-0 rounded-l-md rounded-r-2xl shadow-sm overflow-hidden ${guest ? "bg-slate-50 border-[1.5px] border-dashed border-slate-400" : "bg-white border border-gray-200"}`}>
         <div className="theme-light h-[26px] flex items-center pl-12 pr-9 text-white" style={{ background: c }}>
-          <span className="truncate text-[12px] font-bold uppercase tracking-wide" title={node.name}>
+          <span className="truncate text-[12px] font-bold capitalize tracking-wide" title={node.name}>
             {node.name || "—"}
           </span>
         </div>
         <div className="pl-12 pr-3 pt-1.5 leading-tight">
-          <div className="truncate text-[10.5px] font-bold uppercase tracking-wide" style={{ color: ct }} title={node.designation ?? ""}>
+          <div className="truncate text-[10.5px] font-bold capitalize tracking-wide" style={{ color: ct }} title={node.designation ?? ""}>
             {node.designation || "—"}
           </div>
           {guest ? (
             <div className="mt-1 flex items-center min-w-0">
               <span
                 className="truncate rounded-full bg-amber-100 text-amber-800 px-1.5 py-px text-[9.5px] font-semibold"
-                title={`Reporting officer from ${node.guest_label ?? "outside this view"} — not counted here`}
+                title={initCap(`Reporting officer from ${node.guest_label ?? "outside this view"} — not counted here`)}
               >
                 ↗ {node.guest_label || "Outside this view"}
               </span>
@@ -72,7 +73,7 @@ export function EmployeeCard({
         <span
           className="absolute right-1.5 top-[11px] h-5 min-w-5 px-1 rounded-full bg-white text-[10px] font-bold flex items-center justify-center"
           style={{ color: ct }}
-          title={`${reports} direct report${reports > 1 ? "s" : ""}`}
+          title={initCap(`${reports} direct report${reports > 1 ? "s" : ""}`)}
         >
           {reports}
         </span>
@@ -93,7 +94,7 @@ export function EmployeeCard({
           onClick={onToggle}
           className="theme-light absolute left-1/2 -translate-x-1/2 -bottom-1 z-20 h-5 w-5 rounded-full border-2 border-white shadow flex items-center justify-center text-white hover:scale-110 transition-transform"
           style={{ background: c }}
-          title={isExpanded ? "Collapse team" : `Show team (${reports})`}
+          title={initCap(isExpanded ? "Collapse team" : `Show team (${reports})`)}
         >
           {isExpanded ? <Minus className="h-3 w-3" /> : <Plus className="h-3 w-3" />}
         </button>

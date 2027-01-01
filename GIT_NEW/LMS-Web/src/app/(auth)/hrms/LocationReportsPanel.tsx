@@ -1,5 +1,6 @@
 "use client";
 
+import { initCap } from "@/lib/textCase";
 import { toLocalYmd } from "@/lib/utils";
 import { useState, useMemo, useCallback } from "react";
 import { Navigation, Download, RefreshCw, Search, MapPin, FileSpreadsheet, FileText } from "lucide-react";
@@ -35,7 +36,7 @@ function csvEscape(v: unknown): string {
 }
 
 function downloadBlob(content: string, mime: string, filename: string) {
-  const blob = new Blob([content], { type: mime });
+  const blob = new Blob([initCap(content)], { type: mime });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
@@ -278,7 +279,7 @@ export function LocationReportsPanel({ adminCardNo }: { adminCardNo: string }) {
       ) : (
         <div className="overflow-x-auto rounded-xl border border-gray-100">
           <table className="w-full text-sm">
-            <thead className="bg-gray-50 text-gray-500 text-xs uppercase">
+            <thead className="bg-gray-50 text-gray-500 text-xs capitalize">
               {kind === "trail" ? (
                 <tr>
                   <th className="px-3 py-2 text-left">Empcode</th>

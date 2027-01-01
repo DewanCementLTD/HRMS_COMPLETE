@@ -1,5 +1,6 @@
 "use client";
 
+import { nameCase } from "@/lib/textCase";
 import { toLocalYmd } from "@/lib/utils";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Filter, Building2, MapPin, RotateCcw, Search, ChevronDown } from "lucide-react";
@@ -204,7 +205,7 @@ function uniqueNames(names: (string | null | undefined)[]): { value: string; lab
 function Field({ label, children, wide = false }: { label: string; children: React.ReactNode; wide?: boolean }) {
   return (
     <div className={`space-y-1 ${wide ? "min-w-[220px]" : "min-w-[150px]"}`}>
-      <label className="block text-[11px] font-semibold text-gray-500 uppercase tracking-wide">{label}</label>
+      <label className="block text-[11px] font-semibold text-gray-500 capitalize tracking-wide">{label}</label>
       {children}
     </div>
   );
@@ -423,7 +424,7 @@ export function ReportFilterBar({
       {/* Inherited scope — set from the sidebar, not editable here, because the
           backend re-resolves it against the admin's rights anyway. */}
       <div className="flex flex-wrap items-center gap-2 border-b border-gray-100 px-4 py-2.5 bg-gray-50/70 rounded-t-2xl">
-        <span className="flex items-center gap-1.5 text-[11px] font-semibold text-gray-500 uppercase tracking-wide">
+        <span className="flex items-center gap-1.5 text-[11px] font-semibold text-gray-500 capitalize tracking-wide">
           <Filter className="h-3.5 w-3.5 text-indigo-600" /> Scope
         </span>
         <label className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 border border-indigo-100 pl-2.5 pr-1 py-0.5 text-xs font-semibold text-indigo-800">
@@ -664,7 +665,7 @@ function FilterRenderer({
           <select className={selectCls} value={filters.grade}
             onChange={(e) => set("grade", e.target.value)}>
             <option value="">All grades</option>
-            {grades.map((g) => <option key={g.grade_cd} value={g.grade_cd}>{g.descr || g.grade_cd}</option>)}
+            {grades.map((g) => <option key={g.grade_cd} value={g.grade_cd}>{nameCase(g.descr || g.grade_cd)}</option>)}
           </select>
         </Field>
       )}
@@ -674,7 +675,7 @@ function FilterRenderer({
           <select className={selectCls} value={filters.empStatus}
             onChange={(e) => set("empStatus", e.target.value)}>
             <option value="">All statuses</option>
-            {empStatuses.map((s) => <option key={s.emp_status} value={s.emp_status}>{s.descr}</option>)}
+            {empStatuses.map((s) => <option key={s.emp_status} value={s.emp_status}>{nameCase(s.descr ?? "")}</option>)}
           </select>
         </Field>
       )}

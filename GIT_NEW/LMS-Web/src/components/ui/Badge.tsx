@@ -1,5 +1,6 @@
 "use client";
 
+import { nameCase } from "@/lib/textCase";
 import { cn } from "@/lib/utils";
 import { getStatusColor } from "@/lib/utils";
 
@@ -17,7 +18,7 @@ export function Badge({ status, className }: BadgeProps) {
         className
       )}
     >
-      {status}
+      {nameCase(status?.replace(/_/g, " ") ?? "")}
     </span>
   );
 }

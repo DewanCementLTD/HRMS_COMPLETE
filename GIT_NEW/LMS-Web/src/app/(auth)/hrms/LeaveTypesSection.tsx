@@ -1,5 +1,6 @@
 "use client";
 
+import { nameCase } from "@/lib/textCase";
 import { useState } from "react";
 import { Plus, RefreshCw, Pencil, Trash2, X, Loader2, Check, Lock } from "lucide-react";
 
@@ -131,7 +132,7 @@ export function LeaveTypesSection({
               {["Code", "Description", "Entitlement", "Max Allowed", "Scope"].map((c) => (
                 <th
                   key={c}
-                  className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider"
+                  className="px-4 py-3 text-left text-xs font-semibold text-gray-500 capitalize tracking-wider"
                 >
                   {c}
                 </th>
@@ -224,7 +225,7 @@ export function LeaveTypesSection({
                           className={input}
                         />
                       ) : (
-                        t.leave_desc || "—"
+                        nameCase(t.leave_desc || "—")
                       )}
                     </td>
                     <td className={cell}>

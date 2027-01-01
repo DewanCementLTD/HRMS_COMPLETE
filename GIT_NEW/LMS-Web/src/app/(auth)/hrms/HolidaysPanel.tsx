@@ -184,7 +184,7 @@ export function HolidaysPanel({
   const table = (rows: Holiday[], muted = false) => (
     <div className="overflow-x-auto rounded-xl border border-gray-100">
       <table className="w-full text-sm">
-        <thead className="bg-gray-50 text-gray-500 text-xs uppercase">
+        <thead className="bg-gray-50 text-gray-500 text-xs capitalize">
           <tr>
             <th className="px-3 py-2 text-left">Date</th>
             <th className="px-3 py-2 text-left">Reason</th>
@@ -239,7 +239,7 @@ export function HolidaysPanel({
               {editingId ? "Edit holiday" : "Add a holiday"}
             </h3>
             <p className="text-xs text-gray-500 mt-0.5">
-              Marks the day(s) as <b>Holiday</b> for every employee of the ticked branches: no absence
+              Marks the days as <b>Holiday</b> for every employee of the ticked branches: no absence
               or late is counted and no leave is charged. Approved leave is left as it is. Other
               branches keep working as normal.
             </p>

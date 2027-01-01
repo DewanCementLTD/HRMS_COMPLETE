@@ -36,7 +36,7 @@ export default function HRAdminPage() {
   return (
     <div className="animate-fade-in">
       <PageHeader
-        title="HR administration"
+        title="HR Administration"
         subtitle="Search and manage employee records"
       />
 
@@ -89,12 +89,12 @@ export default function HRAdminPage() {
               <table className="w-full">
                 <thead>
                   <tr className="border-b border-gray-100 bg-gray-50/50">
-                    <th className="text-left text-xs font-medium text-gray-500 uppercase tracking-wider px-6 py-3">Employee</th>
-                    <th className="text-left text-xs font-medium text-gray-500 uppercase tracking-wider px-6 py-3">Code</th>
-                    <th className="text-left text-xs font-medium text-gray-500 uppercase tracking-wider px-6 py-3">Department</th>
-                    <th className="text-left text-xs font-medium text-gray-500 uppercase tracking-wider px-6 py-3">Designation</th>
-                    <th className="text-left text-xs font-medium text-gray-500 uppercase tracking-wider px-6 py-3">Mobile</th>
-                    <th className="text-left text-xs font-medium text-gray-500 uppercase tracking-wider px-6 py-3">Face</th>
+                    <th className="text-left text-xs font-medium text-gray-500 capitalize tracking-wider px-6 py-3">Employee</th>
+                    <th className="text-left text-xs font-medium text-gray-500 capitalize tracking-wider px-6 py-3">Code</th>
+                    <th className="text-left text-xs font-medium text-gray-500 capitalize tracking-wider px-6 py-3">Department</th>
+                    <th className="text-left text-xs font-medium text-gray-500 capitalize tracking-wider px-6 py-3">Designation</th>
+                    <th className="text-left text-xs font-medium text-gray-500 capitalize tracking-wider px-6 py-3">Mobile</th>
+                    <th className="text-left text-xs font-medium text-gray-500 capitalize tracking-wider px-6 py-3">Face</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-50">

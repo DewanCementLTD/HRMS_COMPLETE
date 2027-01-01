@@ -26,7 +26,7 @@ export type Category = "FULL" | "PRORATA" | "PROBATION" | "TE_MTO";
 export const GRADES: Grade[] = ["A+", "A", "B", "C", "D"];
 export const GRADE_POINTS: Record<Grade, number> = { "A+": 5, A: 4, B: 3, C: 2, D: 1 };
 export const GRADE_MEANING: Record<Grade, string> = {
-  "A+": "Outstanding", A: "Excellent Performance", B: "Good Performance", C: "Inconsistent", D: "Non-performer",
+  "A+": "Outstanding", A: "Excellent Performance", B: "Good Performance", C: "Inconsistent", D: "Non-Performer",
 };
 export const COMP_RATINGS: CompRating[] = ["HD", "D", "ND"];
 export const COMP_RATING_LABEL: Record<CompRating, string> = { HD: "Highly Demonstrated", D: "Demonstrated", ND: "Not Demonstrated" };

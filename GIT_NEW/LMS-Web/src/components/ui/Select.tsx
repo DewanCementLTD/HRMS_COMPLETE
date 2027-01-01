@@ -1,5 +1,6 @@
 "use client";
 
+import { nameCase } from "@/lib/textCase";
 import { cn } from "@/lib/utils";
 import { SelectHTMLAttributes, forwardRef } from "react";
 
@@ -30,7 +31,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
           <option value="">Select...</option>
           {options.map((opt) => (
             <option key={opt.value} value={opt.value}>
-              {opt.label}
+              {nameCase(opt.label)}
             </option>
           ))}
         </select>

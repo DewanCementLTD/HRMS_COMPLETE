@@ -74,7 +74,7 @@ function CompetencyCard({ h }: { h: Hr }) {
       {!data ? <Spinner /> : data.items.length === 0 ? <Empty>None yet — load the DCL competencies.</Empty> : (
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
-            <thead className="text-xs text-gray-500 uppercase"><tr><th className="text-left py-1">#</th><th className="text-left">Competency</th><th className="text-left">Definition</th><th className="text-left">Key behaviours</th><th className="text-right">Weight</th><th /></tr></thead>
+            <thead className="text-xs text-gray-500 capitalize"><tr><th className="text-left py-1">#</th><th className="text-left">Competency</th><th className="text-left">Definition</th><th className="text-left">Key behaviours</th><th className="text-right">Weight</th><th /></tr></thead>
             <tbody className="divide-y divide-gray-50">
               {data.items.map((m) => (
                 <tr key={m.id} className={m.is_active ? "" : "opacity-50"}>
@@ -157,8 +157,8 @@ function ScaleCard({ h }: { h: Hr }) {
       {!bands ? <Spinner /> : (
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
-            <thead className="text-xs text-gray-500 uppercase"><tr><th className="text-left py-1">Grade</th><th className="text-left">Meaning</th><th className="text-right">Total from</th><th className="text-right">to</th>
-              <th className="text-right">Bell curve %</th><th className="text-center" title="Gets a development plan automatically">Dev. plan</th></tr></thead>
+            <thead className="text-xs text-gray-500 capitalize"><tr><th className="text-left py-1">Grade</th><th className="text-left">Meaning</th><th className="text-right">Total from</th><th className="text-right">to</th>
+              <th className="text-right">Bell curve %</th><th className="text-center" title="Gets A Development Plan Automatically">Dev. plan</th></tr></thead>
             <tbody>
               {bands.map((b, i) => (
                 <tr key={i}>
@@ -225,7 +225,7 @@ function PromotionSetupCard({ h }: { h: Hr }) {
           </div>
           <p className="text-xs text-gray-500">Decision band on the overall weighted score (only when the eligibility gate is all &quot;Yes&quot;):</p>
           <table className="w-full text-sm">
-            <thead className="text-xs text-gray-500 uppercase"><tr><th className="text-left py-1">From score %</th><th className="text-left">Band label</th><th className="text-left">Outcome</th><th /></tr></thead>
+            <thead className="text-xs text-gray-500 capitalize"><tr><th className="text-left py-1">From score %</th><th className="text-left">Band label</th><th className="text-left">Outcome</th><th /></tr></thead>
             <tbody>
               {bands.map((b, i) => (
                 <tr key={i}>

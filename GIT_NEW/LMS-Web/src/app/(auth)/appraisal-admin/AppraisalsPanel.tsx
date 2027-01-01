@@ -134,7 +134,7 @@ export function AppraisalsPanel({ h, initialCycle }: { h: Hr; initialCycle: numb
 
   async function bulk() {
     const ids = sel.size ? [...sel].filter((id) => hrRows.some((r) => r.appraisal_id === id)) : hrRows.map((r) => r.appraisal_id);
-    if (!ids.length || !confirm(`Finalise ${ids.length} appraisal(s) at the HR stage without grade changes? Their ratings will be locked.`)) return;
+    if (!ids.length || !confirm(`Finalise ${ids.length} appraisals at the HR stage without grade changes? Their ratings will be locked.`)) return;
     try {
       const r = await apprHrApi.bulkApprove(h, Number(cycleId), ids);
       alert(`${r.approved} finalised`);
@@ -182,8 +182,8 @@ export function AppraisalsPanel({ h, initialCycle }: { h: Hr; initialCycle: numb
           </div>
         </div>
         <div className="w-full flex items-center gap-3 text-xs text-gray-500">
-          {rows && <span>Showing {shown.length} of {rows.length} appraisal(s)</span>}
-          {activeFilters > 0 && <button type="button" className="text-indigo-600 hover:underline" onClick={() => setF(NO_FILTERS)}>Clear {activeFilters} filter(s)</button>}
+          {rows && <span>Showing {shown.length} of {rows.length} appraisals</span>}
+          {activeFilters > 0 && <button type="button" className="text-indigo-600 hover:underline" onClick={() => setF(NO_FILTERS)}>Clear {activeFilters} filters</button>}
           <div className="ml-auto flex gap-2">
             <Button size="sm" variant="secondary" disabled={!shown.length}
               onClick={() => downloadTableCsv(report(), `Appraisals_${cycle?.name ?? "report"}`)}>
@@ -202,7 +202,7 @@ export function AppraisalsPanel({ h, initialCycle }: { h: Hr; initialCycle: numb
       {!cycleId ? <Card><Empty>No appraisal cycle yet.</Empty></Card> : !rows ? <Spinner /> : shown.length === 0 ? <Card><Empty>No appraisals match.</Empty></Card> : (
         <Card><CardContent className="py-2 overflow-x-auto">
           <table className="w-full text-sm">
-            <thead className="text-xs text-gray-500 uppercase">
+            <thead className="text-xs text-gray-500 capitalize">
               <tr><th className="px-2 py-2" /><th className="text-left px-3 py-2">Employee</th><th className="text-left px-3 py-2">Stage</th>
                 <th className="text-left px-3 py-2">Line manager</th><th className="text-right px-3 py-2">Self</th><th className="text-right px-3 py-2">Total &quot;A&quot;</th>
                 <th className="text-center px-3 py-2">HOD grade</th><th className="text-center px-3 py-2">Final</th><th className="text-left px-3 py-2">Promotion</th></tr>
@@ -404,7 +404,7 @@ function ReturnToModal({ a, onClose, onSave }: { a: Appraisal; onClose: () => vo
     }
   }
   return (
-    <Modal size="sm" title="Return to an earlier stage" subtitle={`${a.emp_name} — now at: ${STAGE_LABEL[a.stage] ?? a.stage}`} onClose={onClose}
+    <Modal size="sm" title="Return To An Earlier Stage" subtitle={`${a.emp_name} — now at: ${STAGE_LABEL[a.stage] ?? a.stage}`} onClose={onClose}
       footer={<div className="flex justify-end gap-2"><Button variant="secondary" onClick={onClose}>Cancel</Button>
         <Button onClick={save} loading={saving} disabled={!stage || !remarks.trim()}><Undo2 className="h-4 w-4 mr-1" />Return</Button></div>}>
       <div className="space-y-3">
@@ -440,7 +440,7 @@ function AdjustModal({ a, onClose, onSave }: { a: Appraisal; onClose: () => void
     }
   }
   return (
-    <Modal size="sm" title="Normalise grade" subtitle={`Total "A" ${scoreText(a.calc_score)} · HOD grade ${a.hod_grade ?? "—"}`} onClose={onClose}
+    <Modal size="sm" title="Normalise Grade" subtitle={`Total "A" ${scoreText(a.calc_score)} · HOD grade ${a.hod_grade ?? "—"}`} onClose={onClose}
       footer={<div className="flex justify-end gap-2">
         {a.hr_adj_grade && <Button variant="secondary" onClick={() => save(true)} disabled={saving}>Use the HOD grade</Button>}
         <Button onClick={() => save(false)} loading={saving} disabled={!grade || !reason.trim()}>Save</Button></div>}>
@@ -485,7 +485,7 @@ function ReassignModal({ h, a, onClose, onSaved }: { h: Hr; a: Appraisal; onClos
     { k: "hod2", label: "HOD 2", now: a.has_hod2 ? a.hod2_name ?? "set" : null },
   ];
   return (
-    <Modal title="Change approvers" subtitle="Use when a reviewer has left or the reporting line changed" onClose={onClose}
+    <Modal title="Change Approvers" subtitle="Use when a reviewer has left or the reporting line changed" onClose={onClose}
       footer={<div className="flex justify-end gap-2"><Button variant="secondary" onClick={onClose}>Cancel</Button><Button onClick={save} loading={saving}>Save</Button></div>}>
       <div className="space-y-4">
         <ErrorBox error={err} />

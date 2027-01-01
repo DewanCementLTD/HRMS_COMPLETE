@@ -54,7 +54,7 @@ export default function TrainingAdminPage() {
 
   return (
     <div className="animate-fade-in">
-      <PageHeader title="Training & development" subtitle={`Training management for ${user.selected_company?.name ?? "the selected company"}`} />
+      <PageHeader title="Training & Development" subtitle={`Training management for ${user.selected_company?.name ?? "the selected company"}`} />
       <Tabs<Tab> value={tab} onChange={setTab} desc={DESC[tab]} tabs={[
         { id: "dashboard", label: "Dashboard", icon: LayoutGrid },
         { id: "requests", label: "Requests", icon: Inbox },

@@ -55,7 +55,7 @@ export function RequestsPanel({ h, onOpenSession }: { h: Hr; onOpenSession: (id:
               {FILTERS.map((f) => <option key={f.value} value={f.value}>{f.label}</option>)}
             </select>
           </div>
-          <p className="text-sm text-slate-500">{items.length} request(s)</p>
+          <p className="text-sm text-slate-500">{items.length} requests</p>
           <Button variant="secondary" size="sm" className="ml-auto" onClick={load} disabled={loading}>
             <RefreshCw className={`h-4 w-4 mr-1 ${loading ? "animate-spin" : ""}`} />Refresh</Button>
         </div>
@@ -191,7 +191,7 @@ function DecisionModal({ h, r, decision, onClose }: { h: Hr; r: TrainingRequest;
                     <label key={s.session_id} className={`flex items-center gap-2 text-sm py-1 ${s.seats_left <= 0 ? "opacity-50" : ""}`}>
                       <input type="radio" name="ses" disabled={s.seats_left <= 0} checked={sessionId === String(s.session_id)} onChange={() => setSessionId(String(s.session_id))} />
                       <span><b>{s.session_code}</b> · {s.start_date}{s.end_date !== s.start_date ? ` → ${s.end_date}` : ""} · {s.trainer_name || "no trainer"} · {s.mode === "ONLINE" ? "Online" : s.venue || "Physical"}
-                        <span className="text-gray-400"> · {s.seats_left} seat(s) left</span></span>
+                        <span className="text-gray-400"> · {s.seats_left} seats left</span></span>
                     </label>
                   ))}
                 </div>

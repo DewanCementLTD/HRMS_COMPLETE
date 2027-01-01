@@ -22,7 +22,7 @@ export default function MyTrainingPage() {
 
   return (
     <div className="animate-fade-in">
-      <PageHeader title="My training" subtitle="Request training, follow approvals, take tests and download certificates" />
+      <PageHeader title="My Training" subtitle="Request training, follow approvals, take tests and download certificates" />
       {!token ? <Card><SignInAgain /></Card> : (
         <>
           <Tabs<Tab> value={tab} onChange={setTab} tabs={[

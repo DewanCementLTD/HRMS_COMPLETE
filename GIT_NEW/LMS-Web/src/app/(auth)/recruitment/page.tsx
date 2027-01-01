@@ -316,7 +316,7 @@ export default function RecruitmentPage() {
                           {d ? (
                             <div className="bg-indigo-50 rounded-xl px-2.5 py-2 text-center shrink-0 min-w-[42px]">
                               <p className="text-base font-extrabold text-indigo-700 leading-none">{d.getDate()}</p>
-                              <p className="text-[9px] text-indigo-400 font-semibold">{d.toLocaleDateString("en-US", { weekday: "short" }).toUpperCase()}</p>
+                              <p className="text-[9px] text-indigo-400 font-semibold">{d.toLocaleDateString("en-US", { weekday: "short" })}</p>
                             </div>
                           ) : (
                             <div className="bg-gray-100 rounded-xl px-2.5 py-2 shrink-0 min-w-[42px]">

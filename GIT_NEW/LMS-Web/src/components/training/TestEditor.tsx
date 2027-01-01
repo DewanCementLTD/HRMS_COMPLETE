@@ -114,14 +114,14 @@ function TestEditor({ api, courseId, kind, test, coursePass, onChanged }: {
         <div className="md:col-span-5 flex flex-wrap gap-6 text-sm">
           <label className="inline-flex items-center gap-2"><input type="checkbox" checked={shuffle} onChange={(e) => setShuffle(e.target.checked)} />Shuffle question order</label>
           <label className="inline-flex items-center gap-2"><input type="checkbox" checked={active} onChange={(e) => setActive(e.target.checked)} />Active</label>
-          {test && <span className="text-gray-500">{test.attempts} attempt(s) so far · total marks {test.total_marks}</span>}
+          {test && <span className="text-gray-500">{test.attempts} attempts so far · total marks {test.total_marks}</span>}
         </div>
       </div>
 
       {!test ? <Empty>Create the test first, then add questions.</Empty> : (
         <>
           <div className="flex items-center">
-            <p className="text-sm text-gray-500">{test.questions.length} question(s)</p>
+            <p className="text-sm text-gray-500">{test.questions.length} questions</p>
             <Button size="sm" className="ml-auto" onClick={() => setQ({ f: toQForm() })}><Plus className="h-4 w-4 mr-1" />Add question</Button>
           </div>
           {test.questions.length === 0 ? <Empty>No questions yet.</Empty> : (
@@ -130,7 +130,7 @@ function TestEditor({ api, courseId, kind, test, coursePass, onChanged }: {
                 <li key={qq.question_id} className={`rounded-xl border border-gray-100 p-3 ${qq.is_active ? "" : "opacity-50"}`}>
                   <div className="flex gap-2">
                     <p className="flex-1 font-medium text-gray-900"><span className="text-gray-400 mr-1">{i + 1}.</span>{qq.question_text}
-                      <span className="ml-2 text-xs text-gray-400">{qq.marks} mark(s){!qq.is_active && " · inactive"}</span></p>
+                      <span className="ml-2 text-xs text-gray-400">{qq.marks} marks{!qq.is_active && " · inactive"}</span></p>
                     <button title="Edit" onClick={() => setQ({ id: qq.question_id, f: toQForm(qq) })} className="p-1 rounded text-gray-600 hover:bg-gray-100"><Pencil className="h-4 w-4" /></button>
                     <button title="Delete" onClick={() => removeQuestion(qq)} className="p-1 rounded text-red-500 hover:bg-red-50"><Trash2 className="h-4 w-4" /></button>
                   </div>

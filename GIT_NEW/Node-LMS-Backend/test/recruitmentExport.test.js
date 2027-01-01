@@ -141,14 +141,14 @@ test('the ZIP: ranking order, unique names without ids, missing files noted, no 
   api.candidates.forEach((c, i) => assert.ok(lines[i + 1].startsWith(`${i + 1},${String(i + 1).padStart(3, '0')}_`) && lines[i + 1].includes(c.app_date)));
 
   assert.ok(csv.startsWith('\uFEFFRank,Folder,'));
-  assert.match(lines[0], /Father's \/ Husband's name/);
-  assert.match(lines[1], /'=cmd\|calc/);
+  assert.match(lines[0], /Father's \/ Husband's Name/);
+  assert.match(lines[1], /'=Cmd\|Calc/);
   assert.match(lines[1], /'\+92 300 1234567/);
   assert.match(lines[1], /"BE \| NED, Karachi; MBA \| 2020"/);
-  assert.match(lines[1], /"Call, ""soon"""/);
-  assert.match(lines[1], /Line one line two/);
-  assert.match(lines[2], /CV file missing or unreadable; No form on record$/);
-  assert.match(lines[3], /Not evaluated/);
+  assert.match(lines[1], /"Call, ""Soon"""/);
+  assert.match(lines[1], /Line One Line Two/);
+  assert.match(lines[2], /CV File Missing Or Unreadable; No Form On Record$/);
+  assert.match(lines[3], /Not Evaluated/);
   assert.match(lines[3], /کراچی/);
   assert.doesNotMatch(csv, /9000\d|7000\d|secret-model|2026-12-31|father_name/);
 });

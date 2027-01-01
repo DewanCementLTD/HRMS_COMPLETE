@@ -1,5 +1,6 @@
 "use client";
 
+import { nameCase } from "@/lib/textCase";
 import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { Printer, X } from "lucide-react";
@@ -113,17 +114,17 @@ export function Payslip({ data, onClose }: { data: PayslipData; onClose: () => v
               </thead>
               <tbody className="divide-y divide-gray-100">
                 {type1.map((e, i) => (
-                  <tr key={`t1-${i}`}><td className="px-2 py-[3px]">{e.desc}</td><Cell v={e.this} /><Cell v={e.fiscal} /><Cell v={e.cal} /></tr>
+                  <tr key={`t1-${i}`}><td className="px-2 py-[3px]">{nameCase(e.desc ?? "")}</td><Cell v={e.this} /><Cell v={e.fiscal} /><Cell v={e.cal} /></tr>
                 ))}
                 <tr className={SUB}><td className="px-2 py-[3px]">Actual gross :-</td><Cell v={actualGross.this} bold /><Cell v={actualGross.fiscal} bold /><Cell v={actualGross.cal} bold /></tr>
                 {adjustments.map((e, i) => (
-                  <tr key={`adj-${i}`}><td className="px-2 py-[3px]">{e.desc}</td><Cell v={e.this} /><Cell v={e.fiscal} /><Cell v={e.cal} /></tr>
+                  <tr key={`adj-${i}`}><td className="px-2 py-[3px]">{nameCase(e.desc ?? "")}</td><Cell v={e.this} /><Cell v={e.fiscal} /><Cell v={e.cal} /></tr>
                 ))}
                 {adjustments.length > 0 && (
                   <tr className={SUB}><td className="px-2 py-[3px]">Days adjustment :-</td><Cell v={daysAdj.this} bold /><Cell v={daysAdj.fiscal} bold /><Cell v={daysAdj.cal} bold /></tr>
                 )}
                 {leave.map((e, i) => (
-                  <tr key={`lv-${i}`}><td className="px-2 py-[3px]">{e.desc}</td><Cell v={e.this} /><Cell v={e.fiscal} /><Cell v={e.cal} /></tr>
+                  <tr key={`lv-${i}`}><td className="px-2 py-[3px]">{nameCase(e.desc ?? "")}</td><Cell v={e.this} /><Cell v={e.fiscal} /><Cell v={e.cal} /></tr>
                 ))}
                 {leave.length > 0 && (
                   <tr className={SUB}><td className="px-2 py-[3px]">Leave without pay :-</td><Cell v={leaveSum.this} bold /><Cell v={leaveSum.fiscal} bold /><Cell v={leaveSum.cal} bold /></tr>
@@ -148,7 +149,7 @@ export function Payslip({ data, onClose }: { data: PayslipData; onClose: () => v
                   {data.deductions.length === 0 ? (
                     <tr><td colSpan={4} className="px-2 py-2 text-center text-gray-400">No deductions</td></tr>
                   ) : data.deductions.map((d, i) => (
-                    <tr key={`d-${i}`}><td className="px-2 py-[3px]">{d.desc}</td><Cell v={d.this} /><Cell v={d.fiscal} /><Cell v={d.cal} /></tr>
+                    <tr key={`d-${i}`}><td className="px-2 py-[3px]">{nameCase(d.desc ?? "")}</td><Cell v={d.this} /><Cell v={d.fiscal} /><Cell v={d.cal} /></tr>
                   ))}
                   <tr className={SUB}><td className="px-2 py-[3px]">Total deductions</td><Cell v={ded.deduction_this} bold /><Cell v={ded.deduction_fiscal} bold /><Cell v={ded.deduction_cal} bold /></tr>
                 </tbody>
@@ -184,7 +185,7 @@ export function Payslip({ data, onClose }: { data: PayslipData; onClose: () => v
           <p className="text-[10px] text-gray-400 mt-1">
             Powered by{" "}
             <a href="https://hrms.sysnovix.com" target="_blank" rel="noreferrer"
-              className="font-semibold text-indigo-600 hover:underline">HRMS.sysnovix.com</a>
+              className="normal-case font-semibold text-indigo-600 hover:underline">hrms.sysnovix.com</a>
           </p>
         </div>
       </div>

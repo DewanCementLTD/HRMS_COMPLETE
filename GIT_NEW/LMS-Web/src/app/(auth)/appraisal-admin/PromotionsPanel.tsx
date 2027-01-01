@@ -53,7 +53,7 @@ export function PromotionsPanel({ h }: { h: Hr }) {
       {!rows ? <Spinner /> : rows.length === 0 ? <Card><Empty>No promotion evaluations.</Empty></Card> : (
         <Card><CardContent className="py-2 overflow-x-auto">
           <table className="w-full text-sm">
-            <thead className="text-xs text-gray-500 uppercase"><tr>
+            <thead className="text-xs text-gray-500 capitalize"><tr>
               <th className="text-left px-3 py-2">Employee</th><th className="text-left px-3 py-2">Promotion</th><th className="text-center px-3 py-2">Grade</th>
               <th className="text-left px-3 py-2">Status</th><th className="text-left px-3 py-2">Eligibility</th><th className="text-right px-3 py-2">Competency</th>
               <th className="text-right px-3 py-2">Performance</th><th className="text-right px-3 py-2">Overall</th><th className="text-left px-3 py-2">Decision band</th></tr></thead>

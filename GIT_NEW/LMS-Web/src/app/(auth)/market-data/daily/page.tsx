@@ -55,7 +55,7 @@ function DailyReportScreen() {
   return (
     <div>
       <PageHeader
-        title="Daily market visit report"
+        title="Daily Market Visit Report"
         subtitle="Every submission of the day, retailers listed together per employee"
         actions={<MdExport screen="MD_DAILY_RPT" build={build} />}
       />
@@ -90,7 +90,7 @@ function EmployeeSheet({ co, e, date }: { co: DailyCompany; e: DailyEmployee; da
         <span><b>Visiting person:</b> {e.name ?? e.empcode} ({e.empcode})</span>
         <span><b>Visiting market:</b> {marketsOf(e)}</span>
         <span><b>Date:</b> {date}</span>
-        <span className="text-slate-500">{e.submissions} submission(s){co.unit ? ` · Qty in ${co.unit}` : ""}</span>
+        <span className="text-slate-500">{e.submissions} submissions{co.unit ? ` · Qty in ${co.unit}` : ""}</span>
       </div>
       <table className="min-w-full border-collapse">
         <thead>

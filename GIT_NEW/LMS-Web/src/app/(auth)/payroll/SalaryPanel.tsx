@@ -168,7 +168,7 @@ export function SalaryPanel({ adminCardNo, onViewPayRegister }: { adminCardNo: s
           beyond the request. */}
       {finalOpen && (
         <Modal
-          title="Run final payroll"
+          title="Run Final Payroll"
           subtitle={`${selected?.label ?? "This period"} — posting is permanent`}
           size="sm"
           onClose={() => { if (!finalizing) { setFinalOpen(false); setFinalPassword(""); setFinalError(null); } }}
@@ -345,7 +345,7 @@ export function SalaryPanel({ adminCardNo, onViewPayRegister }: { adminCardNo: s
           ) : (
             <div className="overflow-x-auto rounded-xl border border-gray-100">
               <table className="w-full text-sm">
-                <thead className="bg-gray-50 text-gray-500 text-xs uppercase">
+                <thead className="bg-gray-50 text-gray-500 text-xs capitalize">
                   <tr>
                     <th className="px-3 py-2 text-left">Name</th><th className="px-3 py-2 text-left">Code</th>
                     <th className="px-3 py-2 text-left">Department</th>{/* code = empcode */}<th className="px-3 py-2 text-right">Actual gross</th>

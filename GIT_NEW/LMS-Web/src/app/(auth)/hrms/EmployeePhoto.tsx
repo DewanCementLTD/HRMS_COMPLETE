@@ -31,7 +31,7 @@ export function EmployeePhoto({ empcode, adminCardNo }: { empcode: string; admin
 
   const url = employeePhotoUrl(empcode, adminCardNo, bust);
   return (
-    <CollapsibleCard className="mb-6" title="Profile photo" icon={<Camera className="h-5 w-5 text-indigo-500" />}>
+    <CollapsibleCard className="mb-6" title="Profile Photo" icon={<Camera className="h-5 w-5 text-indigo-500" />}>
       <CardContent>
         <div className="flex items-center gap-5">
           <div className="h-28 w-28 rounded-xl overflow-hidden border border-gray-200 bg-gray-50 flex items-center justify-center shrink-0">

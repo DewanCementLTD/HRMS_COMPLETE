@@ -1,5 +1,6 @@
 "use client";
 
+import { initCap } from "@/lib/textCase";
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { Card, CardContent, CardHeader } from "@/components/ui/Card";
@@ -371,7 +372,7 @@ function AiRankingTab({
       const r = await reEvaluateMissing(adminCardNo, jobId, scope);
       setNotice(
         r.status === "started"
-          ? `AI started on ${r.missing} application(s). Scores appear as each one finishes; refresh the list in a few minutes.`
+          ? `AI started on ${r.missing} applications. Scores appear as each one finishes; refresh the list in a few minutes.`
           : r.status === "running"
             ? "AI is already running for this job. Refresh the list in a few minutes."
             : "Every application already has a score."
@@ -499,7 +500,7 @@ function AiRankingTab({
           <button
             onClick={rerunAi}
             disabled={rerunning}
-            title="Run the AI again on applicants whose score is pending"
+            title="Run The AI Again On Applicants Whose Score Is Pending"
             className="ml-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-indigo-300 text-sm font-medium text-indigo-700 hover:bg-indigo-50 disabled:opacity-50"
           >
             {rerunning ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
@@ -808,9 +809,13 @@ function JobsTab({ adminCardNo, scope }: { adminCardNo: string; scope?: { compc?
     setShowForm(true);
   }
 
-  function openEdit(j: Job) {
-    setEditJob(j);
-    setShowForm(true);
+  // The list shows names in display case; the form must hold what is stored.
+  async function openEdit(j: Job) {
+    try {
+      const stored = (await listJobs(adminCardNo, undefined, scope, true)).items.find((x) => x.job_id === j.job_id);
+      setEditJob(stored ?? j);
+      setShowForm(true);
+    } catch (e) { setError(e instanceof Error ? e.message : "Failed to open the job"); }
   }
 
   if (showForm) {
@@ -855,7 +860,7 @@ function JobsTab({ adminCardNo, scope }: { adminCardNo: string; scope?: { compc?
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-gray-100 text-left text-xs text-gray-500 uppercase tracking-wide">
+                  <tr className="border-b border-gray-100 text-left text-xs text-gray-500 capitalize tracking-wide">
                     <th className="pb-3 pr-4">ID</th>
                     <th className="pb-3 pr-4">Title</th>
                     <th className="pb-3 pr-4">Department</th>
@@ -863,7 +868,7 @@ function JobsTab({ adminCardNo, scope }: { adminCardNo: string; scope?: { compc?
                     <th className="pb-3 pr-4 text-center">Filled</th>
                     <th className="pb-3 pr-4 text-center">Remaining</th>
                     <th className="pb-3 pr-4">Status</th>
-                    <th className="pb-3 pr-4" title="Shown on the public careers portal while open">On careers portal</th>
+                    <th className="pb-3 pr-4" title="Shown On The Public Careers Portal While Open">On careers portal</th>
                     <th className="pb-3">Actions</th>
                   </tr>
                 </thead>
@@ -1286,7 +1291,7 @@ function CandidatesTab({
                 )}
                 {detail.email && (
                   <div className="flex items-center gap-2 text-gray-600">
-                    <Mail className="h-4 w-4 text-gray-400" />{detail.email}
+                    <Mail className="h-4 w-4 text-gray-400" /><span className="normal-case">{detail.email}</span>
                   </div>
                 )}
                 {detail.mobile && (
@@ -1313,7 +1318,7 @@ function CandidatesTab({
                 {detail.cv_file_name ? (
                   <div className="flex items-center gap-2 mb-3 text-sm text-gray-700">
                     <FileText className="h-4 w-4 text-indigo-500 shrink-0" />
-                    <span className="truncate">{detail.cv_file_name}</span>
+                    <span className="truncate normal-case">{detail.cv_file_name}</span>
                   </div>
                 ) : (
                   <p className="text-sm text-gray-400 mb-3">No CV uploaded yet.</p>
@@ -1418,7 +1423,7 @@ function CandidatesTab({
                 ) : (
                   <table className="w-full text-sm mb-4">
                     <thead>
-                      <tr className="border-b border-gray-100 text-left text-xs text-gray-500 uppercase tracking-wide">
+                      <tr className="border-b border-gray-100 text-left text-xs text-gray-500 capitalize tracking-wide">
                         <th className="pb-2 pr-4">Job</th>
                         <th className="pb-2 pr-4">AI score</th>
                         <th className="pb-2 pr-4">Date</th>
@@ -1542,7 +1547,7 @@ function CandidatesTab({
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-gray-100 text-left text-xs text-gray-500 uppercase tracking-wide">
+                  <tr className="border-b border-gray-100 text-left text-xs text-gray-500 capitalize tracking-wide">
                     <th className="pb-3 pr-4">Candidate</th>
                     <th className="pb-3 pr-4">Contact</th>
                     <th className="pb-3 pr-4">Location</th>
@@ -1565,7 +1570,7 @@ function CandidatesTab({
                       </td>
                       <td className="py-3 pr-4 text-gray-600">
                         <div>{c.mobile || "—"}</div>
-                        {c.email && <div className="text-xs text-gray-400">{c.email}</div>}
+                        {c.email && <div className="text-xs text-gray-400 normal-case">{c.email}</div>}
                       </td>
                       <td className="py-3 pr-4 text-gray-600">{c.location || "—"}</td>
                       <td className="py-3 pr-4 text-gray-600">{c.preferred_job_title || "—"}</td>
@@ -2030,7 +2035,7 @@ function ApplicationsTab({ adminCardNo, scope, onOpenCandidate }: {
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-gray-100 text-left text-xs text-gray-500 uppercase tracking-wide">
+                  <tr className="border-b border-gray-100 text-left text-xs text-gray-500 capitalize tracking-wide">
                     <th className="pb-3 pr-4">Candidate</th>
                     <th className="pb-3 pr-4">Contact</th>
                     <th className="pb-3 pr-4">Applied for</th>
@@ -2047,14 +2052,14 @@ function ApplicationsTab({ adminCardNo, scope, onOpenCandidate }: {
                         {a.candidate_id && onOpenCandidate ? (
                           <button onClick={() => onOpenCandidate(a.candidate_id!)}
                             className="hover:text-indigo-700 text-left font-medium"
-                            title="Open talent pool profile">
+                            title="Open Talent Pool Profile">
                             {a.candidate_name}
                           </button>
                         ) : a.candidate_name}
                       </td>
                       <td className="py-3 pr-4 text-gray-600">
                         <div>{a.mobile || "—"}</div>
-                        {a.email && <div className="text-xs text-gray-400">{a.email}</div>}
+                        {a.email && <div className="text-xs text-gray-400 normal-case">{a.email}</div>}
                       </td>
                       <td className="py-3 pr-4 text-gray-700">{a.job_title}</td>
                       <td className="py-3 pr-4 text-gray-600">{a.app_date || "—"}</td>
@@ -2063,7 +2068,7 @@ function ApplicationsTab({ adminCardNo, scope, onOpenCandidate }: {
                       <td className="py-3">
                         <div className="flex gap-2">
                           {a.has_portal_form && (
-                            <button onClick={() => setFormApp(a)} title="Pre-employment form (careers portal)" className="text-indigo-600 hover:text-indigo-800">
+                            <button onClick={() => setFormApp(a)} title="Pre-Employment Form (Careers Portal)" className="text-indigo-600 hover:text-indigo-800">
                               <FileText className="h-4 w-4" />
                             </button>
                           )}
@@ -2078,7 +2083,7 @@ function ApplicationsTab({ adminCardNo, scope, onOpenCandidate }: {
                             </button>
                           )}
                           {a.status !== "PENDING" && (
-                            <button onClick={() => updateStatus(a.app_id, "PENDING")} title="Reset to pending" className="text-gray-400 hover:text-gray-600">
+                            <button onClick={() => updateStatus(a.app_id, "PENDING")} title="Reset To Pending" className="text-gray-400 hover:text-gray-600">
                               <Clock className="h-4 w-4" />
                             </button>
                           )}
@@ -2184,7 +2189,7 @@ function NotificationDialog({
 
   return (
     <Modal
-      title="Send notifications"
+      title="Send Notifications"
       subtitle={`${ctx.eventType} — ${ctx.title}`}
       size="xl"
       onClose={() => onClose(false)}
@@ -2210,8 +2215,8 @@ function NotificationDialog({
                   return (
                     <label
                       key={k.key}
-                      title={!available ? `No active ${ctx.eventType} template for this type`
-                        : needsInterviewers ? "No interviewers on this application yet" : undefined}
+                      title={initCap((!available ? `No active ${ctx.eventType} template for this type`
+                        : needsInterviewers ? "No interviewers on this application yet" : undefined) ?? "")}
                       className={`flex items-center gap-2 border rounded-lg px-3 py-2 text-sm ${
                         disabled ? "border-gray-100 text-gray-300 cursor-not-allowed"
                           : "border-gray-200 text-gray-800 cursor-pointer hover:border-indigo-300"
@@ -2458,7 +2463,7 @@ function PanelPoolModal({
 
   return (
     <Modal
-      title="Interview panel pool"
+      title="Interview Panel Pool"
       subtitle={allBranchView
         ? "All Branches view — adding or removing an employee applies to every branch of the company (branches created later are not included automatically)."
         : "Only pool members can be assigned to interviews for this company/branch."}
@@ -2528,7 +2533,7 @@ function PanelPoolModal({
                           onClick={() => removeMember(code)}
                           disabled={removing === code}
                           className="text-red-500 hover:text-red-700 text-xs font-medium disabled:opacity-50"
-                          title={allBranchView ? "Remove from every branch of the company" : "Remove from this branch"}
+                          title={initCap(allBranchView ? "Remove from every branch of the company" : "Remove from this branch")}
                         >
                           {removing === code ? "Removing…" : "Remove"}
                         </button>
@@ -2809,7 +2814,7 @@ function InterviewsTab({ adminCardNo, scope }: { adminCardNo: string; scope?: { 
         <Button variant="secondary" onClick={() => setShowPoolModal(true)}>
           <Users className="h-4 w-4 mr-1.5" />Panel pool{poolCount ? ` (${poolCount})` : ""}
         </Button>
-        <span title={poolCount === 0 ? "Set up the interview panel pool for this company/branch first" : undefined}>
+        <span title={initCap((poolCount === 0 ? "Set up the interview panel pool for this company/branch first" : undefined) ?? "")}>
           <Button onClick={() => setShowForm(true)} disabled={poolCount === 0}>
             <Plus className="h-4 w-4 mr-1.5" />Schedule interview
           </Button>
@@ -2852,7 +2857,7 @@ function InterviewsTab({ adminCardNo, scope }: { adminCardNo: string; scope?: { 
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-gray-100 text-left text-xs text-gray-500 uppercase tracking-wide">
+                  <tr className="border-b border-gray-100 text-left text-xs text-gray-500 capitalize tracking-wide">
                     <th className="pb-3 pr-4">Candidate</th>
                     <th className="pb-3 pr-4">Job</th>
                     <th className="pb-3 pr-4">Date</th>
@@ -3135,7 +3140,7 @@ function OffersTab({ adminCardNo, scope }: { adminCardNo: string; scope?: { comp
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-gray-100 text-left text-xs text-gray-500 uppercase tracking-wide">
+                  <tr className="border-b border-gray-100 text-left text-xs text-gray-500 capitalize tracking-wide">
                     <th className="pb-3 pr-4">Candidate</th>
                     <th className="pb-3 pr-4">Job</th>
                     <th className="pb-3 pr-4">Offer date</th>

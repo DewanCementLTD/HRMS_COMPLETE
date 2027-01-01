@@ -50,7 +50,7 @@ export default function AppraisalAdminPage() {
 
   return (
     <div className="animate-fade-in">
-      <PageHeader title="Performance appraisal" subtitle={`Appraisal & promotion evaluation for ${user.selected_company?.name ?? "the selected company"}`} />
+      <PageHeader title="Performance Appraisal" subtitle={`Appraisal & promotion evaluation for ${user.selected_company?.name ?? "the selected company"}`} />
       <Tabs<Tab> value={tab} onChange={setTab} desc={DESC[tab]} tabs={[
         { id: "dashboard", label: "Dashboard", icon: LayoutGrid },
         { id: "cycles", label: "Cycles", icon: CalendarRange },

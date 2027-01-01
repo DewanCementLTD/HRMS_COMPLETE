@@ -1,5 +1,6 @@
 "use client";
 
+import { initCap } from "@/lib/textCase";
 import { cn } from "@/lib/utils";
 import { ButtonHTMLAttributes, ReactNode } from "react";
 
@@ -17,6 +18,7 @@ export function Button({
   loading,
   className,
   disabled,
+  title,
   ...props
 }: ButtonProps) {
   const variants = {
@@ -41,6 +43,7 @@ export function Button({
         className
       )}
       disabled={disabled || loading}
+      title={title && initCap(title)}
       {...props}
     >
       {loading && (

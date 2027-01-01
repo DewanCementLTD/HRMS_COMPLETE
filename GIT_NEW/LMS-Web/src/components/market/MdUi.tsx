@@ -52,7 +52,7 @@ export function useFilterLists(allCompanies = false) {
 
 type FilterKey = "compc" | "date" | "range" | "empcode" | "market_id" | "retailer_id" | "brand_id" | "period";
 
-/** Company, date(s), employee, market, retailer and brand pickers. Lists narrow to the chosen company / market. */
+/** Company, dates, employee, market, retailer and brand pickers. Lists narrow to the chosen company / market. */
 export function MdFilterBar({
   value, onChange, lists, show,
 }: {
@@ -195,9 +195,9 @@ export function MdFlags({ noGps, mocked, late }: { noGps?: boolean; mocked?: boo
   const tag = "inline-block text-[10px] font-semibold px-1.5 py-0.5 rounded mr-1";
   return (
     <>
-      {noGps && <span className={`${tag} bg-slate-200 text-slate-700`} title="No GPS position was sent">No GPS</span>}
-      {mocked && <span className={`${tag} bg-red-100 text-red-700`} title="The phone reported a mock (fake) location">Mock location</span>}
-      {late && <span className={`${tag} bg-amber-100 text-amber-800`} title="Received after its visit date">Late sync</span>}
+      {noGps && <span className={`${tag} bg-slate-200 text-slate-700`} title="No GPS Position Was Sent">No GPS</span>}
+      {mocked && <span className={`${tag} bg-red-100 text-red-700`} title="The Phone Reported A Mock (Fake) Location">Mock location</span>}
+      {late && <span className={`${tag} bg-amber-100 text-amber-800`} title="Received After Its Visit Date">Late sync</span>}
     </>
   );
 }

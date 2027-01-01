@@ -1,5 +1,6 @@
 "use client";
 
+import { nameCase } from "@/lib/textCase";
 import { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import {
   Plus, Check, Loader2, RefreshCw, Settings, Pencil, X, Trash2, Upload,
@@ -254,7 +255,7 @@ function MasterTable({
               {columns.map((c) => (
                 <th
                   key={c}
-                  className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider"
+                  className="px-4 py-3 text-left text-xs font-semibold text-gray-500 capitalize tracking-wider"
                 >
                   {c}
                 </th>
@@ -326,7 +327,7 @@ function MasterTable({
                           />
                         )
                       ) : (
-                        cell ?? "—"
+                        typeof cell === "string" && editCols.includes(j) ? nameCase(cell) : cell ?? "—"
                       )}
                     </td>
                   ))}
@@ -449,7 +450,7 @@ function LocationsTable({
           <thead className="bg-gray-50">
             <tr>
               {["Description", "Short Name", "Region", "City", "Employees", ""].map((c, i) => (
-                <th key={i} className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">{c}</th>
+                <th key={i} className="px-4 py-3 text-left text-xs font-semibold text-gray-500 capitalize tracking-wider">{c}</th>
               ))}
             </tr>
           </thead>
@@ -509,9 +510,9 @@ function LocationsTable({
                 </tr>
               ) : (
                 <tr key={loc.lcode} className="hover:bg-gray-50 transition-colors">
-                  <td className="px-4 py-2.5 text-sm text-gray-700">{loc.descr || "—"}</td>
-                  <td className="px-4 py-2.5 text-sm text-gray-500">{loc.sname || "—"}</td>
-                  <td className="px-4 py-2.5 text-sm text-gray-500">{loc.regioncode || "—"}</td>
+                  <td className="px-4 py-2.5 text-sm text-gray-700">{nameCase(loc.descr || "—")}</td>
+                  <td className="px-4 py-2.5 text-sm text-gray-500">{nameCase(loc.sname || "—")}</td>
+                  <td className="px-4 py-2.5 text-sm text-gray-500">{nameCase(loc.regioncode || "—")}</td>
                   <td className="px-4 py-2.5 text-sm text-gray-500">{loc.city || "—"}</td>
                   <td className="px-4 py-2.5 text-sm text-gray-500">{loc.emp_count ?? "—"}</td>
                   <td className="px-4 py-2.5">
@@ -572,7 +573,7 @@ function CompanyLogoTab({ adminCardNo, compc, companyName }: { adminCardNo: stri
       <p className="text-sm text-gray-500">
         Upload the logo for <span className="font-semibold text-gray-800">{companyName || `Company ${compc}`}</span>.
         It appears on employee ID cards and payslips. Saved as
-        <span className="font-mono text-gray-700"> {(companyName || "company").replace(/\s+/g, "_")}_logo</span>.
+        <span className="font-mono normal-case text-gray-700"> {(companyName || "company").replace(/\s+/g, "_")}_logo</span>.
         Any colour or transparency is preserved.
       </p>
 
@@ -745,7 +746,7 @@ export function SetupPanel({ adminCardNo }: { adminCardNo: string }) {
         >
           <option value="">All grades</option>
           {grades.map((g) => (
-            <option key={g.grade_cd} value={g.grade_cd}>{g.grade_cd} — {g.descr}</option>
+            <option key={g.grade_cd} value={g.grade_cd}>{g.grade_cd} — {nameCase(g.descr ?? "")}</option>
           ))}
         </select>
         <span className="text-xs text-gray-400 ml-auto">
@@ -826,7 +827,7 @@ export function SetupPanel({ adminCardNo }: { adminCardNo: string }) {
   const empStatusTable = (
     <MasterTable
       columns={["Code", "Description"]}
-      rows={empStatuses.map((s) => [s.emp_status, s.descr])}
+      rows={empStatuses.map((s) => [s.emp_status, nameCase(s.descr ?? "")])}
       loading={loading}
       onRefresh={() => load("emp_statuses")}
       addFields={[{ key: "descr", label: "Status", placeholder: "e.g. Permanent" }]}
@@ -855,7 +856,7 @@ export function SetupPanel({ adminCardNo }: { adminCardNo: string }) {
   const ivTypeTable = (
     <MasterTable
       columns={["Interview Type", "Scope"]}
-      rows={ivTypes.map((t) => [t.descr, t.compc == null ? "Default (all companies)" : "This company"])}
+      rows={ivTypes.map((t) => [nameCase(t.descr ?? ""), t.compc == null ? "Default (all companies)" : "This company"])}
       loading={loading}
       onRefresh={() => load("interview_types")}
       addFields={[{ key: "descr", label: "Interview type", placeholder: "e.g. Panel discussion" }]}
@@ -870,7 +871,7 @@ export function SetupPanel({ adminCardNo }: { adminCardNo: string }) {
   const bankTable = (
     <MasterTable
       columns={["Code", "Bank Name"]}
-      rows={banks.map((b) => [b.bnkcode, b.bnkname])}
+      rows={banks.map((b) => [b.bnkcode, nameCase(b.bnkname ?? "")])}
       loading={loading}
       onRefresh={() => load("banks")}
       addFields={[{ key: "bnkname", label: "Bank name", placeholder: "e.g. HBL" }]}
@@ -891,7 +892,7 @@ export function SetupPanel({ adminCardNo }: { adminCardNo: string }) {
           className="border border-gray-200 rounded-lg px-2.5 py-1.5 text-sm bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-300"
         >
           <option value="">Select bank</option>
-          {banks.map((b) => <option key={b.bnkcode} value={b.bnkcode}>{b.bnkname}</option>)}
+          {banks.map((b) => <option key={b.bnkcode} value={b.bnkcode}>{nameCase(b.bnkname ?? "")}</option>)}
         </select>
       </div>
       {branchBank ? (

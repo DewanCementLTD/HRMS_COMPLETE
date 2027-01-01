@@ -361,7 +361,7 @@ export function HRDashboard({
 
       {/* ══ HERO ═════════════════════════════════════════════ */}
       <WelcomeHero
-        title="Welcome to HR dashboard"
+        title="Welcome To HR Dashboard"
         subtitle="Here's what's happening across your organization today."
         busy={refreshing}
         actions={
@@ -411,7 +411,7 @@ export function HRDashboard({
 
         {/* Attendance Trend — 14 days */}
         <Card className="p-4 sm:p-5">
-          <PanelTitle icon={BarChart2} title="Attendance trend" right={
+          <PanelTitle icon={BarChart2} title="Attendance Trend" right={
             <span className="text-[11px] font-medium text-slate-500 border border-line rounded-lg px-2 py-1 whitespace-nowrap">Last 14 days</span>
           } />
           <div className="flex gap-3 text-[11px] text-slate-500 mb-1">
@@ -440,7 +440,7 @@ export function HRDashboard({
 
         {/* Monthly Overview — grouped bars */}
         <Card className="p-4 sm:p-5">
-          <PanelTitle icon={BarChart2} title="Monthly overview" />
+          <PanelTitle icon={BarChart2} title="Monthly Overview" />
           <div className="flex gap-3 text-[11px] text-slate-500 mb-1">
             <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-emerald-500" />Present</span>
             <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-red-500" />Absent</span>
@@ -463,7 +463,7 @@ export function HRDashboard({
 
         {/* Department Attendance */}
         <Card className="p-4 sm:p-5 lg:col-span-2 xl:col-span-1">
-          <PanelTitle icon={ClipboardList} title="Department attendance" />
+          <PanelTitle icon={ClipboardList} title="Department Attendance" />
           {depts.length === 0 ? (
             <p className="text-xs text-slate-400 py-8 text-center">No data</p>
           ) : (
@@ -515,7 +515,7 @@ export function HRDashboard({
 
         {/* HR Insights */}
         <Card className="p-4 sm:p-5">
-          <PanelTitle icon={Brain} title="HR insights" right={
+          <PanelTitle icon={Brain} title="HR Insights" right={
             <span className="text-[9px] font-bold bg-brand-soft text-brand px-1.5 py-0.5 rounded">AI</span>
           } />
           <div className="space-y-2">
@@ -544,7 +544,7 @@ export function HRDashboard({
 
         {/* Attendance Health Score */}
         <Card className="p-4 sm:p-5">
-          <PanelTitle icon={Activity} title="Attendance health score" />
+          <PanelTitle icon={Activity} title="Attendance Health Score" />
           <div className="max-w-[240px] mx-auto">
             <HalfGauge value={presentPct} color={healthColor} centerLabel={String(healthScore)} subLabel={healthLabel} />
           </div>
@@ -572,7 +572,7 @@ export function HRDashboard({
 
         {/* Absenteeism Rate */}
         <Card className="p-4 sm:p-5">
-          <PanelTitle icon={UserX} title="Absenteeism rate" />
+          <PanelTitle icon={UserX} title="Absenteeism Rate" />
           <RingGauge
             pct={absentPct}
             color={R}
@@ -588,7 +588,7 @@ export function HRDashboard({
 
         {/* Shift Wise Attendance */}
         <Card className="p-4 sm:p-5">
-          <PanelTitle icon={BarChart2} title="Shift-wise attendance" />
+          <PanelTitle icon={BarChart2} title="Shift-Wise Attendance" />
           <div className="flex flex-col items-center gap-4">
             <SegmentDonut
               segments={shiftRows.map((s) => ({ value: s.present, color: s.color }))}
@@ -614,7 +614,7 @@ export function HRDashboard({
 
         {/* Top Reasons for Absence */}
         <Card className="p-4 sm:p-5">
-          <PanelTitle icon={FileText} title="Top reasons for absence" />
+          <PanelTitle icon={FileText} title="Top Reasons For Absence" />
           {reasons.length === 0 ? (
             <p className="text-xs text-slate-400 py-8 text-center">No leave data this year</p>
           ) : (
@@ -646,7 +646,7 @@ export function HRDashboard({
 
         {/* Employee Turnover YTD */}
         <Card className="p-4 sm:p-5">
-          <PanelTitle icon={UserMinus} title="Employee turnover (YTD)" />
+          <PanelTitle icon={UserMinus} title="Employee Turnover (YTD)" />
           <RingGauge
             pct={stats.turnover_ytd ?? 0}
             color="var(--chart-red, #f43f5e)"
@@ -667,7 +667,7 @@ export function HRDashboard({
 
         {/* Upcoming Birthdays */}
         <Card className="p-4 sm:p-5">
-          <PanelTitle icon={CalendarDays} title="Upcoming birthdays" />
+          <PanelTitle icon={CalendarDays} title="Upcoming Birthdays" />
           {!(stats.upcoming_birthdays?.length) ? (
             <p className="text-xs text-slate-400 py-6 text-center">No birthdays in next 14 days</p>
           ) : (
@@ -688,7 +688,7 @@ export function HRDashboard({
 
         {/* Work Anniversary */}
         <Card className="p-4 sm:p-5">
-          <PanelTitle icon={CalendarDays} title="Work anniversary" />
+          <PanelTitle icon={CalendarDays} title="Work Anniversary" />
           {!(stats.upcoming_anniversaries?.length) ? (
             <p className="text-xs text-slate-400 py-6 text-center">No anniversaries in next 14 days</p>
           ) : (
@@ -713,7 +713,7 @@ export function HRDashboard({
 
         {/* Quick Actions */}
         <Card className="p-4 sm:p-5">
-          <PanelTitle icon={Zap} title="Quick actions" />
+          <PanelTitle icon={Zap} title="Quick Actions" />
           <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-3 gap-2.5">
             {QUICK.map(({ label, Icon, bg, ic, href }) => (
               <button key={label}
@@ -728,7 +728,7 @@ export function HRDashboard({
 
         {/* Upcoming Leave Requests */}
         <Card className="p-4 sm:p-5 lg:col-span-2">
-          <PanelTitle icon={FileText} title="Upcoming leave requests" right={
+          <PanelTitle icon={FileText} title="Upcoming Leave Requests" right={
             <span className="text-[11px] text-slate-400 whitespace-nowrap">Next 30 days</span>
           } />
           {!(stats.upcoming_leaves?.length) ? (
@@ -744,7 +744,7 @@ export function HRDashboard({
                       <StatusBadge status={lv.status} />
                     </div>
                     <p className="text-[11px] text-slate-500 mb-1">{lv.dept} · Type {lv.leave_type}</p>
-                    <p className="text-[11px] text-slate-500">{lv.from_date} → {lv.to_date} · <span className="font-semibold text-slate-700">{lv.days}d</span></p>
+                    <p className="text-[11px] text-slate-500">{lv.from_date} → {lv.to_date} · <span className="font-semibold text-slate-700">{`${lv.days}d`}</span></p>
                   </div>
                 ))}
               </div>

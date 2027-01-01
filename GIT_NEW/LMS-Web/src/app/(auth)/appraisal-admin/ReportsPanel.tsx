@@ -1,5 +1,6 @@
 "use client";
 
+import { initCap } from "@/lib/textCase";
 import { useEffect, useMemo, useState } from "react";
 import { Play, Printer, Download } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/Card";
@@ -147,7 +148,7 @@ export function ReportsPanel({ h }: { h: Hr }) {
     const text = [report.columns.map((c) => c.label), ...report.rows.map((r) => report.columns.map((c) => r[c.key] ?? ""))]
       .map((r) => r.map(csvCell).join(",")).join("\r\n");
     const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([`﻿${text}`], { type: "text/csv;charset=utf-8" }));
+    a.href = URL.createObjectURL(new Blob([`﻿${initCap(text)}`], { type: "text/csv;charset=utf-8" }));
     a.download = `${report.title.replace(/[^\w]+/g, "_")}.csv`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 10_000);
@@ -196,7 +197,7 @@ export function ReportsPanel({ h }: { h: Hr }) {
             <p className="font-semibold text-ink">{report.title}</p>
             {report.cycle && <span className="text-xs text-gray-400">{report.cycle.name}</span>}
             {multi && <span className="text-xs text-indigo-600">{scopeName}</span>}
-            <span className="text-xs text-gray-400">{report.rows.length} row(s)</span>
+            <span className="text-xs text-gray-400">{report.rows.length} rows</span>
             <div className="ml-auto flex gap-2">
               <Button size="sm" variant="secondary" onClick={csv} disabled={!report.rows.length}><Download className="h-4 w-4 mr-1" />CSV</Button>
               <Button size="sm" variant="secondary" onClick={print} disabled={!report.rows.length}><Printer className="h-4 w-4 mr-1" />Print / PDF</Button>
@@ -208,7 +209,7 @@ export function ReportsPanel({ h }: { h: Hr }) {
           {report.rows.length === 0 ? <Empty>No data.</Empty> : (
             <div className="overflow-x-auto rounded-xl border border-gray-100">
               <table className="w-full text-sm">
-                <thead className="bg-gray-50 text-gray-500 text-xs uppercase">
+                <thead className="bg-gray-50 text-gray-500 text-xs capitalize">
                   <tr>{report.columns.map((c) => <th key={c.key} className={`px-3 py-2 whitespace-nowrap ${numericCol(c.key) ? "text-right" : "text-left"}`}>{c.label}</th>)}</tr>
                 </thead>
                 <tbody className="divide-y divide-gray-50">

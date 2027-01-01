@@ -72,7 +72,7 @@ export function TestRunner({ card, token, participantId, kind, onClose }: {
 
   return (
     <Modal size="lg" title={attempt?.title || (kind === "PRE" ? "Pre-training test" : "Post-training test")}
-      subtitle={attempt ? `${attempt.course_title} · ${total} question(s) · pass mark ${attempt.pass_pct}%` : undefined}
+      subtitle={attempt ? `${attempt.course_title} · ${total} questions · pass mark ${attempt.pass_pct}%` : undefined}
       onClose={close}
       footer={result ? <Button onClick={() => onClose(true)}>Done</Button> : attempt ? (
         <>

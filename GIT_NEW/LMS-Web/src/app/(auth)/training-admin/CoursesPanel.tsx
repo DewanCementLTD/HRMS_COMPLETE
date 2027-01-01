@@ -109,7 +109,7 @@ export function CoursesPanel({ h }: { h: Hr }) {
           {loading && !items.length ? <Spinner /> : filtered.length === 0 ? <Empty>No courses yet. Add the trainings your company offers.</Empty> : (
             <div className="overflow-x-auto rounded-xl border border-gray-100">
               <table className="w-full text-sm">
-                <thead className="bg-gray-50 text-gray-500 text-xs uppercase">
+                <thead className="bg-gray-50 text-gray-500 text-xs capitalize">
                   <tr>
                     <th className="px-3 py-2 text-left">Course</th>
                     <th className="px-3 py-2 text-left">Type</th>
@@ -141,7 +141,7 @@ export function CoursesPanel({ h }: { h: Hr }) {
                       <td className="px-3 py-2 text-center tabular-nums">{c.session_count}</td>
                       <td className="px-3 py-2">
                         <div className="flex justify-end gap-1">
-                          <button title="Tests & questions" onClick={() => setTestsFor(c)} className="p-1.5 rounded-lg text-indigo-600 hover:bg-indigo-50"><ListChecks className="h-4 w-4" /></button>
+                          <button title="Tests & Questions" onClick={() => setTestsFor(c)} className="p-1.5 rounded-lg text-indigo-600 hover:bg-indigo-50"><ListChecks className="h-4 w-4" /></button>
                           <button title="Edit" onClick={() => { setFormError(null); setEdit({ id: c.course_id, f: toForm(c) }); }} className="p-1.5 rounded-lg text-gray-600 hover:bg-gray-100"><Pencil className="h-4 w-4" /></button>
                           <button title="Delete" onClick={() => remove(c)} className="p-1.5 rounded-lg text-red-500 hover:bg-red-50"><Trash2 className="h-4 w-4" /></button>
                         </div>
@@ -199,7 +199,7 @@ function CategoriesModal({ h, cats, onClose }: { h: Hr; cats: Category[]; onClos
   };
 
   return (
-    <Modal size="sm" title="Training categories" onClose={onClose}>
+    <Modal size="sm" title="Training Categories" onClose={onClose}>
       <div className="space-y-3">
         <ErrorBox error={error} />
         <div className="flex gap-2">
@@ -212,7 +212,7 @@ function CategoriesModal({ h, cats, onClose }: { h: Hr; cats: Category[]; onClos
             {list.map((k) => (
               <li key={k.category_id} className="py-2 flex items-center gap-2">
                 <span className={k.is_active ? "text-gray-900" : "text-gray-400 line-through"}>{k.name}</span>
-                <span className="text-xs text-gray-400">{k.course_count} course(s)</span>
+                <span className="text-xs text-gray-400">{k.course_count} courses</span>
                 <div className="ml-auto flex gap-1">
                   <button className="text-xs text-indigo-600 hover:underline" onClick={() => {
                     const n = prompt("Rename category", k.name);

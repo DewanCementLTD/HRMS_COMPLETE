@@ -117,7 +117,7 @@ export default function PrivacyPolicyPage() {
       <main className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:px-6 lg:grid-cols-[240px_1fr]">
         <aside className="hidden lg:block">
           <nav className="sticky top-24 rounded-2xl border border-line bg-white p-4 shadow-sm">
-            <p className="px-2 pb-2 text-xs font-semibold uppercase tracking-wider text-gray-400">On this page</p>
+            <p className="px-2 pb-2 text-xs font-semibold capitalize tracking-wider text-gray-400">On this page</p>
             <ul className="space-y-0.5">
               {sections.map((s) => (
                 <li key={s.id}>
@@ -144,7 +144,7 @@ export default function PrivacyPolicyPage() {
             </p>
           </Section>
 
-          <Section id="information-we-collect" icon={Database} title="Information we collect">
+          <Section id="information-we-collect" icon={Database} title="Information We Collect">
             <h3 className="font-semibold text-ink">Personal information</h3>
             <p className="mt-1 text-gray-600">When you use our app, we may collect the following personal information:</p>
             <ItemList
@@ -170,7 +170,7 @@ export default function PrivacyPolicyPage() {
             />
           </Section>
 
-          <Section id="how-we-use" icon={BarChart3} title="How we use your information">
+          <Section id="how-we-use" icon={BarChart3} title="How We Use Your Information">
             <p className="text-gray-600">We use the collected information for various purposes:</p>
             <ItemList
               items={[
@@ -189,7 +189,7 @@ export default function PrivacyPolicyPage() {
             />
           </Section>
 
-          <Section id="sharing" icon={Share2} title="Sharing your information">
+          <Section id="sharing" icon={Share2} title="Sharing Your Information">
             <div className="rounded-xl bg-brand-soft px-4 py-3 text-sm font-medium text-ink">
               We do not sell or rent your personal information to third parties.
             </div>
@@ -206,7 +206,7 @@ export default function PrivacyPolicyPage() {
             />
           </Section>
 
-          <Section id="security" icon={Lock} title="Data security">
+          <Section id="security" icon={Lock} title="Data Security">
             <p className="text-gray-600 leading-relaxed">
               We take the security of your data seriously and implement appropriate technical and
               organizational measures to protect it. However, please be aware that no method of transmission
@@ -214,7 +214,7 @@ export default function PrivacyPolicyPage() {
             </p>
           </Section>
 
-          <Section id="your-rights" icon={UserCheck} title="Your data rights">
+          <Section id="your-rights" icon={UserCheck} title="Your Data Rights">
             <p className="text-gray-600">
               Depending on your location, you may have the following rights regarding your personal information:
             </p>
@@ -245,7 +245,7 @@ export default function PrivacyPolicyPage() {
             </p>
           </Section>
 
-          <Section id="children" icon={Baby} title="Children's privacy">
+          <Section id="children" icon={Baby} title="Children's Privacy">
             <p className="text-gray-600 leading-relaxed">
               Our app is not intended for use by individuals under the age of 18. We do not knowingly collect
               personal information from children. If we become aware that we have inadvertently received
@@ -254,7 +254,7 @@ export default function PrivacyPolicyPage() {
             </p>
           </Section>
 
-          <Section id="changes" icon={RefreshCw} title="Changes to this privacy policy">
+          <Section id="changes" icon={RefreshCw} title="Changes To This Privacy Policy">
             <p className="text-gray-600 leading-relaxed">
               We may update our privacy policy from time to time. We will notify you of any changes by posting
               the new privacy policy on this page. Changes are effective when they are posted on this page, and

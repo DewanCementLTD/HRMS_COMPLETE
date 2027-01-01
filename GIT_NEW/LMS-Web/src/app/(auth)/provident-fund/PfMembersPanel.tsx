@@ -1,5 +1,6 @@
 "use client";
 
+import { initCap } from "@/lib/textCase";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { RefreshCw, Search, FileText, Pencil, UserPlus, UserMinus, Printer, Loader2 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/Card";
@@ -128,7 +129,7 @@ export function PfMembersPanel({ adminCardNo }: { adminCardNo: string }) {
     printTablePdf({
       companyName: user?.selected_company?.name,
       title: "Provident fund balances",
-      meta: `${filtered.length} employee(s) · Total balance ${pfMoney(totals.balance)}`,
+      meta: `${filtered.length} employees · Total balance ${pfMoney(totals.balance)}`,
       landscape: true,
       columns: [
         "Code", "Name", "Department", "PF",
@@ -175,14 +176,14 @@ export function PfMembersPanel({ adminCardNo }: { adminCardNo: string }) {
           </div>
 
           <p className="text-xs text-slate-500 mb-3">
-            {filtered.length} employee(s) · total balance <b className="text-ink">{pfMoney(totals.balance)}</b>
+            {filtered.length} employees · total balance <b className="text-ink">{pfMoney(totals.balance)}</b>
             {totals.loan_outstanding > 0 && <> · loans outstanding <b className="text-amber-700">{pfMoney(totals.loan_outstanding)}</b></>}
           </p>
 
           {loading && !items.length ? <Spinner /> : (
             <div className="overflow-x-auto rounded-xl border border-gray-100">
               <table className="w-full text-sm">
-                <thead className="bg-gray-50 text-gray-500 text-xs uppercase">
+                <thead className="bg-gray-50 text-gray-500 text-xs capitalize">
                   <tr>
                     <th className="px-3 py-2 text-left">Employee</th>
                     <th className="px-3 py-2 text-left">Department</th>
@@ -217,7 +218,7 @@ export function PfMembersPanel({ adminCardNo }: { adminCardNo: string }) {
                       </td>
                       <td className="px-3 py-2 text-center">
                         {m.pf_ind === "Y"
-                          ? <span className="rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-semibold px-2 py-0.5" title={m.pf_mem_dt ? `Since ${m.pf_mem_dt}` : undefined}>Enrolled</span>
+                          ? <span className="rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-semibold px-2 py-0.5" title={initCap((m.pf_mem_dt ? `Since ${m.pf_mem_dt}` : undefined) ?? "")}>Enrolled</span>
                           : <span className="rounded-full bg-gray-100 text-gray-500 text-[11px] font-semibold px-2 py-0.5">No</span>}
                       </td>
                       <td className="px-3 py-2 text-right tabular-nums">{pfMoney(m.opening)}</td>
@@ -231,16 +232,16 @@ export function PfMembersPanel({ adminCardNo }: { adminCardNo: string }) {
                           <button title="Statement" onClick={() => openStatement(m)} className="p-1.5 rounded-lg text-indigo-600 hover:bg-indigo-50">
                             <FileText className="h-4 w-4" />
                           </button>
-                          <button title="Edit opening balance" onClick={() => openOpening(m)} className="p-1.5 rounded-lg text-gray-600 hover:bg-gray-100">
+                          <button title="Edit Opening Balance" onClick={() => openOpening(m)} className="p-1.5 rounded-lg text-gray-600 hover:bg-gray-100">
                             <Pencil className="h-4 w-4" />
                           </button>
                           {m.on_master && (m.pf_ind === "Y" ? (
-                            <button title="Stop PF deduction" onClick={() => removeMember(m)} disabled={busy === m.old_empcode}
+                            <button title="Stop PF Deduction" onClick={() => removeMember(m)} disabled={busy === m.old_empcode}
                               className="p-1.5 rounded-lg text-red-500 hover:bg-red-50 disabled:opacity-50">
                               {busy === m.old_empcode ? <Loader2 className="h-4 w-4 animate-spin" /> : <UserMinus className="h-4 w-4" />}
                             </button>
                           ) : (
-                            <button title="Enrol in PF" onClick={() => { setEnrolFor(m); setEnrolDate(""); }}
+                            <button title="Enrol In PF" onClick={() => { setEnrolFor(m); setEnrolDate(""); }}
                               className="p-1.5 rounded-lg text-emerald-600 hover:bg-emerald-50">
                               <UserPlus className="h-4 w-4" />
                             </button>
@@ -257,7 +258,7 @@ export function PfMembersPanel({ adminCardNo }: { adminCardNo: string }) {
       </Card>
 
       {statementFor && (
-        <Modal title="PF statement" size="xl" onClose={() => setStatementFor(null)}
+        <Modal title="PF Statement" size="xl" onClose={() => setStatementFor(null)}
           subtitle={`${statementFor.name || "Not on employee master"} · ${statementFor.empcode}${statementFor.dept_name ? ` · ${statementFor.dept_name}` : ""}`}>
           {statementErr ? <p className="text-sm text-red-600">{statementErr}</p>
             : !statement ? <Spinner />
@@ -266,7 +267,7 @@ export function PfMembersPanel({ adminCardNo }: { adminCardNo: string }) {
       )}
 
       {openingFor && (
-        <Modal title="Opening balance" size="sm" onClose={() => setOpeningFor(null)}
+        <Modal title="Opening Balance" size="sm" onClose={() => setOpeningFor(null)}
           subtitle={`${openingFor.name || openingFor.empcode} · ${openingFor.empcode}`}
           footer={<>
             <Button variant="secondary" onClick={() => setOpeningFor(null)}>Cancel</Button>
@@ -283,7 +284,7 @@ export function PfMembersPanel({ adminCardNo }: { adminCardNo: string }) {
       )}
 
       {enrolFor && (
-        <Modal title="Enrol in provident fund" size="sm" onClose={() => setEnrolFor(null)}
+        <Modal title="Enrol In Provident Fund" size="sm" onClose={() => setEnrolFor(null)}
           subtitle={`${enrolFor.name} · ${enrolFor.empcode}`}
           footer={<>
             <Button variant="secondary" onClick={() => setEnrolFor(null)}>Cancel</Button>

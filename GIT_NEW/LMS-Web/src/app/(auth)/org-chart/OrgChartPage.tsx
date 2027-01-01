@@ -270,17 +270,17 @@ export default function OrgChartPage() {
                   <Minimize2 className="h-3.5 w-3.5" /> Collapse all
                 </button>
                 <div className="ml-1 flex items-center rounded-lg border border-gray-200 bg-white">
-                  <button onClick={() => stepZoom(-1)} className="px-2 py-1.5 text-gray-600 hover:bg-gray-50 rounded-l-lg" title="Zoom out">
+                  <button onClick={() => stepZoom(-1)} className="px-2 py-1.5 text-gray-600 hover:bg-gray-50 rounded-l-lg" title="Zoom Out">
                     <Minus className="h-3.5 w-3.5" />
                   </button>
                   <span className="w-12 text-center text-xs font-semibold text-gray-700">{Math.round(scale * 100)}%</span>
-                  <button onClick={() => stepZoom(1)} className="px-2 py-1.5 text-gray-600 hover:bg-gray-50" title="Zoom in">
+                  <button onClick={() => stepZoom(1)} className="px-2 py-1.5 text-gray-600 hover:bg-gray-50" title="Zoom In">
                     <Plus className="h-3.5 w-3.5" />
                   </button>
                   <button
                     onClick={() => setZoom("fit")}
                     className={`px-2 py-1.5 border-l border-gray-200 rounded-r-lg ${zoom === "fit" ? "text-indigo-600 bg-indigo-50" : "text-gray-600 hover:bg-gray-50"}`}
-                    title="Fit to width"
+                    title="Fit To Width"
                   >
                     <ScanSearch className="h-3.5 w-3.5" />
                   </button>
