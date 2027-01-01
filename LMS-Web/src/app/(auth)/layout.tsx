@@ -85,7 +85,7 @@ function AuthShell({ children }: { children: React.ReactNode }) {
             overflow-x-auto wrappers, so they still scroll internally.
             The left padding tracks the sidebar width so the content reclaims the
             space when the sidebar is collapsed. */}
-        <main className={`transition-all duration-300 min-w-0 overflow-x-clip ${collapsed ? "lg:pl-20" : "lg:pl-64"}`}>
+        <main className={`app-main transition-all duration-300 min-w-0 overflow-x-clip ${collapsed ? "lg:pl-20" : "lg:pl-64"}`}>
           <TopBar />
           {/* Keyed on resetKey so re-pressing the active sidebar item remounts
               the page and returns it to its own home view. */}

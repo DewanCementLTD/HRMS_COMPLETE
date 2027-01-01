@@ -35,7 +35,7 @@ export function AdminLogin({ onSignedIn }: { onSignedIn: () => void }) {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-900 px-4">
+    <div className="theme-light min-h-screen flex items-center justify-center bg-slate-900 px-4">
       <form
         onSubmit={submit}
         className="w-full max-w-sm bg-white rounded-2xl shadow-2xl p-7 space-y-5"

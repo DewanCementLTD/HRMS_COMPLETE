@@ -9,6 +9,7 @@ import { CompanyItem, BranchItem } from "@/models/auth";
 import { cn } from "@/lib/utils";
 import { useSidebar } from "./sidebar-context";
 import { SwitcherDropdown } from "./SwitcherDropdown";
+import { ThemeToggle } from "./theme";
 
 /** Sticky header above every signed-in page: mobile menu toggle, the
  * company/branch switchers and the signed-in user's menu. */
@@ -87,6 +88,8 @@ export function TopBar() {
         <div className="hidden md:flex items-center gap-2 min-w-0">{switchers("pill")}</div>
 
         <div className="flex-1" />
+
+        <ThemeToggle />
 
         <div ref={menuRef} className="relative">
           <button

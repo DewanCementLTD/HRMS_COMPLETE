@@ -1,0 +1,67 @@
+/* Time-aware sky for the dashboard banner (Carbon theme). The layers crossfade
+   in place, so switching light/dark never restarts the drifting clouds. */
+.scene, .layer, .stars { position:absolute; inset:0; pointer-events:none; }
+.scene { overflow:hidden; }
+.layer { opacity:0; transition:opacity 1.1s ease; }
+.on { opacity:1; }
+
+.morning { background:radial-gradient(ellipse at 66% 100%,#ffd1a2bd 0%,#ffe7be65 33%,transparent 68%),linear-gradient(104deg,#f3e4cf 0%,#c4d5e0 36%,#95c4df 66%,#659ac0 100%); }
+.day { background:radial-gradient(ellipse at 62% 5%,#e1ecf35e 0%,transparent 53%),linear-gradient(104deg,#e6ded0 0%,#c6d7df 30%,#91bed9 60%,#589bc6 100%); }
+.evening { background:radial-gradient(ellipse at 74% 105%,#ffa46fd6 0%,#edba8e91 31%,transparent 66%),linear-gradient(105deg,#ead6c5 0%,#c5becb 36%,#9b9eb9 65%,#67749b 100%); }
+.night { background:radial-gradient(ellipse at 68% 6%,#7273897d 0%,transparent 66%),linear-gradient(105deg,#17171c 0%,#23232c 36%,#393b4d 67%,#353b4f 100%); }
+.dayScrim { background:linear-gradient(90deg,#fffdf9f2 0%,#f7f1e8de 25%,#f1e7d4a3 42%,#f1e7d422 56%,transparent 67%); }
+.nightScrim { background:linear-gradient(90deg,#17171cf5 0%,#19191de8 25%,#232329b8 42%,#23232922 62%,transparent 72%); }
+
+.stars {
+  opacity:0; transition:opacity .85s ease;
+  background-image:
+    radial-gradient(1.1px 1.1px at 51% 18%,#f3f7ff 80%,transparent),
+    radial-gradient(1px 1px at 57% 40%,#dceaff 80%,transparent),
+    radial-gradient(1.2px 1.2px at 67% 12%,#fbfcff 80%,transparent),
+    radial-gradient(1px 1px at 76% 26%,#e1eeff 80%,transparent),
+    radial-gradient(1.1px 1.1px at 83% 12%,#f4f9ff 80%,transparent),
+    radial-gradient(1px 1px at 92% 36%,#cbdfff 80%,transparent);
+}
+[data-sky="night"] .stars { opacity:.83; }
+
+.cloud {
+  position:absolute; left:calc(-1 * var(--tile)); width:calc(100% + var(--tile));
+  background-repeat:repeat-x; background-size:var(--tile) 100%;
+  animation:drift var(--speed) linear infinite; transition:opacity .8s,filter .8s;
+}
+.distant { --tile:980px; --speed:48s; top:-59px; height:207px; background-image:url("/carbon/cloud-main.webp"); opacity:.55; animation-delay:-23s; }
+.mid { --tile:560px; --speed:27s; top:-28px; height:191px; background-image:url("/carbon/cloud-main.webp"); opacity:.98; animation-delay:-7s; }
+.close { --tile:490px; --speed:21s; bottom:-17px; height:102px; background-image:url("/carbon/cloud-low.webp"); opacity:.88; animation-delay:-14s; }
+@keyframes drift { from { transform:translateX(0); } to { transform:translateX(var(--tile)); } }
+[data-sky="morning"] .cloud { filter:sepia(.16) saturate(1.14); }
+[data-sky="evening"] .cloud { filter:brightness(.92) sepia(.35) saturate(1.4); }
+[data-sky="night"] .cloud { filter:brightness(.72) sepia(.1) saturate(.6); }
+[data-sky="night"] .distant { opacity:.39; }
+[data-sky="night"] .mid { opacity:.62; }
+[data-sky="night"] .close { opacity:.66; }
+
+/* The body that matches the mode rises from below the scene, the other sets. */
+.celestial { position:absolute; top:23px; left:60%; width:46px; height:46px; }
+.sun, .moon {
+  position:absolute; inset:0; border-radius:50%; opacity:0; transform:translate3d(0,250px,0) scale(.88);
+  transition:transform 1.5s cubic-bezier(.16,.72,.19,1),opacity .6s ease;
+}
+.sun { background:radial-gradient(circle at 35% 33%,#fffae0 0%,#fff1b4 43%,#ffce69 85%,#f5b953 100%); box-shadow:0 0 16px 6px #ffe6a477,0 0 38px 15px #ffe8a84a; }
+[data-sky="evening"] .sun { background:radial-gradient(circle at 38% 35%,#fff0be 0%,#ffc176 45%,#f78a50 84%,#ea713a 100%); box-shadow:0 0 19px 6px #ffad6d99,0 0 45px 16px #ff9e6770; }
+.moon {
+  background:radial-gradient(circle at 22% 44%,#fffdf7 0%,#f4ead8 50%,#c8c6d0 100%);
+  mask-image:radial-gradient(ellipse 54% 54% at 76% 42%,transparent 98%,#000 100%);
+}
+.scene:not([data-sky="night"]) .sun, [data-sky="night"] .moon { opacity:1; transform:none; }
+[data-sky="night"] .celestial { filter:drop-shadow(0 0 4px #f4e4c9a0) drop-shadow(0 0 12px #c9c5d86a); }
+
+.rings {
+  position:absolute; right:-75px; top:-192px; width:465px; height:465px; border-radius:50%;
+  transform:rotate(-34deg) scaleY(.66); border:1px solid rgba(161,122,72,.28);
+  box-shadow:0 0 0 26px rgba(161,122,72,.045),0 0 0 55px rgba(161,122,72,.025);
+}
+
+@media (max-width:640px) { .celestial { left:84%; } .rings { right:-210px; } }
+@media (prefers-reduced-motion:reduce) {
+  .layer, .stars, .cloud, .sun, .moon { transition:none; animation:none; }
+}

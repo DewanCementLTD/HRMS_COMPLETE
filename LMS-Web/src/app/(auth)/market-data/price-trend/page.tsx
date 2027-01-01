@@ -84,9 +84,9 @@ function TrendChart({ rows }: { rows: TrendRow[] }) {
       <div className="h-72">
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={data} margin={{ top: 8, right: 16, bottom: 0, left: 0 }}>
-            <CartesianGrid stroke="#e5e7eb" vertical={false} />
-            <XAxis dataKey="period" tick={{ fontSize: 11, fill: "#64748b" }} />
-            <YAxis tick={{ fontSize: 11, fill: "#64748b" }} domain={["auto", "auto"]} />
+            <CartesianGrid stroke="var(--chart-grid, #e5e7eb)" vertical={false} />
+            <XAxis dataKey="period" tick={{ fontSize: 11, fill: "var(--chart-axis, #64748b)" }} />
+            <YAxis tick={{ fontSize: 11, fill: "var(--chart-axis, #64748b)" }} domain={["auto", "auto"]} />
             <Tooltip formatter={(v) => fmt(v as number)} />
             <Legend wrapperStyle={{ fontSize: 12 }} />
             {brands.filter((b) => chosen.has(b.brand_id)).map((b) => (

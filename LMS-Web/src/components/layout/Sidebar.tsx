@@ -211,7 +211,7 @@ export function Sidebar() {
       {!collapsed && (
         <div
           onClick={() => setCollapsed(true)}
-          className="lg:hidden fixed inset-0 bg-slate-900/30 z-40"
+          className="theme-light lg:hidden fixed inset-0 bg-slate-900/30 z-40"
         />
       )}
 

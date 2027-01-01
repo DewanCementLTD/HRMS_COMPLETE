@@ -301,7 +301,7 @@ export default function OrgChartPage() {
           ) : (
             <div
               ref={canvasRef}
-              className="overflow-auto rounded-2xl border border-gray-200 bg-slate-50 bg-[radial-gradient(#dbe1ea_1px,transparent_1px)] [background-size:18px_18px]"
+              className="overflow-auto rounded-2xl border border-gray-200 bg-slate-50 bg-[radial-gradient(var(--chart-grid,#dbe1ea)_1px,transparent_1px)] [background-size:18px_18px]"
               style={{ height: "calc(100vh - 290px)", minHeight: 480 }}
             >
               <div className="flex justify-center min-w-max">

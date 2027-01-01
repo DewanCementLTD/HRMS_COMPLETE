@@ -46,7 +46,7 @@ function Row({ label, value }: { label: string; value?: string }) {
 export function CardFront({ c, adminCardNo }: { c: EmployeeCard; adminCardNo?: string }) {
   return (
     <div
-      className="w-full h-full rounded-2xl overflow-hidden bg-white border border-indigo-200 shadow-xl flex flex-col text-center"
+      className="theme-light w-full h-full rounded-2xl overflow-hidden bg-white border border-indigo-200 shadow-xl flex flex-col text-center"
       style={PRINT_COLOR}
     >
       {/* Gradient header — logo sits on a white chip so transparent logos stay visible.
@@ -91,7 +91,7 @@ export function CardFront({ c, adminCardNo }: { c: EmployeeCard; adminCardNo?: s
 export function CardBack({ c }: { c: EmployeeCard }) {
   return (
     <div
-      className="w-full h-full rounded-2xl overflow-hidden bg-white border border-indigo-200 shadow-xl flex flex-col"
+      className="theme-light w-full h-full rounded-2xl overflow-hidden bg-white border border-indigo-200 shadow-xl flex flex-col"
       style={PRINT_COLOR}
     >
       {/* Gradient header */}
@@ -165,7 +165,7 @@ export function EmployeeIDCard({ card, onClose, adminCardNo }: { card: EmployeeC
 
   const modal = (
     <div className="fixed inset-0 z-[1000] flex items-center justify-center p-4 id-card-modal" onClick={onClose}>
-      <div className="absolute inset-0 bg-slate-900/70 backdrop-blur-sm id-card-backdrop" />
+      <div className="theme-light absolute inset-0 bg-slate-900/70 backdrop-blur-sm id-card-backdrop" />
 
       <div className="relative flex flex-col items-center gap-4 id-card-content" onClick={(e) => e.stopPropagation()}>
         <div className="id-card-screen" style={{ width: 320, height: 508 }}>

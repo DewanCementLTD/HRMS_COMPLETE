@@ -125,7 +125,7 @@ function ShiftModal({
 
   const modal = (
     <div className="fixed inset-0 z-[1000] flex items-start sm:items-center justify-center p-3 sm:p-4 overflow-y-auto" onClick={onClose}>
-      <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" />
+      <div className="theme-light absolute inset-0 bg-slate-900/60 backdrop-blur-sm" />
       <div
         className="relative w-full max-w-3xl my-auto max-h-[92vh] sm:max-h-[88vh] overflow-y-auto rounded-2xl bg-white shadow-2xl"
         onClick={(e) => e.stopPropagation()}

@@ -22,12 +22,12 @@ import {
 } from "lucide-react";
 
 // ─── Colour tokens ─────────────────────────────────────────
-const G = "#10b981";  // green
-const R = "#ef4444";  // red
-const A = "#f59e0b";  // amber
-const B = "#3b82f6";  // blue
-const P = "#8b5cf6";  // purple
-const PIE_COLORS = ["#10b981", "#f97316", "#3b82f6", "#f59e0b", "#8b5cf6"];
+const G = "var(--chart-green, #10b981)";  // green
+const R = "var(--chart-red, #ef4444)";  // red
+const A = "var(--chart-amber, #f59e0b)";  // amber
+const B = "var(--chart-blue, #3b82f6)";  // blue
+const P = "var(--chart-purple, #8b5cf6)";  // purple
+const PIE_COLORS = ["var(--chart-green, #10b981)", "var(--chart-orange, #f97316)", "var(--chart-blue, #3b82f6)", "var(--chart-amber, #f59e0b)", "var(--chart-purple, #8b5cf6)"];
 
 // ─── Avatar ────────────────────────────────────────────────
 const AV_COLORS = [
@@ -61,7 +61,7 @@ function HalfGauge({
   return (
     <svg viewBox="0 0 220 118" className="w-full" style={{ overflow: "visible" }}>
       {/* grey background arc */}
-      <circle cx={cx} cy={cy} r={r} fill="none" stroke="#eef2f7" strokeWidth="13"
+      <circle cx={cx} cy={cy} r={r} fill="none" stroke="var(--chart-grid, #eef2f7)" strokeWidth="13"
         strokeLinecap="round"
         strokeDasharray={`${halfCirc} ${halfCirc * 2}`}
         transform={rot} />
@@ -72,7 +72,7 @@ function HalfGauge({
         transform={rot}
         style={{ transition: "stroke-dasharray 0.8s ease" }} />
       {/* value */}
-      <text x={cx} y={cy - 16} textAnchor="middle" fontSize="30" fontWeight="800" fill="#0f1e46">
+      <text x={cx} y={cy - 16} textAnchor="middle" fontSize="30" fontWeight="800" fill="var(--chart-ink, #0f1e46)">
         {centerLabel}
       </text>
       {subLabel && (
@@ -182,7 +182,7 @@ function RingGauge({ pct, color, center, sub }: {
   return (
     <div className="relative h-40 w-40 mx-auto">
       <svg className="h-40 w-40 -rotate-90" viewBox="0 0 140 140">
-        <circle cx="70" cy="70" r={r} fill="none" stroke="#eef2f7" strokeWidth="14" />
+        <circle cx="70" cy="70" r={r} fill="none" stroke="var(--chart-grid, #eef2f7)" strokeWidth="14" />
         <circle cx="70" cy="70" r={r} fill="none" stroke={color} strokeWidth="14"
           strokeLinecap="round" strokeDasharray={`${filled} ${circ}`}
           style={{ transition: "stroke-dasharray 0.8s ease" }} />
@@ -205,7 +205,7 @@ function SegmentDonut({ segments, center, caption }: {
   return (
     <div className="relative h-36 w-36 shrink-0">
       <svg className="h-36 w-36 -rotate-90" viewBox="0 0 130 130">
-        <circle cx="65" cy="65" r={r} fill="none" stroke="#eef2f7" strokeWidth="16" />
+        <circle cx="65" cy="65" r={r} fill="none" stroke="var(--chart-grid, #eef2f7)" strokeWidth="16" />
         {total > 0 && segments.map((s, i) => {
           const len = (s.value / total) * circ;
           const el = (
@@ -354,7 +354,7 @@ export function HRDashboard({
     { label: "New joiners",         sub: "Last 30 days",   value: stats.recent_hires,                                  icon: UserPlus, bg: "bg-cyan-50",    ic: "text-cyan-500",    today: stats.recent_hires,     yest: 0, inv: false },
   ];
 
-  const axisTick = { fontSize: 10, fill: "#94a3b8" };
+  const axisTick = { fontSize: 10, fill: "var(--chart-axis, #94a3b8)" };
 
   return (
     <div className="space-y-5 animate-fade-in">
@@ -423,8 +423,8 @@ export function HRDashboard({
           ) : (
             <ResponsiveContainer width="100%" height={210}>
               <LineChart data={daily14} margin={{ top: 14, right: 8, left: -24, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#eef2f7" vertical={false} />
-                <XAxis dataKey="day" tick={axisTick} interval={2} tickLine={false} axisLine={{ stroke: "#e6ebf3" }} />
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid, #eef2f7)" vertical={false} />
+                <XAxis dataKey="day" tick={axisTick} interval={2} tickLine={false} axisLine={{ stroke: "var(--chart-grid, #e6ebf3)" }} />
                 <YAxis tick={axisTick} tickLine={false} axisLine={false} />
                 <Tooltip content={<ChartTip />} />
                 <Line type="monotone" dataKey="on_time" name="Present" stroke={G} strokeWidth={2}
@@ -450,10 +450,10 @@ export function HRDashboard({
           ) : (
             <ResponsiveContainer width="100%" height={210}>
               <BarChart data={monthly} barCategoryGap="25%" barGap={3} margin={{ top: 14, right: 4, left: -24, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#eef2f7" vertical={false} />
-                <XAxis dataKey="month" tick={axisTick} tickLine={false} axisLine={{ stroke: "#e6ebf3" }} />
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid, #eef2f7)" vertical={false} />
+                <XAxis dataKey="month" tick={axisTick} tickLine={false} axisLine={{ stroke: "var(--chart-grid, #e6ebf3)" }} />
                 <YAxis tick={axisTick} allowDecimals={false} tickLine={false} axisLine={false} />
-                <Tooltip content={<ChartTip />} cursor={{ fill: "#f4f7fc" }} />
+                <Tooltip content={<ChartTip />} cursor={{ fill: "var(--chart-cursor, #f4f7fc)" }} />
                 <Bar dataKey="available" name="Present" fill={G} radius={[3, 3, 0, 0]} maxBarSize={16} />
                 <Bar dataKey="absent"    name="Absent"  fill={R} radius={[3, 3, 0, 0]} maxBarSize={16} />
               </BarChart>
@@ -649,7 +649,7 @@ export function HRDashboard({
           <PanelTitle icon={UserMinus} title="Employee turnover (YTD)" />
           <RingGauge
             pct={stats.turnover_ytd ?? 0}
-            color="#f43f5e"
+            color="var(--chart-red, #f43f5e)"
             center={`${stats.turnover_ytd ?? 0}%`}
             sub={<span className="text-[11px] text-slate-400">Turnover rate</span>}
           />
@@ -812,7 +812,7 @@ export function HRDashboardCharts({ data }: { data: HRAnalytics }) {
             <p className="text-sm font-semibold text-gray-900 mb-2">Attendance status — last 14 days</p>
             <ResponsiveContainer width="100%" height={220}>
               <BarChart data={daily14} barCategoryGap="30%">
-                <CartesianGrid strokeDasharray="3 3" stroke="#f3f4f6" />
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid, #f3f4f6)" />
                 <XAxis dataKey="day" tick={{ fontSize: 10 }} interval={1} />
                 <YAxis tick={{ fontSize: 10 }} allowDecimals={false} />
                 <Tooltip content={<ChartTip />} />
@@ -828,7 +828,7 @@ export function HRDashboardCharts({ data }: { data: HRAnalytics }) {
             <p className="text-sm font-semibold text-gray-900 mb-2">Overall attendance % — last 6 months</p>
             <ResponsiveContainer width="100%" height={220}>
               <LineChart data={monthly}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#f3f4f6" />
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid, #f3f4f6)" />
                 <XAxis dataKey="month" tick={{ fontSize: 11 }} />
                 <YAxis tick={{ fontSize: 11 }} domain={[0, 100]} unit="%" />
                 <Tooltip content={<ChartTip />} />

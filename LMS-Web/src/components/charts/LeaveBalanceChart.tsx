@@ -3,7 +3,7 @@
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from "recharts";
 import { LeaveBalance } from "@/models/leave";
 
-export const LEAVE_CHART_COLORS = ["#2563eb", "#10b981", "#f59e0b", "#8b5cf6", "#06b6d4", "#ef4444"];
+export const LEAVE_CHART_COLORS = ["var(--chart-blue, #2563eb)", "var(--chart-green, #10b981)", "var(--chart-amber, #f59e0b)", "var(--chart-purple, #8b5cf6)", "var(--chart-cyan, #06b6d4)", "var(--chart-red, #ef4444)"];
 const COLORS = LEAVE_CHART_COLORS;
 
 interface LeaveBalanceChartProps {
@@ -47,7 +47,7 @@ export function LeaveBalanceChart({ balances }: LeaveBalanceChartProps) {
           <Tooltip
             contentStyle={{
               borderRadius: "12px",
-              border: "1px solid #e6ebf3",
+              border: "1px solid var(--chart-grid, #e6ebf3)",
               boxShadow: "0 4px 6px -1px rgb(0 0 0 / 0.1)",
             }}
           />

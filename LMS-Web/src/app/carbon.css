@@ -1,0 +1,128 @@
+/* YDC "Carbon" theme: ivory + bronze (light), graphite + champagne (dark).
+   Active only with <html data-theme="carbon"> (tenant switch UI_THEME, see
+   components/layout/theme.tsx); every other tenant keeps the blue design.
+
+   Tailwind utilities read these variables, so re-declaring a scale re-colours
+   every page. Dark scales run in reverse (50 darkest, 900 lightest) and white
+   is the panel colour, so "bg-indigo-600 text-white" stays readable.
+
+   Screen only, on purpose: payslips, reports and ID cards must print in their
+   original colours. */
+@media screen {
+  html[data-theme="carbon"],
+  html[data-theme="carbon"] .theme-light {
+    color-scheme: light;
+    --background:#f0ede7; --foreground:#302921; --ink:#302921; --line:#ddd1bf;
+    --brand:#835628; --brand-soft:#f0e4d3;
+    --color-white:#fffdf9;
+    --color-gray-50:#f5f1eb; --color-gray-100:#eee7dc; --color-gray-200:#e3d9ca; --color-gray-300:#d2c4af; --color-gray-400:#746654; --color-gray-500:#706256; --color-gray-600:#5e5145; --color-gray-700:#4c4035; --color-gray-800:#3b3128; --color-gray-900:#302921;
+    --color-slate-50:#f5f1eb; --color-slate-100:#eee7dc; --color-slate-200:#e3d9ca; --color-slate-300:#d2c4af; --color-slate-400:#746654; --color-slate-500:#706256; --color-slate-600:#5e5145; --color-slate-700:#4c4035; --color-slate-800:#3b3128; --color-slate-900:#302921;
+    --color-indigo-50:#f7efe3; --color-indigo-100:#f0e4d3; --color-indigo-200:#e4d0b4; --color-indigo-300:#d0b185; --color-indigo-400:#8c6635; --color-indigo-500:#96683a; --color-indigo-600:#835628; --color-indigo-700:#6f4820; --color-indigo-800:#5c3b1a; --color-indigo-900:#452c13;
+    --color-blue-50:#f7efe3; --color-blue-100:#f0e4d3; --color-blue-200:#e4d0b4; --color-blue-300:#d0b185; --color-blue-400:#8c6635; --color-blue-500:#96683a; --color-blue-600:#835628; --color-blue-700:#6f4820; --color-blue-800:#5c3b1a; --color-blue-900:#452c13;
+    --color-emerald-50:#eef7f0; --color-emerald-100:#dcefe2; --color-emerald-200:#b9dcc8; --color-emerald-300:#8cc3a6; --color-emerald-400:#4fa37f; --color-emerald-500:#22805f; --color-emerald-600:#24775c; --color-emerald-700:#1d634c; --color-emerald-800:#18513f; --color-emerald-900:#133f31;
+    --color-green-50:#eef7f0; --color-green-100:#dcefe2; --color-green-200:#b9dcc8; --color-green-300:#8cc3a6; --color-green-400:#4fa37f; --color-green-500:#22805f; --color-green-600:#24775c; --color-green-700:#1d634c; --color-green-800:#18513f; --color-green-900:#133f31;
+    --color-lime-50:#eef7f0; --color-lime-100:#dcefe2; --color-lime-200:#b9dcc8; --color-lime-300:#8cc3a6; --color-lime-400:#4fa37f; --color-lime-500:#22805f; --color-lime-600:#24775c; --color-lime-700:#1d634c; --color-lime-800:#18513f; --color-lime-900:#133f31;
+    --color-red-50:#fcf0ef; --color-red-100:#f8dedd; --color-red-200:#efc1c2; --color-red-300:#e29a9e; --color-red-400:#d2737b; --color-red-500:#b64351; --color-red-600:#ae404e; --color-red-700:#933440; --color-red-800:#782a35; --color-red-900:#5c2028;
+    --color-rose-50:#fcf0ef; --color-rose-100:#f8dedd; --color-rose-200:#efc1c2; --color-rose-300:#e29a9e; --color-rose-400:#d2737b; --color-rose-500:#b64351; --color-rose-600:#ae404e; --color-rose-700:#933440; --color-rose-800:#782a35; --color-rose-900:#5c2028;
+    --color-pink-50:#fcf0ef; --color-pink-100:#f8dedd; --color-pink-200:#efc1c2; --color-pink-300:#e29a9e; --color-pink-400:#d2737b; --color-pink-500:#b64351; --color-pink-600:#ae404e; --color-pink-700:#933440; --color-pink-800:#782a35; --color-pink-900:#5c2028;
+    --color-amber-50:#fff6e4; --color-amber-100:#feebc8; --color-amber-200:#f6d69c; --color-amber-300:#ebbd6b; --color-amber-400:#dba343; --color-amber-500:#a0670f; --color-amber-600:#98610c; --color-amber-700:#7f500a; --color-amber-800:#684109; --color-amber-900:#4f3107;
+    --color-yellow-50:#fff6e4; --color-yellow-100:#feebc8; --color-yellow-200:#f6d69c; --color-yellow-300:#ebbd6b; --color-yellow-400:#dba343; --color-yellow-500:#a0670f; --color-yellow-600:#98610c; --color-yellow-700:#7f500a; --color-yellow-800:#684109; --color-yellow-900:#4f3107;
+    --color-orange-50:#fff6e4; --color-orange-100:#feebc8; --color-orange-200:#f6d69c; --color-orange-300:#ebbd6b; --color-orange-400:#dba343; --color-orange-500:#a0670f; --color-orange-600:#98610c; --color-orange-700:#7f500a; --color-orange-800:#684109; --color-orange-900:#4f3107;
+    --color-purple-50:#f6f1fa; --color-purple-100:#ece2f4; --color-purple-200:#d8c6e7; --color-purple-300:#bfa3d6; --color-purple-400:#a27fc0; --color-purple-500:#8a69ad; --color-purple-600:#785b9a; --color-purple-700:#644a83; --color-purple-800:#513b6b; --color-purple-900:#3d2c52;
+    --color-violet-50:#f6f1fa; --color-violet-100:#ece2f4; --color-violet-200:#d8c6e7; --color-violet-300:#bfa3d6; --color-violet-400:#a27fc0; --color-violet-500:#8a69ad; --color-violet-600:#785b9a; --color-violet-700:#644a83; --color-violet-800:#513b6b; --color-violet-900:#3d2c52;
+    --color-cyan-50:#eff6f5; --color-cyan-100:#dcebea; --color-cyan-200:#badad9; --color-cyan-300:#8fc0c1; --color-cyan-400:#5b9ea3; --color-cyan-500:#3f838a; --color-cyan-600:#316c73; --color-cyan-700:#285a60; --color-cyan-800:#20494e; --color-cyan-900:#18383c;
+    --color-teal-50:#eff6f5; --color-teal-100:#dcebea; --color-teal-200:#badad9; --color-teal-300:#8fc0c1; --color-teal-400:#5b9ea3; --color-teal-500:#3f838a; --color-teal-600:#316c73; --color-teal-700:#285a60; --color-teal-800:#20494e; --color-teal-900:#18383c;
+    --color-sky-50:#eff6f5; --color-sky-100:#dcebea; --color-sky-200:#badad9; --color-sky-300:#8fc0c1; --color-sky-400:#5b9ea3; --color-sky-500:#3f838a; --color-sky-600:#316c73; --color-sky-700:#285a60; --color-sky-800:#20494e; --color-sky-900:#18383c;
+    --chart-blue:#a47745; --chart-green:#278c68; --chart-red:#c75961; --chart-amber:#d49436;
+    --chart-purple:#9272b3; --chart-orange:#c0703a; --chart-cyan:#3f838a;
+    --chart-grid:#e9e1d4; --chart-axis:#706256; --chart-ink:#302921; --chart-cursor:#f5f1eb;
+    --level-mix:100%; --hero-from:#49392d; --hero-via:#6b4a2b;
+    --carbon-ring:rgba(179,143,88,.14); --carbon-ring-soft:rgba(179,143,88,.045);
+    --carbon-glow:rgba(255,253,248,.94);
+  }
+
+  html[data-theme="carbon"] {
+    --radius-3xl:15px; --radius-2xl:12px; --radius-xl:8px; --radius-lg:7px;
+  }
+
+  html[data-theme="carbon"][data-mode="dark"] {
+    color-scheme: dark;
+    --background:#131317; --foreground:#f7f1e6; --ink:#f7f1e6; --line:#44413b;
+    --brand:#e5c99c; --brand-soft:#373127;
+    --color-white:#232329;
+    --color-gray-50:#1c1c21; --color-gray-100:#302e31; --color-gray-200:#44413b; --color-gray-300:#5b564e; --color-gray-400:#a49c91; --color-gray-500:#b9b2a8; --color-gray-600:#c9c2b8; --color-gray-700:#ddd6ca; --color-gray-800:#ebe4d8; --color-gray-900:#f7f1e6;
+    --color-slate-50:#1c1c21; --color-slate-100:#302e31; --color-slate-200:#44413b; --color-slate-300:#5b564e; --color-slate-400:#a49c91; --color-slate-500:#b9b2a8; --color-slate-600:#c9c2b8; --color-slate-700:#ddd6ca; --color-slate-800:#ebe4d8; --color-slate-900:#f7f1e6;
+    --color-indigo-50:#2d2922; --color-indigo-100:#373127; --color-indigo-200:#4d4230; --color-indigo-300:#6e5c3f; --color-indigo-400:#a98f64; --color-indigo-500:#cdb07f; --color-indigo-600:#e5c99c; --color-indigo-700:#edd6b0; --color-indigo-800:#f3e5cd; --color-indigo-900:#f9f0e0;
+    --color-blue-50:#2d2922; --color-blue-100:#373127; --color-blue-200:#4d4230; --color-blue-300:#6e5c3f; --color-blue-400:#a98f64; --color-blue-500:#cdb07f; --color-blue-600:#e5c99c; --color-blue-700:#edd6b0; --color-blue-800:#f3e5cd; --color-blue-900:#f9f0e0;
+    --color-emerald-50:#1e3028; --color-emerald-100:#26402f; --color-emerald-200:#31533f; --color-emerald-300:#437257; --color-emerald-400:#5da580; --color-emerald-500:#59b58e; --color-emerald-600:#80c8a1; --color-emerald-700:#95d3b1; --color-emerald-800:#b0dfc5; --color-emerald-900:#cdebda;
+    --color-green-50:#1e3028; --color-green-100:#26402f; --color-green-200:#31533f; --color-green-300:#437257; --color-green-400:#5da580; --color-green-500:#59b58e; --color-green-600:#80c8a1; --color-green-700:#95d3b1; --color-green-800:#b0dfc5; --color-green-900:#cdebda;
+    --color-lime-50:#1e3028; --color-lime-100:#26402f; --color-lime-200:#31533f; --color-lime-300:#437257; --color-lime-400:#5da580; --color-lime-500:#59b58e; --color-lime-600:#80c8a1; --color-lime-700:#95d3b1; --color-lime-800:#b0dfc5; --color-lime-900:#cdebda;
+    --color-red-50:#38242a; --color-red-100:#43282d; --color-red-200:#5e373e; --color-red-300:#84505a; --color-red-400:#cf7a82; --color-red-500:#e7848a; --color-red-600:#f0a1a5; --color-red-700:#f4b4b7; --color-red-800:#f8cacc; --color-red-900:#fbdedf;
+    --color-rose-50:#38242a; --color-rose-100:#43282d; --color-rose-200:#5e373e; --color-rose-300:#84505a; --color-rose-400:#cf7a82; --color-rose-500:#e7848a; --color-rose-600:#f0a1a5; --color-rose-700:#f4b4b7; --color-rose-800:#f8cacc; --color-rose-900:#fbdedf;
+    --color-pink-50:#38242a; --color-pink-100:#43282d; --color-pink-200:#5e373e; --color-pink-300:#84505a; --color-pink-400:#cf7a82; --color-pink-500:#e7848a; --color-pink-600:#f0a1a5; --color-pink-700:#f4b4b7; --color-pink-800:#f8cacc; --color-pink-900:#fbdedf;
+    --color-amber-50:#382d20; --color-amber-100:#473724; --color-amber-200:#614b2d; --color-amber-300:#866840; --color-amber-400:#c4954c; --color-amber-500:#e3b361; --color-amber-600:#f1c480; --color-amber-700:#f4d19b; --color-amber-800:#f8deb8; --color-amber-900:#fbebd3;
+    --color-yellow-50:#382d20; --color-yellow-100:#473724; --color-yellow-200:#614b2d; --color-yellow-300:#866840; --color-yellow-400:#c4954c; --color-yellow-500:#e3b361; --color-yellow-600:#f1c480; --color-yellow-700:#f4d19b; --color-yellow-800:#f8deb8; --color-yellow-900:#fbebd3;
+    --color-orange-50:#382d20; --color-orange-100:#473724; --color-orange-200:#614b2d; --color-orange-300:#866840; --color-orange-400:#c4954c; --color-orange-500:#e3b361; --color-orange-600:#f1c480; --color-orange-700:#f4d19b; --color-orange-800:#f8deb8; --color-orange-900:#fbebd3;
+    --color-purple-50:#2f273a; --color-purple-100:#382d46; --color-purple-200:#4c3e5e; --color-purple-300:#6b5984; --color-purple-400:#a186c2; --color-purple-500:#c0a2e2; --color-purple-600:#d0bae9; --color-purple-700:#dccbef; --color-purple-800:#e7dbf5; --color-purple-900:#f1eaf9;
+    --color-violet-50:#2f273a; --color-violet-100:#382d46; --color-violet-200:#4c3e5e; --color-violet-300:#6b5984; --color-violet-400:#a186c2; --color-violet-500:#c0a2e2; --color-violet-600:#d0bae9; --color-violet-700:#dccbef; --color-violet-800:#e7dbf5; --color-violet-900:#f1eaf9;
+    --color-cyan-50:#213436; --color-cyan-100:#263d40; --color-cyan-200:#35565a; --color-cyan-300:#4c7b80; --color-cyan-400:#66a5ab; --color-cyan-500:#78bac0; --color-cyan-600:#8ac8cd; --color-cyan-700:#a3d5d9; --color-cyan-800:#bee2e5; --color-cyan-900:#d8eef0;
+    --color-teal-50:#213436; --color-teal-100:#263d40; --color-teal-200:#35565a; --color-teal-300:#4c7b80; --color-teal-400:#66a5ab; --color-teal-500:#78bac0; --color-teal-600:#8ac8cd; --color-teal-700:#a3d5d9; --color-teal-800:#bee2e5; --color-teal-900:#d8eef0;
+    --color-sky-50:#213436; --color-sky-100:#263d40; --color-sky-200:#35565a; --color-sky-300:#4c7b80; --color-sky-400:#66a5ab; --color-sky-500:#78bac0; --color-sky-600:#8ac8cd; --color-sky-700:#a3d5d9; --color-sky-800:#bee2e5; --color-sky-900:#d8eef0;
+    --chart-blue:#d8b580; --chart-green:#59b58e; --chart-red:#e7848a; --chart-amber:#e3b361;
+    --chart-purple:#c0a2e2; --chart-orange:#e09a6a; --chart-cyan:#78bac0;
+    --chart-grid:#3a3733; --chart-axis:#b9b2a8; --chart-ink:#f7f1e6; --chart-cursor:#2c2b30;
+    --level-mix:55%;
+    --carbon-ring:rgba(213,189,144,.13); --carbon-ring-soft:rgba(220,193,140,.035);
+    --carbon-glow:rgba(49,46,54,.64);
+  }
+
+  /* Faint concentric rings behind the page content, echoing the login. */
+  html[data-theme="carbon"] .app-main {
+    background-image:
+      radial-gradient(ellipse 760px 420px at 98% 0%, transparent 0 68%, var(--carbon-ring) 68.1% 68.25%, transparent 68.45% 73%, var(--carbon-ring-soft) 73.1% 77%, transparent 77.2% 82%, var(--carbon-ring-soft) 82.1% 87%, transparent 87.2%),
+      radial-gradient(ellipse 860px 560px at 10% 4%, var(--carbon-glow), transparent 78%);
+    background-position: top right, top left;
+    background-repeat: no-repeat;
+    background-size: 100% 580px, 100% 690px;
+  }
+
+  html[data-theme="carbon"] .recharts-default-tooltip {
+    background-color: var(--color-white) !important;
+    border-color: var(--line) !important;
+  }
+  html[data-theme="carbon"] ::-webkit-scrollbar-thumb { background: var(--color-gray-300); }
+  html[data-theme="carbon"] ::-webkit-scrollbar-thumb:hover { background: var(--color-gray-400); }
+}
+
+/* Pins an area to the light palette in dark mode: paper previews, ID cards and
+   blocks with a fixed background colour. In the base layer so a text utility
+   on the same element still wins. */
+@layer base {
+  @media screen {
+    html[data-theme="carbon"] .theme-light { color: var(--foreground); }
+  }
+}
+
+/* Light / dark switch */
+.theme-toggle {
+  display:inline-flex; align-items:center; gap:8px; flex-shrink:0; min-height:39px; cursor:pointer;
+  padding:4px 7px 4px 10px; border:1px solid var(--line); border-radius:100px;
+  background:var(--color-white); color:var(--foreground); font-size:12px; font-weight:600;
+}
+.theme-toggle:focus-visible { outline:2px solid var(--brand); outline-offset:3px; }
+.theme-toggle-label { min-width:63px; text-align:right; white-space:nowrap; }
+.theme-toggle-track {
+  position:relative; display:flex; align-items:center; justify-content:space-between; flex:none;
+  width:56px; height:29px; padding:0 6px; border-radius:20px;
+  border:1px solid #d4bb95; background:#eee1ce; color:#80694c; transition:background .35s,border-color .35s;
+}
+.theme-toggle-thumb {
+  position:absolute; left:3px; top:3px; display:grid; place-items:center; width:21px; height:21px;
+  border-radius:50%; background:#fffdf9; color:#98620f; box-shadow:0 1px 5px #53391c30;
+  transition:transform .3s cubic-bezier(.2,.7,.2,1),background .35s,color .35s;
+}
+.theme-toggle[aria-checked="true"] .theme-toggle-track { background:#4b4031; border-color:#8a7455; color:#e3c695; }
+.theme-toggle[aria-checked="true"] .theme-toggle-thumb { transform:translateX(27px); background:#efe0c5; color:#5d4428; }
+@media (max-width:640px) { .theme-toggle-label { display:none; } .theme-toggle { padding:4px 6px; } }
+@media (prefers-reduced-motion:reduce) { .theme-toggle-track,.theme-toggle-thumb { transition:none; } }
+@media print { .theme-toggle { display:none; } }

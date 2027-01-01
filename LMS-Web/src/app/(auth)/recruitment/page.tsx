@@ -22,7 +22,7 @@ import type { Job, Application, Interview, RecruitmentAnalytics } from "@/models
 import { RecruitmentPanel, JobEditor } from "../hrms/RecruitmentPanel";
 
 // ─── colour tokens ──────────────────────────────────────
-const PIPE_COLORS = ["#6366f1", "#10b981", "#f59e0b", "#3b82f6"];
+const PIPE_COLORS = ["var(--chart-blue, #6366f1)", "var(--chart-green, #10b981)", "var(--chart-amber, #f59e0b)", "var(--chart-purple, #3b82f6)"];
 
 // ─── Status badge ───────────────────────────────────────
 function SBadge({ status }: { status: string }) {
@@ -249,20 +249,20 @@ export default function RecruitmentPage() {
                     <AreaChart data={monthlyHires} margin={{ top: 8, right: 8, left: -24, bottom: 0 }}>
                       <defs>
                         <linearGradient id="hireGrad" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="5%" stopColor="#6366f1" stopOpacity={0.25} />
-                          <stop offset="95%" stopColor="#6366f1" stopOpacity={0} />
+                          <stop offset="5%" stopColor="var(--chart-blue, #6366f1)" stopOpacity={0.25} />
+                          <stop offset="95%" stopColor="var(--chart-blue, #6366f1)" stopOpacity={0} />
                         </linearGradient>
                       </defs>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#f3f4f6" />
+                      <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid, #f3f4f6)" />
                       <XAxis dataKey="month" tick={{ fontSize: 10 }} />
                       <YAxis tick={{ fontSize: 10 }} allowDecimals={false} />
                       <Tooltip
-                        contentStyle={{ borderRadius: 12, border: "1px solid #e5e7eb", fontSize: 11 }}
+                        contentStyle={{ borderRadius: 12, border: "1px solid var(--chart-grid, #e5e7eb)", fontSize: 11 }}
                         formatter={(v) => [Number(v), "Hires"]}
                       />
-                      <Area type="monotone" dataKey="hires" stroke="#6366f1" strokeWidth={2.5}
-                        fill="url(#hireGrad)" dot={{ r: 4, fill: "#6366f1" }} activeDot={{ r: 6 }}>
-                        <LabelList dataKey="hires" position="top" style={{ fontSize: 9, fill: "#6366f1" }} />
+                      <Area type="monotone" dataKey="hires" stroke="var(--chart-blue, #6366f1)" strokeWidth={2.5}
+                        fill="url(#hireGrad)" dot={{ r: 4, fill: "var(--chart-blue, #6366f1)" }} activeDot={{ r: 6 }}>
+                        <LabelList dataKey="hires" position="top" style={{ fontSize: 9, fill: "var(--chart-blue, #6366f1)" }} />
                       </Area>
                     </AreaChart>
                   </ResponsiveContainer>
@@ -389,7 +389,7 @@ export default function RecruitmentPage() {
                                 cx={41} cy={41} innerRadius={28} outerRadius={42}
                                 dataKey="value" strokeWidth={0} paddingAngle={2}>
                                 {(donut.length ? donut : [{ name: "No Apps", value: 1 }]).map((_, i) => (
-                                  <Cell key={i} fill={donut.length ? PIPE_COLORS[i % PIPE_COLORS.length] : "#e5e7eb"} />
+                                  <Cell key={i} fill={donut.length ? PIPE_COLORS[i % PIPE_COLORS.length] : "var(--chart-grid, #e5e7eb)"} />
                                 ))}
                               </Pie>
                             </PieChart>

@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./carbon.css";
 
 :root {
   --background: #f4f7fc;

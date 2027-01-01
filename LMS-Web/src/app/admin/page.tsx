@@ -201,7 +201,7 @@ export default function AdminPage() {
 
   if (checking) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-900">
+      <div className="theme-light min-h-screen flex items-center justify-center bg-slate-900">
         <Spinner />
       </div>
     );
@@ -220,7 +220,7 @@ export default function AdminPage() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <header className="bg-slate-900 text-white">
+      <header className="theme-light bg-slate-900 text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex items-center gap-3">
           <ShieldCheck className="h-6 w-6 shrink-0" />
           <div className="min-w-0">
