@@ -1,5 +1,6 @@
 "use client";
 
+import { initCap } from "@/lib/textCase";
 import { useCallback, useEffect, useState } from "react";
 import { Printer, Download, Pencil } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/Card";
@@ -90,7 +91,7 @@ export function SummaryPanel({ h }: { h: Hr }) {
     const lines = [["Category", "Sr", ...COLS.map((c) => c.label)].map(csvCell).join(",")];
     for (const k of CATS) data.lists[k].forEach((e, i) => lines.push([CATEGORY_LABEL[k], i + 1, ...COLS.map((c) => cell(e, c.key))].map(csvCell).join(",")));
     const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([`﻿${lines.join("\r\n")}`], { type: "text/csv;charset=utf-8" }));
+    a.href = URL.createObjectURL(new Blob([`﻿${initCap(lines.join("\r\n"))}`], { type: "text/csv;charset=utf-8" }));
     a.download = `${title.replace(/[^\w]+/g, "_")}_${data.dept_name.replace(/[^\w]+/g, "_")}.csv`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 10_000);
@@ -122,7 +123,7 @@ export function SummaryPanel({ h }: { h: Hr }) {
               <p className="font-semibold text-ink">{data.dept_name} — performance bell curve distribution</p>
               <p className="text-xs text-gray-500">Eligible staff only (full year + pro-rata). &quot;Actual HOD recommendation&quot; = the grade the HODs gave before HR normalisation.</p>
               <table className="w-full text-sm">
-                <thead className="text-[11px] text-gray-500 uppercase"><tr><th className="text-left py-1">Rating</th><th className="text-right">Total # in rating</th>
+                <thead className="text-[11px] text-gray-500 capitalize"><tr><th className="text-left py-1">Rating</th><th className="text-right">Total # in rating</th>
                   <th className="text-right">Bell curve standard</th><th className="text-right">Standard #</th><th className="text-right">Actual HOD rec.</th><th className="text-left pl-3">Remarks</th></tr></thead>
                 <tbody className="divide-y divide-gray-50">
                   {data.bell.map((b) => (
@@ -144,7 +145,7 @@ export function SummaryPanel({ h }: { h: Hr }) {
               <p className="font-semibold text-ink">Department strength by type</p>
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
-                  <thead className="text-[11px] text-gray-500 uppercase"><tr><th className="text-left py-1">Type</th><th className="text-right">Count</th>
+                  <thead className="text-[11px] text-gray-500 capitalize"><tr><th className="text-left py-1">Type</th><th className="text-right">Count</th>
                     {data.grades.map((g) => <th key={g.label} className="text-right">{g.label}</th>)}<th className="text-right">Not graded</th></tr></thead>
                   <tbody className="divide-y divide-gray-50">
                     {data.categories.map((c) => (
@@ -170,7 +171,7 @@ export function SummaryPanel({ h }: { h: Hr }) {
               {data.lists[k].length === 0 ? <p className="text-xs text-gray-400">None.</p> : (
                 <div className="overflow-x-auto rounded-xl border border-gray-100">
                   <table className="w-full text-xs">
-                    <thead className="bg-gray-50 text-gray-500 uppercase text-[10px]"><tr><th className="px-2 py-1.5 text-left">Sr</th>
+                    <thead className="bg-gray-50 text-gray-500 capitalize text-[10px]"><tr><th className="px-2 py-1.5 text-left">Sr</th>
                       {COLS.map((c) => <th key={c.key} className={`px-2 py-1.5 whitespace-nowrap ${c.num ? "text-right" : "text-left"}`}>{c.label}</th>)}<th /></tr></thead>
                     <tbody className="divide-y divide-gray-50">
                       {data.lists[k].map((e, i) => (
@@ -181,7 +182,7 @@ export function SummaryPanel({ h }: { h: Hr }) {
                               {c.key === "rating" ? (e.rating ? <GradeBadge g={e.rating} /> : <span className="text-gray-400">{e.stage_label}</span>) : cell(e, c.key) || "—"}
                             </td>
                           ))}
-                          <td className="px-2 py-1.5"><button className="p-1 text-gray-400 hover:text-indigo-600" title="Prior experience, category, remarks" onClick={() => setEdit(e)}><Pencil className="h-3.5 w-3.5" /></button></td>
+                          <td className="px-2 py-1.5"><button className="p-1 text-gray-400 hover:text-indigo-600" title="Prior Experience, Category, Remarks" onClick={() => setEdit(e)}><Pencil className="h-3.5 w-3.5" /></button></td>
                         </tr>
                       ))}
                     </tbody>

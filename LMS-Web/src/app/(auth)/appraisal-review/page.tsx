@@ -56,7 +56,7 @@ export default function AppraisalReviewPage() {
 
   return (
     <div className="animate-fade-in">
-      <PageHeader title="Appraisal reviews" subtitle="Approve objectives, sign mid-year reviews, give year-end ratings and decide promotions"
+      <PageHeader title="Appraisal Reviews" subtitle="Approve objectives, sign mid-year reviews, give year-end ratings and decide promotions"
         actions={token && !open && !openCase ? <Button variant="secondary" size="sm" onClick={load} disabled={loading}>
           <RefreshCw className={`h-4 w-4 mr-1 ${loading ? "animate-spin" : ""}`} /> Refresh</Button> : undefined} />
       {!token ? <Card><SignInAgain /></Card> : open ? (
@@ -75,7 +75,7 @@ export default function AppraisalReviewPage() {
             data.cases.length === 0 ? <Card><Empty>No promotion evaluations for you.</Empty></Card> : (
               <Card><CardContent className="py-2 overflow-x-auto">
                 <table className="w-full text-sm">
-                  <thead className="text-xs text-gray-500 uppercase"><tr><th className="text-left px-3 py-2">Employee</th><th className="text-left px-3 py-2">Promotion</th>
+                  <thead className="text-xs text-gray-500 capitalize"><tr><th className="text-left px-3 py-2">Employee</th><th className="text-left px-3 py-2">Promotion</th>
                     <th className="text-left px-3 py-2">Status</th><th className="text-left px-3 py-2">My role</th><th className="text-right px-3 py-2">Overall</th><th /></tr></thead>
                   <tbody className="divide-y divide-gray-50">
                     {data.cases.map((c) => (
@@ -97,7 +97,7 @@ export default function AppraisalReviewPage() {
           ) : (
             <Card><CardContent className="py-2 overflow-x-auto">
               <table className="w-full text-sm">
-                <thead className="text-xs text-gray-500 uppercase">
+                <thead className="text-xs text-gray-500 capitalize">
                   <tr><th className="text-left px-3 py-2">Employee</th><th className="text-left px-3 py-2">Cycle</th><th className="text-left px-3 py-2">Stage</th>
                     <th className="text-left px-3 py-2">My role</th><th className="text-right px-3 py-2">Self</th><th className="text-left px-3 py-2">Grade</th><th /></tr>
                 </thead>

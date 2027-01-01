@@ -1,5 +1,6 @@
 "use client";
 
+import { nameCase } from "@/lib/textCase";
 import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { Plus, RefreshCw, Pencil, Trash2, X, Loader2, Check, Clock } from "lucide-react";
@@ -156,7 +157,7 @@ function ShiftModal({
               >
                 <option value="">Select shift…</option>
                 {lov.map((l) => (
-                  <option key={l.shift} value={l.shift}>{l.shift} — {l.descr}</option>
+                  <option key={l.shift} value={l.shift}>{l.shift} — {nameCase(l.descr ?? "")}</option>
                 ))}
               </select>
             </div>
@@ -175,7 +176,7 @@ function ShiftModal({
           {/* Grouped timing fields */}
           {GROUPS.map((g) => (
             <div key={g.title}>
-              <p className="text-xs font-semibold uppercase tracking-wide text-indigo-500 mb-2">{g.title}</p>
+              <p className="text-xs font-semibold capitalize tracking-wide text-indigo-500 mb-2">{g.title}</p>
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
                 {g.fields.map((f) => (
                   <div key={f.key as string}>
@@ -265,7 +266,7 @@ export function ShiftsSection({
           <thead className="bg-gray-50">
             <tr>
               {["Shift", "Description", "From", "To", "Overtime", "Allow-In", "Duty Hrs", "Day", ""].map((c, i) => (
-                <th key={i} className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">{c}</th>
+                <th key={i} className="px-4 py-3 text-left text-xs font-semibold text-gray-500 capitalize tracking-wider">{c}</th>
               ))}
             </tr>
           </thead>

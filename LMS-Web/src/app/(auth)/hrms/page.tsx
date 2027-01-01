@@ -8,7 +8,7 @@ import {
 } from "@/controllers/useHRMSController";
 import { HRMSEmployeeCreate, HRMSSearchResult } from "@/models/hrms";
 import { CADRE_CODES } from "@/lib/cadre";
-import { nameCase } from "@/lib/textCase";
+import { initCap, nameCase } from "@/lib/textCase";
 import { AttendanceRecord } from "@/models/attendance";
 import { printTimesheetWindow } from "@/lib/printTimesheet";
 import { printTablePdf } from "@/lib/printTable";
@@ -361,7 +361,7 @@ function downloadCSV(
     )
     .join("\n");
 
-  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const blob = new Blob([initCap(csv)], { type: "text/csv;charset=utf-8;" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
@@ -408,7 +408,7 @@ function downloadEmployeesCSV(
     .map((row) => row.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(","))
     .join("\n");
 
-  const blob = new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8;" });
+  const blob = new Blob(["﻿" + initCap(csv)], { type: "text/csv;charset=utf-8;" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
@@ -1009,7 +1009,7 @@ export default function HRMSPage() {
         <SectionNav />
 
         <PageHeader
-          title="HRMS — employee management"
+          title="HRMS — Employee Management"
           subtitle="Manage employees and view attendance reports"
           actions={
             <div className="flex items-center gap-2">
@@ -1158,7 +1158,7 @@ export default function HRMSPage() {
                       ].map((h) => (
                         <th
                           key={h}
-                          className="text-left text-xs font-medium text-gray-500 uppercase tracking-wider px-4 py-3"
+                          className="text-left text-xs font-medium text-gray-500 capitalize tracking-wider px-4 py-3"
                         >
                           {h}
                         </th>
@@ -1181,7 +1181,7 @@ export default function HRMSPage() {
                                 {emp.name}
                               </p>
                               {emp.email && (
-                                <p className="text-xs text-gray-400">
+                                <p className="text-xs text-gray-400 normal-case">
                                   {emp.email}
                                 </p>
                               )}
@@ -1214,7 +1214,7 @@ export default function HRMSPage() {
                             </span>
                             {emp.track_location === "Y" && emp.track_location_hr && (
                               <span className="text-xs text-gray-400">
-                                every {emp.track_location_hr}h
+                                {`every ${emp.track_location_hr}h`}
                               </span>
                             )}
                           </div>
@@ -1517,7 +1517,7 @@ export default function HRMSPage() {
                       ].map((h) => (
                         <th
                           key={h}
-                          className="text-left text-xs font-medium text-gray-500 uppercase tracking-wider px-4 py-3"
+                          className="text-left text-xs font-medium text-gray-500 capitalize tracking-wider px-4 py-3"
                         >
                           {h}
                         </th>
@@ -1698,7 +1698,7 @@ export default function HRMSPage() {
 
       <form onSubmit={isEdit ? onSubmitEdit : onSubmitRegister}>
         {/* Personal */}
-        <CollapsibleCard className="mb-6" title="Personal information" defaultOpen>
+        <CollapsibleCard className="mb-6" title="Personal Information" defaultOpen>
           <CardContent>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               <Input
@@ -1794,7 +1794,7 @@ export default function HRMSPage() {
         </CollapsibleCard>
 
         {/* Employment */}
-        <CollapsibleCard className="mb-6" title="Employment information">
+        <CollapsibleCard className="mb-6" title="Employment Information">
           <CardContent>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               <Input
@@ -2006,7 +2006,7 @@ export default function HRMSPage() {
         </CollapsibleCard>
 
         {/* Salary & Admin */}
-        <CollapsibleCard className="mb-6" title="Salary & access">
+        <CollapsibleCard className="mb-6" title="Salary & Access">
           <CardContent>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {/* Basic is shown as payroll computes it: (gross − designation FPO) ÷ 1.55.
@@ -2127,7 +2127,7 @@ export default function HRMSPage() {
         </CollapsibleCard>
 
         {/* Location Tracking */}
-        <CollapsibleCard className="mb-6" title="Location tracking" icon={<MapPin className="h-5 w-5 text-indigo-500" />}>
+        <CollapsibleCard className="mb-6" title="Location Tracking" icon={<MapPin className="h-5 w-5 text-indigo-500" />}>
           <CardContent>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               <Select

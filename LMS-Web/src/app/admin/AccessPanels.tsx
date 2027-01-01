@@ -177,7 +177,7 @@ export function MarketEntryPanel({ onError, onNotice }: { onError: (m: string) =
             <div key={e.empcode} className="px-4 py-2.5 flex items-center gap-3">
               <div className="min-w-0 flex-1">
                 <div className="text-sm text-gray-900">{e.name}</div>
-                <div className="text-xs text-gray-400">{e.empcode}{e.card && ` · ${e.card}`}{e.usrid && ` · user ${e.usrid}`}</div>
+                <div className="text-xs text-gray-400">{e.empcode}{e.card && ` · ${e.card}`}{e.usrid && ` · User ${e.usrid}`}</div>
               </div>
               <label className="flex items-center gap-2 text-sm">
                 <input type="checkbox" checked={e.market_entry} disabled={busy === e.empcode} onChange={() => toggle(e)} />

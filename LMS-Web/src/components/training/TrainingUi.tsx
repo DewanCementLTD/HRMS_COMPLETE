@@ -1,5 +1,6 @@
 "use client";
 
+import { initCap } from "@/lib/textCase";
 import { Star, Check, X, Clock } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
@@ -51,7 +52,7 @@ export function Stars({ value, size = 14 }: { value: number | null | undefined; 
   if (value == null) return <span className="text-gray-400 text-xs">—</span>;
   const v = Math.round(value);
   return (
-    <span className="inline-flex items-center gap-0.5" title={`${value} / 5`}>
+    <span className="inline-flex items-center gap-0.5" title={initCap(`${value} / 5`)}>
       {[1, 2, 3, 4, 5].map((i) => (
         <Star key={i} style={{ width: size, height: size }} className={i <= v ? "fill-amber-400 text-amber-400" : "text-gray-300"} />
       ))}
@@ -92,7 +93,7 @@ export function ApprovalChain({ r }: { r: TrainingRequest }) {
           <li key={st.label} className="flex items-center gap-1.5">
             {i > 0 && <span className="text-gray-300">→</span>}
             <span className={cn("inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 font-medium", tone)}
-              title={[st.a?.name, st.a?.date, st.a?.remarks].filter(Boolean).join(" · ") || undefined}>
+              title={initCap(([st.a?.name, st.a?.date, st.a?.remarks].filter(Boolean).join(" · ") || undefined) ?? "")}>
               {icon}{st.label}{st.a?.name ? `: ${st.a.name}` : ""}
             </span>
           </li>

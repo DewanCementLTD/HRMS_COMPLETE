@@ -75,7 +75,7 @@ export function MidYearForm({ a, onSave, onSubmit }: {
       <ErrorBox error={error} />
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-sm">Self total &quot;A&quot;: <b className="tabular-nums">{total == null ? "—" : total.toFixed(2)}</b></span>
-        {missing > 0 && <Pill tone="amber">{missing} rating(s) still to give</Pill>}
+        {missing > 0 && <Pill tone="amber">{missing} ratings still to give</Pill>}
         {saved && <span className="text-xs text-emerald-600">Draft saved</span>}
         <div className="ml-auto flex gap-2">
           <Button variant="secondary" onClick={() => run("save")} loading={busy === "save"} disabled={!!busy}><Save className="h-4 w-4 mr-1" />Save draft</Button>
@@ -118,7 +118,7 @@ function CompetencyFields({ a, comps, setComps, notes, setNotes, declared, setDe
         {a.competency.items.map((x, i) => (
           <div key={x.competency_id} className="p-3 grid gap-2 lg:grid-cols-[minmax(13rem,1fr)_minmax(12rem,1fr)_1.3fr_auto] lg:items-start">
             <div>
-              <p className="text-sm font-semibold text-gray-900 uppercase"><span className="text-gray-400 mr-1 font-normal">{i + 1}.</span>{x.name}</p>
+              <p className="text-sm font-semibold text-gray-900 capitalize"><span className="text-gray-400 mr-1 font-normal">{i + 1}.</span>{x.name}</p>
               <p className="text-xs text-gray-600">{x.definition}</p>
             </div>
             <Behaviours text={x.behaviours} />
@@ -190,7 +190,7 @@ export function CompetencySelfForm({ a, blocked, reviewerName, onSave, onSubmit 
       <ErrorBox error={error} />
       <div className="flex flex-wrap items-center gap-2">
         {blocked && <Pill tone="amber">{blocked}</Pill>}
-        {unrated > 0 && <Pill tone="amber">{unrated} competency rating(s) still to give</Pill>}
+        {unrated > 0 && <Pill tone="amber">{unrated} competency ratings still to give</Pill>}
         {hasComps && !blocked && unrated === 0 && !declared && <Pill tone="amber">Tick the declaration to submit</Pill>}
         {saved && <span className="text-xs text-emerald-600">Draft saved</span>}
         <div className="ml-auto flex gap-2">
@@ -235,7 +235,7 @@ export function CompetencyHodForm({ a, onSave }: { a: Appraisal; onSave: (body: 
       <CompGuide />
       <div className="overflow-x-auto rounded-xl border border-gray-100">
         <table className="w-full text-sm">
-          <thead className="bg-gray-50 text-gray-500 text-[11px] uppercase">
+          <thead className="bg-gray-50 text-gray-500 text-[11px] capitalize">
             <tr><th className="px-2 py-2 text-left">S.No</th><th className="px-2 py-2 text-left">Competency</th><th className="px-2 py-2 text-left">Definition</th>
               <th className="px-2 py-2 text-left">Key behaviours</th><th className="px-2 py-2 text-left">Evidence / example (this year)</th>
               <th className="px-2 py-2 text-center">Employee rating</th><th className="px-2 py-2 text-left">HOD rating</th></tr>
@@ -244,7 +244,7 @@ export function CompetencyHodForm({ a, onSave }: { a: Appraisal; onSave: (body: 
             {c.items.map((x, i) => (
               <tr key={x.competency_id}>
                 <td className="px-2 py-2 text-gray-400">{i + 1}</td>
-                <td className="px-2 py-2 font-medium text-gray-900 uppercase text-xs">{x.name}</td>
+                <td className="px-2 py-2 font-medium text-gray-900 capitalize text-xs">{x.name}</td>
                 <td className="px-2 py-2 text-xs text-gray-600">{x.definition}</td>
                 <td className="px-2 py-2"><Behaviours text={x.behaviours} /></td>
                 <td className="px-2 py-2 text-gray-700 whitespace-pre-wrap">{x.evidence || "—"}</td>
@@ -355,7 +355,7 @@ export function YearEndForm({ a, onSave, onSubmit }: {
       <ErrorBox error={error} />
       <div className="flex flex-wrap items-center gap-2">
         {noProgress > 0 && <Pill tone="amber">{noProgress} year-end progress still to write</Pill>}
-        {unrated > 0 && <Pill tone="amber">{unrated} competency rating(s) still to give</Pill>}
+        {unrated > 0 && <Pill tone="amber">{unrated} competency ratings still to give</Pill>}
         {hasComps && noProgress === 0 && unrated === 0 && !declared && <Pill tone="amber">Tick the declaration to submit</Pill>}
         {saved && <span className="text-xs text-emerald-600">Draft saved</span>}
         <div className="ml-auto flex gap-2">

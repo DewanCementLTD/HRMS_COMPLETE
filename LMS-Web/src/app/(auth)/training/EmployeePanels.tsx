@@ -161,7 +161,7 @@ export function RequestTrainingPanel({ card, token, onSubmitted }: Auth & { onSu
       )}
 
       {draft && (
-        <Modal title="Request training" subtitle="Your request will be reviewed before HR books a session." onClose={() => setDraft(null)}
+        <Modal title="Request Training" subtitle="Your request will be reviewed before HR books a session." onClose={() => setDraft(null)}
           footer={<>
             <Button variant="secondary" onClick={() => setDraft(null)}>Cancel</Button>
             <Button onClick={submit} loading={saving}>Submit request</Button>
@@ -212,7 +212,7 @@ export function MyRequestsPanel({ card, token }: Auth) {
     <Card>
       <CardContent className="py-4">
         <div className="flex items-center mb-3">
-          <p className="text-sm text-slate-500">{items.length} request(s)</p>
+          <p className="text-sm text-slate-500">{items.length} requests</p>
           <Button variant="secondary" size="sm" className="ml-auto" onClick={load} disabled={loading}>
             <RefreshCw className={`h-4 w-4 mr-1 ${loading ? "animate-spin" : ""}`} /> Refresh
           </Button>
@@ -279,7 +279,7 @@ function FeedbackModal({ card, token, t, onClose }: Auth & { t: MyTraining; onCl
   }
 
   return (
-    <Modal size="sm" title="Training feedback" subtitle={t.course_title} onClose={() => onClose(false)}
+    <Modal size="sm" title="Training Feedback" subtitle={t.course_title} onClose={() => onClose(false)}
       footer={<><Button variant="secondary" onClick={() => onClose(false)}>Cancel</Button><Button onClick={save} loading={saving}>Submit</Button></>}>
       <div className="space-y-3">
         <ErrorBox error={error} />
@@ -376,13 +376,13 @@ export function MyTrainingsPanel({ card, token }: Auth) {
         <>
           {upcoming.length > 0 && (
             <section className="space-y-3">
-              <h3 className="text-sm font-semibold text-gray-500 uppercase tracking-wide">Upcoming & ongoing</h3>
+              <h3 className="text-sm font-semibold text-gray-500 capitalize tracking-wide">Upcoming & ongoing</h3>
               <div className="grid gap-4 lg:grid-cols-2">{upcoming.map(renderCard)}</div>
             </section>
           )}
           {past.length > 0 && (
             <section className="space-y-3">
-              <h3 className="text-sm font-semibold text-gray-500 uppercase tracking-wide">Training history</h3>
+              <h3 className="text-sm font-semibold text-gray-500 capitalize tracking-wide">Training history</h3>
               <div className="grid gap-4 lg:grid-cols-2">{past.map(renderCard)}</div>
             </section>
           )}
@@ -391,7 +391,7 @@ export function MyTrainingsPanel({ card, token }: Auth) {
       {test && <TestRunner card={card} token={token} participantId={test.pid} kind={test.kind}
         onClose={() => { setTest(null); load(); }} />}
       {outlineFor && (
-        <Modal title="Course outline" subtitle={`${outlineFor.course_title} · ${outlineFor.trainer_name || "Trainer"}`} onClose={() => setOutlineFor(null)}>
+        <Modal title="Course Outline" subtitle={`${outlineFor.course_title} · ${outlineFor.trainer_name || "Trainer"}`} onClose={() => setOutlineFor(null)}>
           <OutlineView outline={outlineFor} onDownload={() => downloadPdf(meApi.outlinePath(card, outlineFor.session_id), outlineFor.outline_file_name || "outline", token)
             .catch((e) => alert(e instanceof Error ? e.message : "Download failed"))} />
         </Modal>

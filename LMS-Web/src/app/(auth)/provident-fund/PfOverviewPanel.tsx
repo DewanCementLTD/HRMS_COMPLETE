@@ -39,10 +39,10 @@ export function PfOverviewPanel({ adminCardNo, onOpenMembers }: { adminCardNo: s
   // Things HR should know about this company's PF data, derived from the figures.
   const notes: string[] = [];
   if (c.not_on_master > 0) {
-    notes.push(`${c.not_on_master} PF balance record(s) belong to employee codes that are not on the employee master. They are counted in the fund total.`);
+    notes.push(`${c.not_on_master} PF balance records belong to employee codes that are not on the employee master. They are counted in the fund total.`);
   }
   if (c.pf_flagged > 0 && c.with_balance === 0) {
-    notes.push(`${c.pf_flagged} employee(s) are enrolled in PF but no balance has been posted yet.`);
+    notes.push(`${c.pf_flagged} employees are enrolled in PF but no balance has been posted yet.`);
   }
   if (c.members > 0 && c.pf_flagged === 0) {
     notes.push("Nobody in this company is enrolled in PF (PF flag), so the salary process deducts no PF. Enrol members from Members & Balances.");
@@ -69,7 +69,7 @@ export function PfOverviewPanel({ adminCardNo, onOpenMembers }: { adminCardNo: s
         <PfStatTile label="Contributions (posted)" value={pfMoney(t.contributions)} tone="good" />
         <PfStatTile label="Permanent withdrawals" value={pfMoney(t.withdrawals)} tone={t.withdrawals ? "bad" : "default"} />
         <PfStatTile label="Loans outstanding" value={pfMoney(t.loan_outstanding)} tone={t.loan_outstanding ? "warn" : "default"}
-          hint={`${c.active_loans} active loan(s)`} />
+          hint={`${c.active_loans} active loans`} />
         <PfStatTile label="Available (net of loans)" value={pfMoney(t.available)} />
         <PfStatTile label="Pending (not finalised)" value={pfMoney(t.pending)} tone={t.pending ? "warn" : "default"} />
       </div>
@@ -95,7 +95,7 @@ export function PfOverviewPanel({ adminCardNo, onOpenMembers }: { adminCardNo: s
           ) : (
             <div className="overflow-x-auto rounded-xl border border-line">
               <table className="w-full text-sm">
-                <thead className="bg-slate-50 text-slate-500 text-xs uppercase">
+                <thead className="bg-slate-50 text-slate-500 text-xs capitalize">
                   <tr>
                     <th className="px-3 py-2 text-left">Month</th>
                     <th className="px-3 py-2 text-right">Employees</th>

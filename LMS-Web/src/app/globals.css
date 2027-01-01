@@ -28,6 +28,16 @@ body {
   font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
 }
 
+/* Initcap everywhere: every word on screen and on paper starts with a capital.
+   Text in ALL CAPS needs lib/textCase.ts; "normal-case" opts out (e-mails, links,
+   file names, login ids). What people type into a field is never changed. */
+@layer base {
+  body, button, select, optgroup { text-transform: capitalize; }
+  input, textarea, code, pre, a[href^="mailto:"] { text-transform: none; }
+  ::placeholder { text-transform: capitalize; }
+  input[type="email"]::placeholder, input[type="url"]::placeholder { text-transform: none; }
+}
+
 /* Smooth scrollbar */
 ::-webkit-scrollbar {
   width: 6px;

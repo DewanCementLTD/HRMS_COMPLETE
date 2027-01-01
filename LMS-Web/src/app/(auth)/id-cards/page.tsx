@@ -132,7 +132,7 @@ export default function IDCardsPage() {
       {card && <EmployeeIDCard card={card} adminCardNo={user.card_no} onClose={() => setCard(null)} />}
       {bulkCards && <BulkCardSheet cards={bulkCards} adminCardNo={user.card_no} onClose={() => setBulkCards(null)} />}
 
-      <PageHeader title="Employee ID cards" subtitle="Generate, preview and print employee ID cards" />
+      <PageHeader title="Employee ID Cards" subtitle="Generate, preview and print employee ID cards" />
 
       <Card>
         <CardContent className="py-4">
@@ -168,11 +168,11 @@ export default function IDCardsPage() {
           ) : (
             <div className="overflow-x-auto rounded-xl border border-gray-100">
               <table className="w-full text-sm">
-                <thead className="bg-gray-50 text-gray-500 text-xs uppercase">
+                <thead className="bg-gray-50 text-gray-500 text-xs capitalize">
                   <tr>
                     <th className="px-4 py-2 w-8">
                       <input type="checkbox" checked={allVisibleSelected} onChange={toggleAll}
-                        className="accent-indigo-600 cursor-pointer" title="Select all" />
+                        className="accent-indigo-600 cursor-pointer" title="Select All" />
                     </th>
                     <th className="px-4 py-2 text-left">Empcode</th>
                     <th className="px-4 py-2 text-left">Name</th>

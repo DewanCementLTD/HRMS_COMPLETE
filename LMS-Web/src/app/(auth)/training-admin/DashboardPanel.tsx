@@ -73,7 +73,7 @@ export function DashboardPanel({ h, onGo }: { h: Hr; onGo: (tab: "requests" | "s
                 {d.upcoming.map((s) => (
                   <li key={s.session_id} className="py-2 flex items-center gap-3 cursor-pointer hover:bg-gray-50/60 rounded-lg px-1" onClick={() => onGo("sessions", s.session_id)}>
                     <div className="w-14 text-center shrink-0">
-                      <p className="text-[11px] uppercase text-gray-400">{new Date(`${s.start_date}T00:00:00`).toLocaleString("en", { month: "short" })}</p>
+                      <p className="text-[11px] capitalize text-gray-400">{new Date(`${s.start_date}T00:00:00`).toLocaleString("en", { month: "short" })}</p>
                       <p className="text-lg font-bold text-ink leading-none">{s.start_date.slice(8)}</p>
                     </div>
                     <div className="flex-1 min-w-0">

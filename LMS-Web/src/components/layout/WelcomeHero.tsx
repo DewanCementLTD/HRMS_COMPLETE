@@ -45,7 +45,7 @@ export function WelcomeHero({
 
       <div className="relative flex flex-col md:flex-row md:items-center md:justify-between gap-5">
         <div className="min-w-0">
-          <p suppressHydrationWarning className="text-[11px] sm:text-xs font-semibold tracking-[0.35em] uppercase text-brand">
+          <p suppressHydrationWarning className="text-[11px] sm:text-xs font-semibold tracking-[0.35em] capitalize text-brand">
             {greeting}
           </p>
           <h1 className="mt-2 text-2xl sm:text-3xl lg:text-[34px] font-extrabold text-ink tracking-tight leading-tight flex items-center gap-3">

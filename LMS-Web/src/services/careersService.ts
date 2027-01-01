@@ -1,3 +1,4 @@
+import { caseData } from "@/lib/textCase";
 // Public careers portal API (no login). Plain fetch: the portal must never
 // carry an HRMS session or redirect to the HRMS login on errors.
 const BASE = "/api/careers";
@@ -68,7 +69,7 @@ async function readJson<T>(res: Response): Promise<T> {
     if (res.status === 422 && body?.errors && typeof body.errors === "object") throw new FormError(msg, body.field ?? null, body.errors);
     throw new Error(msg);
   }
-  return body as T;
+  return caseData(body as T);
 }
 
 const enc = encodeURIComponent;

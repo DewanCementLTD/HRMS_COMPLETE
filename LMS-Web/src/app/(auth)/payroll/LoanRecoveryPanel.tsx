@@ -151,7 +151,7 @@ export function LoanRecoveryPanel({ adminCardNo }: { adminCardNo: string }) {
           {loading ? <Spinner /> : (
             <div className="overflow-x-auto rounded-xl border border-gray-100">
               <table className="w-full text-sm">
-                <thead className="bg-gray-50 text-gray-500 text-xs uppercase">
+                <thead className="bg-gray-50 text-gray-500 text-xs capitalize">
                   <tr>
                     <th className="px-3 py-2 text-left">Employee</th><th className="px-3 py-2 text-left">Code</th>
                     <th className="px-3 py-2 text-left">Designation</th><th className="px-3 py-2 text-left">Department</th>
@@ -194,7 +194,7 @@ export function LoanRecoveryPanel({ adminCardNo }: { adminCardNo: string }) {
 function Info({ label, value, mono, strong, accent }: { label: string; value?: string; mono?: boolean; strong?: boolean; accent?: boolean }) {
   return (
     <div className="bg-white rounded-lg border border-gray-100 px-3 py-2">
-      <p className="text-[10px] uppercase tracking-wide text-gray-400 font-semibold">{label}</p>
+      <p className="text-[10px] capitalize tracking-wide text-gray-400 font-semibold">{label}</p>
       <p className={`${mono ? "font-mono " : ""}${strong ? "font-bold " : "font-medium "}${accent ? "text-indigo-600" : "text-gray-800"} text-sm truncate`}>{value || "—"}</p>
     </div>
   );

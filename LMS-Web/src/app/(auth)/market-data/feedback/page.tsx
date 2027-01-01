@@ -19,7 +19,7 @@ export default function FeedbackPage() {
   const access = useAccess();
   return (
     <MdGate screen="MD_FEEDBACK">
-      <SimpleReport screen="MD_FEEDBACK" title="Feedback summary" subtitle="Feedback reasons counted by market for the period"
+      <SimpleReport screen="MD_FEEDBACK" title="Feedback Summary" subtitle="Feedback reasons counted by market for the period"
         fetch={mdApi.feedback} columns={columns} show={["compc", "range", "empcode", "market_id"]}
         above={() => access.can("MD", "MD_VISITS", "view") && (
           <p className="text-sm text-slate-500 mb-3">The original comments are on each visit: <Link className="text-brand" href="/market-data/visits">open market visits</Link>.</p>

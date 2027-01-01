@@ -1,5 +1,6 @@
 "use client";
 
+import { nameCase } from "@/lib/textCase";
 import { useState, useEffect, useCallback } from "react";
 import { Loader2, CalendarRange, Save } from "lucide-react";
 import { Button } from "@/components/ui/Button";
@@ -160,7 +161,7 @@ export function RosterDefaultPanel({
             >
               <option value="">Select shift…</option>
               {lov.map((l) => (
-                <option key={l.shift} value={l.shift}>{l.shift} — {l.descr}</option>
+                <option key={l.shift} value={l.shift}>{l.shift} — {nameCase(l.descr ?? "")}</option>
               ))}
             </select>
             {lov.length === 0 && (

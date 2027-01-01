@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 // @ts-expect-error -- node --test runs the .ts file directly, so the import needs its extension
-import { nameCase, caseData } from "./textCase.ts";
+import { nameCase, caseData, initCap } from "./textCase.ts";
 
 test("names and departments get capitals on each word, short known words stay upper", () => {
   assert.equal(nameCase("HAMMAD ALI"), "Hammad Ali");
@@ -36,4 +36,15 @@ test("caseData changes only name fields, at any depth, and keeps codes and ids",
     items: [{ name: "Bestway", value: "FINANCE", file_name: "CV.PDF", designation: "General Manager" }],
     n: 5, ok: true, nothing: null,
   });
+});
+
+test("words are judged one by one, so a half-capital name is fixed too", () => {
+  assert.equal(nameCase("MUHAMMAD Ali khan"), "Muhammad Ali Khan");
+  assert.equal(nameCase("Head of IT"), "Head Of IT");
+  assert.equal(nameCase("Ali's shop"), "Ali's Shop");
+});
+
+test("initCap for pop-ups, CSV and print windows", () => {
+  assert.equal(initCap("Delete this document? This can't be undone."), "Delete This Document? This Can't Be Undone.");
+  assert.equal(initCap("CASUAL LEAVE for HR, ali@x.com, cv.pdf"), "Casual Leave For HR, ali@x.com, cv.pdf");
 });

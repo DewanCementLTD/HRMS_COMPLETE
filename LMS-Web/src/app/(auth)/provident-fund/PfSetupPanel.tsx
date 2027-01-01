@@ -114,7 +114,7 @@ export function PfSetupPanel({ adminCardNo }: { adminCardNo: string }) {
           {loading ? <Spinner /> : (
             <div className="overflow-x-auto rounded-xl border border-gray-100">
               <table className="w-full text-sm">
-                <thead className="bg-gray-50 text-gray-500 text-xs uppercase">
+                <thead className="bg-gray-50 text-gray-500 text-xs capitalize">
                   <tr>
                     <th className="px-3 py-2 text-left">Year</th><th className="px-3 py-2 text-right">Profit rate</th>
                     <th className="px-3 py-2 text-right">PF loan markup</th><th className="px-3 py-2 text-left">Status</th>
@@ -146,7 +146,7 @@ export function PfSetupPanel({ adminCardNo }: { adminCardNo: string }) {
                           </Button>
                           {r.status !== "P" && (
                             <button onClick={() => confirm(`Delete the ${r.fy_label} rate?`) && run(`del${r.fy_from}`, () => deletePfRate(adminCardNo, compc, r.fy_from), "Rate deleted.")}
-                              className="text-red-500 hover:text-red-700" title="Delete rate"><Trash2 className="h-4 w-4" /></button>
+                              className="text-red-500 hover:text-red-700" title="Delete Rate"><Trash2 className="h-4 w-4" /></button>
                           )}
                         </div>
                       </td>

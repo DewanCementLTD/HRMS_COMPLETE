@@ -84,7 +84,7 @@ export function PfLoansPanel({ adminCardNo }: { adminCardNo: string }) {
           {loading && !items.length ? <Spinner /> : (
             <div className="overflow-x-auto rounded-xl border border-gray-100">
               <table className="w-full text-sm">
-                <thead className="bg-gray-50 text-gray-500 text-xs uppercase">
+                <thead className="bg-gray-50 text-gray-500 text-xs capitalize">
                   <tr>
                     <th className="px-3 py-2 text-left">Doc</th>
                     <th className="px-3 py-2 text-left">Employee</th>

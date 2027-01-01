@@ -115,7 +115,7 @@ export function EmployeeDocuments({ empcode, adminCardNo }: { empcode: string; a
         ) : (
           <div className="overflow-x-auto rounded-xl border border-gray-100">
             <table className="w-full text-sm">
-              <thead className="bg-gray-50 text-gray-500 text-xs uppercase">
+              <thead className="bg-gray-50 text-gray-500 text-xs capitalize">
                 <tr>
                   <th className="px-3 py-2 text-left">ID</th>
                   <th className="px-3 py-2 text-left">Type</th>

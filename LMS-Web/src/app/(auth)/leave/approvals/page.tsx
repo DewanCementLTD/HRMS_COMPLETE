@@ -81,7 +81,7 @@ export default function LeaveApprovalsPage() {
   return (
     <div className="animate-fade-in">
       <PageHeader
-        title="Leave approvals"
+        title="Leave Approvals"
         subtitle="Leave applications from the employees who report to you"
       />
 

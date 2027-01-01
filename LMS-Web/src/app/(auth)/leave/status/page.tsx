@@ -35,7 +35,7 @@ export default function LeaveStatusPage() {
   return (
     <div className="animate-fade-in">
       <PageHeader
-        title="Leave status"
+        title="Leave Status"
         subtitle="Track your leave applications"
         actions={
           <Button variant="secondary" size="sm" onClick={refresh}>
@@ -100,12 +100,12 @@ export default function LeaveStatusPage() {
               <table className="w-full">
                 <thead>
                   <tr className="border-b border-gray-100 bg-gray-50/50">
-                    <th className="text-left text-xs font-medium text-gray-500 uppercase tracking-wider px-6 py-3">Type</th>
-                    <th className="text-left text-xs font-medium text-gray-500 uppercase tracking-wider px-6 py-3">From</th>
-                    <th className="text-left text-xs font-medium text-gray-500 uppercase tracking-wider px-6 py-3">To</th>
-                    <th className="text-left text-xs font-medium text-gray-500 uppercase tracking-wider px-6 py-3">Days</th>
-                    <th className="text-left text-xs font-medium text-gray-500 uppercase tracking-wider px-6 py-3">Reason</th>
-                    <th className="text-left text-xs font-medium text-gray-500 uppercase tracking-wider px-6 py-3">Status</th>
+                    <th className="text-left text-xs font-medium text-gray-500 capitalize tracking-wider px-6 py-3">Type</th>
+                    <th className="text-left text-xs font-medium text-gray-500 capitalize tracking-wider px-6 py-3">From</th>
+                    <th className="text-left text-xs font-medium text-gray-500 capitalize tracking-wider px-6 py-3">To</th>
+                    <th className="text-left text-xs font-medium text-gray-500 capitalize tracking-wider px-6 py-3">Days</th>
+                    <th className="text-left text-xs font-medium text-gray-500 capitalize tracking-wider px-6 py-3">Reason</th>
+                    <th className="text-left text-xs font-medium text-gray-500 capitalize tracking-wider px-6 py-3">Status</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-50">

@@ -65,7 +65,7 @@ export function NewUserModal({
 
   return (
     <Modal
-      title="New HR user"
+      title="New HR User"
       subtitle="Creates a SEC_USERNAME account and its company and branch access"
       size="lg"
       onClose={onClose}

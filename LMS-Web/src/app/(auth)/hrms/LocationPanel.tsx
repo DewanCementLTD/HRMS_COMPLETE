@@ -1,5 +1,6 @@
 "use client";
 
+import { initCap } from "@/lib/textCase";
 import { toLocalYmd } from "@/lib/utils";
 import { useState, useEffect, useCallback, useRef } from "react";
 import { MapPin, RefreshCw, ChevronRight, Clock, Navigation, Settings, Save, X } from "lucide-react";
@@ -215,7 +216,7 @@ function PointsDrawer({
           <button
             onClick={onClose}
             className="p-2 rounded-xl bg-white border border-gray-200 hover:bg-red-50 hover:border-red-300 text-gray-500 hover:text-red-600 transition-all shadow-sm"
-            title="Close (esc)"
+            title="Close (Esc)"
           >
             <X className="h-4 w-4" />
           </button>
@@ -249,7 +250,7 @@ function PointsDrawer({
                       {formatTime(pt.recorded_at)}
                     </span>
                     {pt.accuracy > 0 && (
-                      <span className="text-xs text-gray-400">±{Math.round(pt.accuracy)}m accuracy</span>
+                      <span className="text-xs text-gray-400">{`±${Math.round(pt.accuracy)}m accuracy`}</span>
                     )}
                   </div>
                   <p className="text-xs text-gray-500 mt-0.5 font-mono">
@@ -269,7 +270,7 @@ function PointsDrawer({
                   target="_blank"
                   rel="noopener noreferrer"
                   className="shrink-0 p-1.5 rounded-lg hover:bg-indigo-100 text-indigo-500 transition-colors"
-                  title="Open in Google Maps"
+                  title="Open In Google Maps"
                 >
                   <Navigation className="h-4 w-4" />
                 </a>
@@ -399,7 +400,7 @@ function TrackSettingsTab({ adminCardNo }: { adminCardNo: string }) {
           type="button"
           onClick={() => toggleTrackFilter("Y")}
           aria-pressed={trackFilter === "Y"}
-          title={trackFilter === "Y" ? "Show all employees" : "Show only employees with tracking enabled"}
+          title={initCap(trackFilter === "Y" ? "Show all employees" : "Show only employees with tracking enabled")}
           className={`px-4 py-2 rounded-xl border text-sm transition-colors ${
             trackFilter === "Y"
               ? "bg-emerald-600 border-emerald-600 text-white"
@@ -413,7 +414,7 @@ function TrackSettingsTab({ adminCardNo }: { adminCardNo: string }) {
           type="button"
           onClick={() => toggleTrackFilter("N")}
           aria-pressed={trackFilter === "N"}
-          title={trackFilter === "N" ? "Show all employees" : "Show only employees with tracking disabled"}
+          title={initCap(trackFilter === "N" ? "Show all employees" : "Show only employees with tracking disabled")}
           className={`px-4 py-2 rounded-xl border text-sm transition-colors ${
             trackFilter === "N"
               ? "bg-gray-700 border-gray-700 text-white"
@@ -458,12 +459,12 @@ function TrackSettingsTab({ adminCardNo }: { adminCardNo: string }) {
             <table className="min-w-full divide-y divide-gray-100">
               <thead className="bg-gray-50">
                 <tr>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Employee</th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Code</th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Track location</th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap">
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 capitalize tracking-wider">Employee</th>
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 capitalize tracking-wider">Code</th>
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 capitalize tracking-wider">Track location</th>
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 capitalize tracking-wider whitespace-nowrap">
                     Capture interval
-                    <span className="block text-[10px] normal-case font-normal text-gray-400">How often GPS is recorded</span>
+                    <span className="block text-[10px] font-normal text-gray-400">How often GPS is recorded</span>
                   </th>
                   <th className="px-4 py-3" />
                 </tr>
@@ -763,7 +764,7 @@ export function LocationPanel({
                       {["Employee", "Card No", "Last Seen", "Coordinates", "Points", ""].map((h) => (
                         <th
                           key={h}
-                          className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap"
+                          className="px-4 py-3 text-left text-xs font-semibold text-gray-500 capitalize tracking-wider whitespace-nowrap"
                         >
                           {h}
                         </th>

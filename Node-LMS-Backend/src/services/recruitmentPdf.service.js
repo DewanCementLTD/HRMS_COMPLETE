@@ -3,6 +3,7 @@ import fs from 'fs';
 import path from 'path';
 import zlib from 'zlib';
 
+import { initCap } from '../utils/initCap.js';
 import { logger } from '../utils/logger.js';
 
 // ---------------------------------------------------------------------------
@@ -108,7 +109,7 @@ export const visualOrder = (line) => {
 };
 
 const printable = (v) => {
-  const s = str(v).replace(/\r\n?/g, '\n').replace(/\t/g, ' ').replace(/[\x00-\x09\x0B-\x1F\x7F\u200E\u200F\u202A-\u202E\u2066-\u2069]/g, '');
+  const s = initCap(str(v)).replace(/\r\n?/g, '\n').replace(/\t/g, ' ').replace(/[\x00-\x09\x0B-\x1F\x7F\u200E\u200F\u202A-\u202E\u2066-\u2069]/g, '');
   return hasArial ? s : s.replace(NOT_LATIN, '[see Applicants.csv]');
 };
 
@@ -182,7 +183,7 @@ const startDoc = (title, content) => {
     y += 8;
     doc.rect(MARGIN, y, W, 17).fill('#eeeeee');
     font(true, 10);
-    drawLine(doc, text, MARGIN + PAD, y + 3, W);
+    drawLine(doc, initCap(text), MARGIN + PAD, y + 3, W);
     y += 20;
   };
   /** One bordered row; it continues on the next page when it is taller than the space left. */
@@ -253,7 +254,7 @@ const TABLE_SHARES = {
 export const buildFormPdf = async ({ form, photo = null, submittedAt = null, name = '' }) => {
   const p = startDoc('Pre-Employment Application Form', [form, name]);
   if (!form) {
-    p.paragraph('PRE - EMPLOYMENT APPLICATION FORM', { bold: true, size: 14, align: 'center' });
+    p.paragraph('Pre - Employment Application Form', { bold: true, size: 14, align: 'center' });
     p.space(12);
     if (name) p.paragraph(name, { bold: true, size: 11, align: 'center' });
     p.paragraph('No form on record', { size: 11, align: 'center' });
@@ -270,7 +271,7 @@ export const buildFormPdf = async ({ form, photo = null, submittedAt = null, nam
       logger.warn(`[EXPORT] a form photo could not be placed in the PDF: ${e?.message ?? e}`);
     }
   }
-  p.paragraph('PRE - EMPLOYMENT APPLICATION FORM', { bold: true, size: 14, align: 'center', width: headWidth });
+  p.paragraph('Pre - Employment Application Form', { bold: true, size: 14, align: 'center', width: headWidth });
   p.paragraph([str(form.company), `Submitted online ${str(submittedAt)}`].filter(Boolean).join(' · '), { align: 'center', width: headWidth });
   p.space(headWidth < p.W ? 82 : 8);
 
@@ -293,7 +294,7 @@ const pct = (v) => (v === null || v === undefined ? '-' : `${v}%`);
 /** Scores and summary of the latest evaluation (a rankJobApplicants row). No model, date or token data. */
 export const buildEvaluationPdf = async (a, jobTitle) => {
   const p = startDoc('AI Evaluation', [a, jobTitle]);
-  p.paragraph('AI EVALUATION', { bold: true, size: 14, align: 'center' });
+  p.paragraph('AI Evaluation', { bold: true, size: 14, align: 'center' });
   p.space(10);
   const line = (label, value) => p.row([label, str(value)], [0.32, 0.68], { boldFirst: true });
   line('Candidate', a.candidate_name || 'Unnamed');

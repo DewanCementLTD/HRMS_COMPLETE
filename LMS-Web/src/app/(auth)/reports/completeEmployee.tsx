@@ -6,6 +6,7 @@
 
 import { CompanyLogo } from "@/components/ui/CompanyLogo";
 import { downloadTableCsv } from "@/lib/printTable";
+import { initCap } from "@/lib/textCase";
 import type { CompleteEmployeeReport, CompleteEmployeeRow, ReportMetaData } from "@/services/reportService";
 
 type Key = keyof CompleteEmployeeRow;
@@ -74,7 +75,7 @@ export const CED_COLUMNS: CedField[] = CED_SECTIONS.flatMap((s) => s.fields);
 const money = (v: unknown) => (v == null || v === "" || Number(v) === 0 ? "" : Math.round(Number(v)).toLocaleString("en-US"));
 export const cedCell = (r: CompleteEmployeeRow | Record<string, unknown>, f: CedField): string => {
   const v = (r as Record<string, unknown>)[f.key];
-  return f.money ? money(v) : String(v ?? "");
+  return f.money ? money(v) : initCap(String(v ?? ""));
 };
 
 /** The filters the run used, as one readable line (CSV header, print sheet). */
@@ -116,7 +117,7 @@ export function CompleteEmployeeSheet({ data, companyName, compc }: {
         </div>
         <h2 className="text-sm font-bold text-red-700 mt-0.5">Complete employee detail</h2>
         {filters && <div className="text-[10px] text-gray-700 mt-0.5">{filters}</div>}
-        <div className="text-[10px] text-gray-500">{rows.length} employee(s)</div>
+        <div className="text-[10px] text-gray-500">{rows.length} employees</div>
       </div>
 
       {rows.map((r, i) => (
@@ -130,7 +131,7 @@ export function CompleteEmployeeSheet({ data, companyName, compc }: {
             if (!filled.length) return null;
             return (
               <div key={s.title} className="px-2 py-1 border-b border-gray-300 last:border-0">
-                <div className="text-[9px] font-bold uppercase tracking-wide text-indigo-700">{s.title}</div>
+                <div className="text-[9px] font-bold capitalize tracking-wide text-indigo-700">{s.title}</div>
                 <div className="grid grid-cols-4 gap-x-3 gap-y-0.5 text-[9.5px]">
                   {filled.map((f) => (
                     <div key={f.key} className="flex gap-1 min-w-0">

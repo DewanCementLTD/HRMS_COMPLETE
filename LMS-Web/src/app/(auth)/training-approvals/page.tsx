@@ -68,7 +68,7 @@ export default function TrainingApprovalsPage() {
 
   return (
     <div className="animate-fade-in">
-      <PageHeader title="Training approvals" subtitle="Approve your team's training requests and nominate team members"
+      <PageHeader title="Training Approvals" subtitle="Approve your team's training requests and nominate team members"
         actions={token ? <Button variant="secondary" size="sm" onClick={load} disabled={loading}>
           <RefreshCw className={`h-4 w-4 mr-1 ${loading ? "animate-spin" : ""}`} /> Refresh</Button> : undefined} />
       {!token ? <Card><SignInAgain /></Card> : (
@@ -197,7 +197,7 @@ function TeamPanel({ card, token, onNominated }: { card: string; token: string; 
         {team.length === 0 ? <Empty>No active employees name you as their HOD.</Empty> : (
           <div className="overflow-x-auto rounded-xl border border-gray-100">
             <table className="w-full text-sm">
-              <thead className="bg-gray-50 text-gray-500 text-xs uppercase">
+              <thead className="bg-gray-50 text-gray-500 text-xs capitalize">
                 <tr>
                   <th className="px-3 py-2 text-left">Employee</th>
                   <th className="px-3 py-2 text-left">Department</th>
@@ -217,7 +217,7 @@ function TeamPanel({ card, token, onNominated }: { card: string; token: string; 
                     <td className="px-3 py-2 text-center tabular-nums">{m.open_requests}</td>
                     <td className="px-3 py-2">
                       <div className="flex justify-end gap-1">
-                        <button title="Training history" onClick={() => openHistory(m)} className="p-1.5 rounded-lg text-gray-600 hover:bg-gray-100"><History className="h-4 w-4" /></button>
+                        <button title="Training History" onClick={() => openHistory(m)} className="p-1.5 rounded-lg text-gray-600 hover:bg-gray-100"><History className="h-4 w-4" /></button>
                         <Button size="sm" variant="secondary" onClick={() => { setFormError(null); setNominate({ m, draft: emptyDraft() }); }}>
                           <UserPlus className="h-4 w-4 mr-1" />Nominate</Button>
                       </div>
@@ -244,7 +244,7 @@ function TeamPanel({ card, token, onNominated }: { card: string; token: string; 
         <Modal title={`Training history — ${history.m.name}`} onClose={() => setHistory(null)}>
           {!history.items ? <Spinner /> : history.items.length === 0 ? <Empty>No trainings yet.</Empty> : (
             <table className="w-full text-sm">
-              <thead className="text-xs uppercase text-gray-500"><tr>
+              <thead className="text-xs capitalize text-gray-500"><tr>
                 <th className="py-1.5 text-left">Course</th><th className="text-left">Dates</th><th className="text-left">Result</th>
                 <th className="text-right">Attend.</th><th className="text-right">Pre / post</th></tr></thead>
               <tbody className="divide-y divide-gray-50">

@@ -1,5 +1,6 @@
 "use client";
 
+import { nameCase } from "@/lib/textCase";
 import { Fragment, useState, useEffect, useMemo, useCallback } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { FileText, Printer, DollarSign, Users, CheckSquare, Square, Search, ChevronLeft, Download } from "lucide-react";
@@ -34,7 +35,7 @@ const REPORT_CATALOG: ReportMeta[] = [
 
   // General (non-monetary)
   { id: "absent-supp", title: "Employee absent and supplimentary days report", category: "general", description: "Absent days and supplementary days per employee for a period" },
-  { id: "active-employees", title: "ALL active employee detail report", category: "general", description: "Active employee roster with grade, designation, department and joining dates" },
+  { id: "active-employees", title: "All active employee detail report", category: "general", description: "Active employee roster with grade, designation, department and joining dates" },
   { id: "complete-employee-detail", title: "Complete employee detail", category: "general", description: "Every employee field — identity, contact, employment, pay, next of kin — with all filters" },
   { id: "monthly-attendance", title: "Monthly attendance report", category: "general", description: "Colour-coded day grid (PO, PL, HD, A, R, H, leaves) per department with DED and earned days" },
   { id: "monthly-absent", title: "Monthly absent report", category: "general", description: "Absent and half days per employee, by department, with deduction days" },
@@ -302,7 +303,7 @@ export default function ReportsPage() {
       )}
 
       <PageHeader
-        title="HR & payroll reports"
+        title="HR & Payroll Reports"
         subtitle="Company- and branch-scoped reports with print-ready output"
       />
 
@@ -627,7 +628,7 @@ function ReportHead({ reportId, columns, hasOtHours }: { reportId: ReportType; c
           <th className={TH}>Card no</th>
           <th className={TH}>Employee name</th>
           {hasOtHours && <th className={`${TH} text-center`}>OT hours</th>}
-          {columns.map((c) => <th key={c} className={`${TH} text-right`}>{c}</th>)}
+          {columns.map((c) => <th key={c} className={`${TH} text-right`}>{nameCase(c)}</th>)}
           <th className={`${TH} text-right text-indigo-900`}>Total</th>
         </>
       );

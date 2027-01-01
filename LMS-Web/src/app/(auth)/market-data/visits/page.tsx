@@ -52,7 +52,7 @@ function VisitsScreen() {
   const pages = data ? Math.max(1, Math.ceil(data.total / PAGE)) : 1;
   return (
     <div>
-      <PageHeader title="Market visits" subtitle="All submissions from the mobile app (read-only)" actions={<MdExport screen="MD_VISITS" build={build} />} />
+      <PageHeader title="Market Visits" subtitle="All submissions from the mobile app (read-only)" actions={<MdExport screen="MD_VISITS" build={build} />} />
       <MdFilterBar value={f} onChange={(v) => go(v, 1)} lists={lists}
         show={["compc", "range", "empcode", "market_id", "retailer_id", "brand_id"]} />
       {(error || listError) && <div className="mb-4"><Alert type="error" message={error || listError} /></div>}

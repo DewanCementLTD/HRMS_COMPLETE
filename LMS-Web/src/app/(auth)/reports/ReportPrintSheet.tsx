@@ -12,6 +12,7 @@ import type {
 } from "@/services/reportService";
 import { CompleteEmployeeSheet } from "./completeEmployee";
 import { downloadTableCsv } from "@/lib/printTable";
+import { initCap, nameCase } from "@/lib/textCase";
 import { AttendanceFormatSheet, isAttFormat, narrowReport } from "./attendanceFormats";
 
 export type ReportType =
@@ -168,7 +169,7 @@ export function ReportPrintSheet({
         <div className="flex items-center gap-3">
           <span className="font-semibold text-sm">{reportTitle}</span>
           <span className="text-xs bg-indigo-600 px-2 py-0.5 rounded text-indigo-100 font-mono">
-            {recordCount} record(s)
+            {recordCount} records
           </span>
         </div>
         <div className="flex items-center gap-2">
@@ -296,7 +297,7 @@ function AbsentSuppSheet({ data, companyName, compc, meta, badges }: {
   return (
     <>
       <StandardHeader
-        title="Employee absent and supplimentary days report"
+        title="Employee Absent And Supplimentary Days Report"
         {...{ companyName, compc, meta, badges }}
       />
       <table className="w-full border-collapse border border-black text-[11px]">
@@ -363,9 +364,9 @@ function PivotSheet({ data, title, companyName, compc, meta, badges }: {
             <th className={`${TH} bg-cyan-50 w-16`}>Code</th>
             <th className={`${TH} bg-cyan-50 w-16`}>Card no</th>
             <th className={`${TH} bg-cyan-50 text-left`}>Employee name</th>
-            {ot && <th className={`${TH} bg-orange-100 whitespace-nowrap`}>OT HOURS</th>}
+            {ot && <th className={`${TH} bg-orange-100 whitespace-nowrap`}>OT Hours</th>}
             {cols.map((c) => (
-              <th key={c} className={`${TH} bg-cyan-100 whitespace-nowrap`}>{c}</th>
+              <th key={c} className={`${TH} bg-cyan-100 whitespace-nowrap`}>{nameCase(c)}</th>
             ))}
             <th className={`${TH} bg-purple-200`}>Total</th>
           </tr>
@@ -459,7 +460,7 @@ function MonthWiseSheet({ data, companyName, compc, meta }: {
             <th className={`${TH} w-16`}>Code</th>
             <th className={`${TH} w-16`}>Card no</th>
             <th className={`${TH} text-left`}>Employee name</th>
-            {cols.map((c) => <th key={c} className={`${TH} whitespace-nowrap`}>{c}</th>)}
+            {cols.map((c) => <th key={c} className={`${TH} whitespace-nowrap`}>{nameCase(c)}</th>)}
             <th className={TH}>Total</th>
           </tr>
         </thead>
@@ -504,12 +505,12 @@ function ReconSheet({ data, title, companyName, meta }: {
     <>
       <div className="mb-3">
         <div className="flex items-start justify-between">
-          <h1 className="text-lg font-bold text-black uppercase">{companyName}</h1>
+          <h1 className="text-lg font-bold text-black capitalize">{companyName}</h1>
           <div className="font-bold underline text-sm">{meta?.location_name}</div>
         </div>
         <h2 className="text-sm font-bold text-black">{title}</h2>
         <div className="text-[11px] font-bold underline mt-1">
-          For the month of {from.toUpperCase()} And {to.toUpperCase()}
+          For the month of {initCap(from)} And {initCap(to)}
         </div>
         <div className="text-right text-[10px] mt-1">
           Report run on:&nbsp;&nbsp;&nbsp;{longStamp(meta?.generated_at)}
@@ -520,14 +521,14 @@ function ReconSheet({ data, title, companyName, meta }: {
         <table key={g.trans_id} className="w-full border-collapse border border-black text-[11px] mb-4">
           <thead>
             <tr>
-              <th className={`${TH} text-blue-700`} colSpan={6}>{g.descr}</th>
+              <th className={`${TH} text-blue-700`} colSpan={6}>{nameCase(g.descr ?? "")}</th>
             </tr>
             <tr>
               <th className={`${TH} w-16`}>Code</th>
               <th className={`${TH} w-16`}>Card no</th>
               <th className={`${TH} text-left`}>Employee name</th>
-              <th className={`${TH} w-28`}>{from.toUpperCase()}</th>
-              <th className={`${TH} w-28`}>{to.toUpperCase()}</th>
+              <th className={`${TH} w-28`}>{initCap(from)}</th>
+              <th className={`${TH} w-28`}>{initCap(to)}</th>
               <th className={`${TH} w-24`}>Variance</th>
             </tr>
           </thead>
@@ -543,7 +544,7 @@ function ReconSheet({ data, title, companyName, meta }: {
               </tr>
             ))}
             <tr className="font-bold text-blue-700">
-              <td className={TD} colSpan={3}>Total of {g.descr}</td>
+              <td className={TD} colSpan={3}>Total of {nameCase(g.descr ?? "")}</td>
               <td className={`${TD} text-right font-mono`}>{n0(g.totals.from_amount)}</td>
               <td className={`${TD} text-right font-mono`}>{n0(g.totals.to_amount)}</td>
               <td className={`${TD} text-right font-mono`}>{n0(g.totals.variance)}</td>
@@ -638,7 +639,7 @@ function ActiveEmployeesSheet({ data, companyName, compc, meta, badges }: {
   meta?: ReportMetaData; badges: string[];
 }) {
   const rows = data?.rows ?? [];
-  const label = { A: "ALL Active", C: "Confirmed", U: "Un-Confirmed" }[
+  const label = { A: "All Active", C: "Confirmed", U: "Un-Confirmed" }[
     String(meta?.filters?.rtype ?? "A") as "A" | "C" | "U"
   ];
 
@@ -740,7 +741,7 @@ function PfDetailSheet({ data, companyName, compc }: {
           <tr className="bg-gray-200">
             {["S.No", "Month / Year", "Actual Basic", "Earned Basic", "Actual Gross",
               "Earned Gross", "P.F Contribution", "Balance"].map((c) => (
-              <th key={c} className="border border-gray-500 px-2 py-1.5 font-bold text-center">{c}</th>
+              <th key={c} className="border border-gray-500 px-2 py-1.5 font-bold text-center">{nameCase(c)}</th>
             ))}
           </tr>
         </thead>
@@ -930,7 +931,7 @@ function LateSheet({ data, companyName, compc, meta, badges }: {
           ))}
           {rows.length > 0 && (
             <tr className="bg-gray-100 font-bold">
-              <td className={`${TD} text-right`} colSpan={5}>Total : {rows.length} employee(s)</td>
+              <td className={`${TD} text-right`} colSpan={5}>Total : {rows.length} employees</td>
               <td className={`${TD} text-center`}>{tot.late}</td>
               <td className={`${TD} text-center font-mono`}>{hhmm(tot.mins)}</td>
               <td className={`${TD} text-center`}>{tot.early}</td>
@@ -995,7 +996,7 @@ function StaffStrengthSheet({ data, companyName, compc }: {
       <div className="mb-3">
         <div className="flex items-center gap-2">
           <CompanyLogo compc={compc} className="h-7 max-w-[70px]" />
-          <h1 className="text-lg font-bold text-blue-700 tracking-wide uppercase">{companyName}</h1>
+          <h1 className="text-lg font-bold text-blue-700 tracking-wide capitalize">{companyName}</h1>
         </div>
         <h2 className="text-sm font-bold mt-1">{staffStrengthTitle(data.meta)}</h2>
         <div className="text-[10px] text-gray-700 mt-0.5">

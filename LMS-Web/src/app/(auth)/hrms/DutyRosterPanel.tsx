@@ -1,5 +1,6 @@
 "use client";
 
+import { nameCase } from "@/lib/textCase";
 import { useState, useEffect, useCallback } from "react";
 import { ArrowLeft, Printer, CalendarDays, CalendarRange, Pencil, Check, X, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
@@ -126,7 +127,7 @@ export function DutyRosterPanel({
       setBulkDays([]);
       setBulkPicked([]);
       load(month);          // pull the roster back with the new shifts
-      alert(`${res.updated} roster day(s) changed to shift ${res.shift}.`);
+      alert(`${res.updated} roster days changed to shift ${res.shift}.`);
     } catch (e) {
       setBulkError(e instanceof Error ? e.message : "Failed to change the shifts");
     } finally {
@@ -243,7 +244,7 @@ export function DutyRosterPanel({
           this company and branch's own list. */}
       {bulkOpen && (
         <Modal
-          title="Change shifts"
+          title="Change Shifts"
           subtitle={`${emp.name} · ${emp.cardNo}`}
           size="md"
           onClose={() => setBulkOpen(false)}
@@ -378,7 +379,7 @@ export function DutyRosterPanel({
               >
                 <option value="">Select shift…</option>
                 {lov.map((l) => (
-                  <option key={l.shift} value={l.shift}>{l.shift} — {l.descr}</option>
+                  <option key={l.shift} value={l.shift}>{l.shift} — {nameCase(l.descr ?? "")}</option>
                 ))}
               </select>
               {lov.length === 0 && (
@@ -463,7 +464,7 @@ export function DutyRosterPanel({
                           ? lov
                           : [...lov, { shift: r.shift, descr: "current" }]
                         ).map((l) => (
-                          <option key={l.shift} value={l.shift}>{l.shift} — {l.descr}</option>
+                          <option key={l.shift} value={l.shift}>{l.shift} — {nameCase(l.descr ?? "")}</option>
                         ))}
                       </select>
                     ) : (
@@ -557,7 +558,7 @@ export function DutyRosterPanel({
 function Field({ label, value, mono }: { label: string; value?: string; mono?: boolean }) {
   return (
     <div>
-      <p className="text-[11px] font-semibold uppercase tracking-wide text-gray-400">{label}</p>
+      <p className="text-[11px] font-semibold capitalize tracking-wide text-gray-400">{label}</p>
       <p className={`text-sm font-medium text-gray-900 ${mono ? "font-mono" : ""}`}>{value || "—"}</p>
     </div>
   );

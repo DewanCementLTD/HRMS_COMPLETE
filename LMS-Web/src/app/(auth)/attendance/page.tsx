@@ -1,5 +1,6 @@
 "use client";
 
+import { initCap } from "@/lib/textCase";
 import { useAttendanceController } from "@/controllers/useAttendanceController";
 import { useAuth } from "@/context/AuthContext";
 import { Card, CardContent, CardHeader } from "@/components/ui/Card";
@@ -28,7 +29,7 @@ export default function AttendancePage() {
     const csv = [headers, ...rows]
       .map((row) => row.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(","))
       .join("\n");
-    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const blob = new Blob([initCap(csv)], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
@@ -173,15 +174,15 @@ export default function AttendancePage() {
               <table className="w-full">
                 <thead>
                   <tr className="border-b border-gray-100 bg-gray-50/50">
-                    <th className="text-left text-xs font-medium text-gray-500 uppercase tracking-wider px-6 py-3">Date</th>
-                    <th className="text-left text-xs font-medium text-gray-500 uppercase tracking-wider px-6 py-3">Day</th>
-                    <th className="text-left text-xs font-medium text-gray-500 uppercase tracking-wider px-6 py-3">In time</th>
-                    <th className="text-left text-xs font-medium text-gray-500 uppercase tracking-wider px-6 py-3">Out time</th>
-                    <th className="text-left text-xs font-medium text-gray-500 uppercase tracking-wider px-6 py-3">Working hrs</th>
-                    <th className="text-left text-xs font-medium text-gray-500 uppercase tracking-wider px-6 py-3">Late</th>
-                    <th className="text-left text-xs font-medium text-gray-500 uppercase tracking-wider px-6 py-3">Half day</th>
-                    <th className="text-left text-xs font-medium text-gray-500 uppercase tracking-wider px-6 py-3">Status</th>
-                    <th className="text-left text-xs font-medium text-gray-500 uppercase tracking-wider px-6 py-3">Remarks</th>
+                    <th className="text-left text-xs font-medium text-gray-500 capitalize tracking-wider px-6 py-3">Date</th>
+                    <th className="text-left text-xs font-medium text-gray-500 capitalize tracking-wider px-6 py-3">Day</th>
+                    <th className="text-left text-xs font-medium text-gray-500 capitalize tracking-wider px-6 py-3">In time</th>
+                    <th className="text-left text-xs font-medium text-gray-500 capitalize tracking-wider px-6 py-3">Out time</th>
+                    <th className="text-left text-xs font-medium text-gray-500 capitalize tracking-wider px-6 py-3">Working hrs</th>
+                    <th className="text-left text-xs font-medium text-gray-500 capitalize tracking-wider px-6 py-3">Late</th>
+                    <th className="text-left text-xs font-medium text-gray-500 capitalize tracking-wider px-6 py-3">Half day</th>
+                    <th className="text-left text-xs font-medium text-gray-500 capitalize tracking-wider px-6 py-3">Status</th>
+                    <th className="text-left text-xs font-medium text-gray-500 capitalize tracking-wider px-6 py-3">Remarks</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-50">
@@ -204,7 +205,7 @@ export default function AttendancePage() {
                         </div>
                       </td>
                       <td className="px-6 py-4 text-sm text-gray-600">
-                        {record.w_hrs ?? 0}h {record.w_mnt ?? 0}m
+                        {`${record.w_hrs ?? 0}h ${record.w_mnt ?? 0}m`}
                       </td>
                       <td className="px-6 py-4 text-sm">
                         {record.is_late ? (

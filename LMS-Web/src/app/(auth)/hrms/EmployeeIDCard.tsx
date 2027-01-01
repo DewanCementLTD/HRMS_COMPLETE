@@ -1,5 +1,6 @@
 "use client";
 
+import { initCap } from "@/lib/textCase";
 import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { X, Printer, RotateCw } from "lucide-react";
@@ -36,7 +37,7 @@ function qrTarget(b: CardBranding): string {
 function Row({ label, value }: { label: string; value?: string }) {
   return (
     <div className="flex items-start justify-between gap-2 py-[5px] border-b border-indigo-100 last:border-0">
-      <span className="text-[10px] font-bold uppercase tracking-wide text-indigo-500 shrink-0 pt-px">{label}</span>
+      <span className="text-[10px] font-bold capitalize tracking-wide text-indigo-500 shrink-0 pt-px">{label}</span>
       <span className="text-[12.5px] font-bold text-slate-900 text-right leading-snug">{value || "—"}</span>
     </div>
   );
@@ -72,15 +73,15 @@ export function CardFront({ c, adminCardNo }: { c: EmployeeCard; adminCardNo?: s
         </div>
 
         <p className="text-[21px] font-extrabold text-slate-900 leading-tight mt-3">{c.name || "—"}</p>
-        <p className="text-[13px] font-bold text-indigo-700 mt-1 uppercase tracking-wide">{c.designation || "—"}</p>
+        <p className="text-[13px] font-bold text-indigo-700 mt-1 capitalize tracking-wide">{c.designation || "—"}</p>
         {c.department && <p className="text-[12px] font-semibold text-slate-600 mt-0.5">{c.department}</p>}
 
         <div className="mt-auto w-full">
           <div className="rounded-xl py-2.5 px-2 text-white shadow-md" style={{ background: BRAND_GRADIENT, ...PRINT_COLOR }}>
-            <p className="text-[9px] uppercase tracking-wider font-bold opacity-90">Employee code</p>
+            <p className="text-[9px] capitalize tracking-wider font-bold opacity-90">Employee code</p>
             <p className="text-[21px] font-extrabold font-mono leading-tight">{c.ydc_empcd?.trim() || "—"}</p>
           </div>
-          <p className="mt-2.5 text-[9px] uppercase tracking-[0.25em] text-indigo-400 font-bold">Employee ID card</p>
+          <p className="mt-2.5 text-[9px] capitalize tracking-[0.25em] text-indigo-400 font-bold">Employee ID card</p>
         </div>
       </div>
     </div>
@@ -96,7 +97,7 @@ export function CardBack({ c }: { c: EmployeeCard }) {
     >
       {/* Gradient header */}
       <div className="px-4 py-3 text-center" style={{ background: BRAND_GRADIENT, ...PRINT_COLOR }}>
-        <p className="text-white text-[14px] font-extrabold uppercase tracking-[0.15em]">Employee details</p>
+        <p className="text-white text-[14px] font-extrabold capitalize tracking-[0.15em]">Employee details</p>
         <p className="text-white/90 text-[10.5px] font-semibold mt-0.5 truncate">{c.company_name || ""}</p>
       </div>
 
@@ -147,11 +148,11 @@ function BrandBlock({ c }: { c: EmployeeCard }) {
         <div className="text-left leading-tight min-w-0">
           {name && <p className="text-[13px] font-extrabold text-indigo-700 truncate">{name}</p>}
           {b.tagline && <p className="text-[9.5px] text-slate-600 font-semibold">{b.tagline}</p>}
-          {b.website && <p className="text-[9px] text-slate-500 mt-0.5">Scan to visit {b.website}</p>}
+          {b.website && <p className="text-[9px] text-slate-500 mt-0.5">Scan to visit <span className="normal-case">{b.website}</span></p>}
         </div>
       </div>
       {footer && (
-        <p className="text-center text-[7.5px] text-slate-500 font-medium leading-snug mt-2 px-1">{footer}</p>
+        <p className="text-center text-[7.5px] text-slate-500 font-medium leading-snug mt-2 px-1 normal-case">{initCap(footer)}</p>
       )}
     </div>
   );
@@ -172,7 +173,7 @@ export function EmployeeIDCard({ card, onClose, adminCardNo }: { card: EmployeeC
           <div
             key={flipped ? "back" : "front"}
             onClick={() => setFlipped((f) => !f)}
-            title="Click to flip"
+            title="Click To Flip"
             style={{ width: "100%", height: "100%", cursor: "pointer", animation: "idflip 0.4s ease" }}
           >
             {flipped ? <CardBack c={card} /> : <CardFront c={card} adminCardNo={adminCardNo} />}

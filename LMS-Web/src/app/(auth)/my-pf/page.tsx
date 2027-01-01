@@ -46,7 +46,7 @@ export default function MyPfPage() {
 
   return (
     <div className="animate-fade-in">
-      <PageHeader title="My provident fund" subtitle="Your PF balance, contributions and loans"
+      <PageHeader title="My Provident Fund" subtitle="Your PF balance, contributions and loans"
         actions={token ? (
           <Button variant="secondary" size="sm" onClick={load} disabled={loading}>
             <RefreshCw className={`h-4 w-4 mr-1 ${loading ? "animate-spin" : ""}`} /> Refresh

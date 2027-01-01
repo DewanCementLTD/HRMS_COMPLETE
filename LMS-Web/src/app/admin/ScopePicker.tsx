@@ -1,5 +1,6 @@
 "use client";
 
+import { initCap } from "@/lib/textCase";
 import { Building2, MapPin } from "lucide-react";
 
 import type { BranchOption, ScopeOption } from "@/services/superAdminService";
@@ -80,7 +81,7 @@ export function ScopePicker({
     <label
       key={`${b.compc}-${b.code}`}
       className={`flex items-center gap-2 px-2 py-1.5 rounded-lg ${usable(b) ? "hover:bg-gray-50 cursor-pointer" : "opacity-50 cursor-not-allowed"}`}
-      title={usable(b) ? undefined : "Assign this company first"}
+      title={initCap((usable(b) ? undefined : "Assign this company first") ?? "")}
     >
       <input
         type="checkbox"
@@ -93,7 +94,7 @@ export function ScopePicker({
       {/* SEC_USERBRCH stores only the code, so a code shared by several
           companies is granted for each of the user's companies that has it. */}
       {branches.filter((x) => x.code === b.code && usable(x)).length > 1 && (
-        <span className="text-[10px] text-amber-600 whitespace-nowrap" title="This branch code exists in more than one assigned company; ticking it grants it in each of them.">
+        <span className="text-[10px] text-amber-600 whitespace-nowrap" title="This Branch Code Exists In More Than One Assigned Company; Ticking It Grants It In Each Of Them.">
           shared code
         </span>
       )}
@@ -142,10 +143,10 @@ export function ScopePicker({
           {byCompany.map(({ company, items }) =>
             items.length === 0 ? null : (
               <div key={company.code}>
-                <p className="px-2 pt-1 pb-0.5 text-[11px] font-semibold uppercase tracking-wide text-gray-400">
+                <p className="px-2 pt-1 pb-0.5 text-[11px] font-semibold capitalize tracking-wide text-gray-400">
                   {company.name}
                   {!selectedCompanies.includes(company.code) && (
-                    <span className="ml-1.5 font-normal normal-case text-amber-600">
+                    <span className="ml-1.5 font-normal text-amber-600">
                       company not assigned — assign it to pick its branches
                     </span>
                   )}
@@ -156,7 +157,7 @@ export function ScopePicker({
           )}
           {orphans.length > 0 && (
             <div>
-              <p className="px-2 pt-1 pb-0.5 text-[11px] font-semibold uppercase tracking-wide text-gray-400">
+              <p className="px-2 pt-1 pb-0.5 text-[11px] font-semibold capitalize tracking-wide text-gray-400">
                 Other
               </p>
               {orphans.map(branchRow)}

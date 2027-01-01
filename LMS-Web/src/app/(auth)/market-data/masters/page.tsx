@@ -118,7 +118,7 @@ function MastersScreen() {
 
   return (
     <div>
-      <PageHeader title="Market data lists" subtitle="Products, brands, markets, retailers and reasons used by the mobile app. Items are never deleted: deactivate instead."
+      <PageHeader title="Market Data Lists" subtitle="Products, brands, markets, retailers and reasons used by the mobile app. Items are never deleted: deactivate instead."
         actions={canAdd && compc ? <Button onClick={() => setEditing("new")}><Plus className="h-4 w-4 mr-1" /> Add</Button> : undefined} />
       <div className="flex flex-wrap items-end gap-3 mb-4">
         {(lists?.companies.length ?? 0) > 1 && (
@@ -149,8 +149,8 @@ function MastersScreen() {
                   <td className={`${td} whitespace-nowrap`}>
                     {canEdit && (
                       <>
-                        <button disabled={busy} onClick={() => move(r, -1)} className="p-1 hover:bg-slate-100 rounded" title="Move up"><ArrowUp className="h-4 w-4" /></button>
-                        <button disabled={busy} onClick={() => move(r, 1)} className="p-1 hover:bg-slate-100 rounded" title="Move down"><ArrowDown className="h-4 w-4" /></button>
+                        <button disabled={busy} onClick={() => move(r, -1)} className="p-1 hover:bg-slate-100 rounded" title="Move Up"><ArrowUp className="h-4 w-4" /></button>
+                        <button disabled={busy} onClick={() => move(r, 1)} className="p-1 hover:bg-slate-100 rounded" title="Move Down"><ArrowDown className="h-4 w-4" /></button>
                       </>
                     )}
                   </td>

@@ -21,7 +21,7 @@ const columns: Col<ActivityRow>[] = [
 export default function ActivityPage() {
   return (
     <MdGate screen="MD_ACTIVITY">
-      <SimpleReport screen="MD_ACTIVITY" title="Employee activity" subtitle="Visits and retailers covered per employee per day"
+      <SimpleReport screen="MD_ACTIVITY" title="Employee Activity" subtitle="Visits and retailers covered per employee per day"
         fetch={mdApi.activity} columns={columns} show={["compc", "range", "empcode", "market_id"]} />
     </MdGate>
   );

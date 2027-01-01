@@ -164,7 +164,7 @@ export default function DashboardPage() {
   return (
     <div className="animate-fade-in space-y-5">
       <WelcomeHero
-        title={`WELCOME BACK, ${dashboard?.emp_name || "User"}!`}
+        title={`Welcome Back, ${dashboard?.emp_name || "User"}!`}
         subtitle="Here's your HRMS overview for today."
         actions={
           user?.hr_admin && hrStats ? (
@@ -188,7 +188,7 @@ export default function DashboardPage() {
                 <Icon className="h-6 w-6 text-brand" />
               </div>
               <div className="min-w-0">
-                <p className="text-[11px] text-slate-500 uppercase tracking-wide">{label}</p>
+                <p className="text-[11px] text-slate-500 capitalize tracking-wide">{label}</p>
                 <p className="text-sm font-bold text-ink truncate" title={value ?? ""}>{value}</p>
                 {sub && <p className="text-xs text-slate-500 truncate">{sub}</p>}
               </div>
@@ -200,7 +200,7 @@ export default function DashboardPage() {
       {/* Leave balance + attendance this month */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <Card className={`p-5 ${attendanceSummary ? "lg:col-span-7" : "lg:col-span-12"}`}>
-          <SectionTitle icon={FileText} title="Leave balance" href="/leave/status" linkLabel="View details" />
+          <SectionTitle icon={FileText} title="Leave Balance" href="/leave/status" linkLabel="View details" />
           {leaveBalances.length === 0 ? (
             <p className="text-slate-400 text-sm py-4">No leave balance data available</p>
           ) : (
@@ -232,7 +232,7 @@ export default function DashboardPage() {
 
         {attendanceSummary && (
           <Card className="p-5 lg:col-span-5">
-            <SectionTitle icon={CalendarDays} title="Attendance this month" href="/attendance" linkLabel="View attendance" />
+            <SectionTitle icon={CalendarDays} title="Attendance This Month" href="/attendance" linkLabel="View attendance" />
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               {attendanceTiles.map((t) => (
                 <div key={t.label} className={`${t.tile} rounded-xl px-2 py-4 text-center`}>
@@ -249,7 +249,7 @@ export default function DashboardPage() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         {attendanceSummary && (
           <Card className="p-5 lg:col-span-7">
-            <SectionTitle icon={BarChart3} title="Attendance overview" />
+            <SectionTitle icon={BarChart3} title="Attendance Overview" />
             <div className="flex flex-col md:flex-row gap-5">
               <div className="flex-1 min-w-0">
                 <AttendanceChart summary={attendanceSummary} />
@@ -275,7 +275,7 @@ export default function DashboardPage() {
         )}
 
         <Card className={`p-5 ${attendanceSummary ? "lg:col-span-5" : "lg:col-span-12"}`}>
-          <SectionTitle icon={Zap} title="Quick actions" />
+          <SectionTitle icon={Zap} title="Quick Actions" />
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {QUICK_ACTIONS.map(({ href, title, sub, Icon }) => (
               <Link
@@ -300,7 +300,7 @@ export default function DashboardPage() {
       {/* Leave balance chart + motivational card */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <Card className="p-5 lg:col-span-7">
-          <SectionTitle icon={PieIcon} title="Balance chart" href="/leave/apply" linkLabel="Apply leave" />
+          <SectionTitle icon={PieIcon} title="Balance Chart" href="/leave/apply" linkLabel="Apply leave" />
           <div className="flex flex-col md:flex-row md:items-center gap-5">
             <div className="flex-1 min-w-0">
               <LeaveBalanceChart balances={leaveBalances} />

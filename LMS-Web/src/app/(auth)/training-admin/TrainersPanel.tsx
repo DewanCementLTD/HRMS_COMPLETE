@@ -1,5 +1,6 @@
 "use client";
 
+import { initCap } from "@/lib/textCase";
 import { useCallback, useEffect, useState } from "react";
 import { Plus, Pencil, Trash2, RefreshCw, CalendarDays } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/Card";
@@ -91,7 +92,7 @@ export function TrainersPanel({ h }: { h: Hr }) {
     <Card>
       <CardContent className="py-4">
         <div className="flex items-center gap-2 mb-3">
-          <p className="text-sm text-slate-500">{items.length} trainer(s) — internal employees or external instructors / vendors</p>
+          <p className="text-sm text-slate-500">{items.length} trainers — internal employees or external instructors / vendors</p>
           <div className="ml-auto flex gap-2">
             <Button variant="secondary" size="sm" onClick={load} disabled={loading}><RefreshCw className={`h-4 w-4 mr-1 ${loading ? "animate-spin" : ""}`} />Refresh</Button>
             <Button size="sm" onClick={() => openEdit()}><Plus className="h-4 w-4 mr-1" />New trainer</Button>
@@ -101,7 +102,7 @@ export function TrainersPanel({ h }: { h: Hr }) {
         {loading && !items.length ? <Spinner /> : items.length === 0 ? <Empty>No trainers yet.</Empty> : (
           <div className="overflow-x-auto rounded-xl border border-gray-100">
             <table className="w-full text-sm">
-              <thead className="bg-gray-50 text-gray-500 text-xs uppercase">
+              <thead className="bg-gray-50 text-gray-500 text-xs capitalize">
                 <tr>
                   <th className="px-3 py-2 text-left">Trainer</th>
                   <th className="px-3 py-2 text-left">Type</th>
@@ -120,14 +121,14 @@ export function TrainersPanel({ h }: { h: Hr }) {
                       <p className="text-xs text-gray-400">{t.trainer_type === "I" ? t.empcode : t.organization}{!t.is_active && " · inactive"}</p></td>
                     <td className="px-3 py-2"><Pill tone={t.trainer_type === "I" ? "blue" : "amber"}>{t.trainer_type === "I" ? "Internal" : "External"}</Pill></td>
                     <td className="px-3 py-2 text-gray-600 max-w-xs truncate" title={t.expertise}>{t.expertise || "—"}</td>
-                    <td className="px-3 py-2 text-gray-600 text-xs">{t.phone}{t.email && <p>{t.email}</p>}</td>
+                    <td className="px-3 py-2 text-gray-600 text-xs">{t.phone}{t.email && <p className="normal-case">{t.email}</p>}</td>
                     <td className="px-3 py-2 text-right text-xs">{t.is_free ? <Pill tone="green">Free</Pill> : rateText(t)}</td>
                     <td className="px-3 py-2 text-center tabular-nums">{t.session_count}</td>
                     <td className="px-3 py-2 text-center"><Stars value={t.avg_rating} /></td>
                     <td className="px-3 py-2">
                       <div className="flex justify-end gap-1">
                         {t.trainer_type === "I" && (
-                          <button title={`Free slots (${t.upcoming_slots})`} onClick={() => openSlots(t)} className="relative p-1.5 rounded-lg text-emerald-600 hover:bg-emerald-50">
+                          <button title={initCap(`Free slots (${t.upcoming_slots})`)} onClick={() => openSlots(t)} className="relative p-1.5 rounded-lg text-emerald-600 hover:bg-emerald-50">
                             <CalendarDays className="h-4 w-4" />
                             {t.upcoming_slots > 0 && <span className="absolute -top-0.5 -right-0.5 rounded-full bg-emerald-500 text-white text-[9px] font-bold px-1">{t.upcoming_slots}</span>}
                           </button>

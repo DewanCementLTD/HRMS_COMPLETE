@@ -66,7 +66,7 @@ export function TaxSlabPanel({ adminCardNo }: { adminCardNo: string }) {
     catch (e) { alert(e instanceof Error ? e.message : "Failed"); } finally { setBusy(null); }
   }
   async function removeMaster(m: TaxMaster) {
-    if (!confirm(`Delete "${m.tax_desc}" and its ${m.slabs} slab(s)?`)) return;
+    if (!confirm(`Delete "${m.tax_desc}" and its ${m.slabs} slabs?`)) return;
     setBusy(`md${m.tax_id}`);
     try { await deleteTaxMaster(adminCardNo, m.tax_id); if (selected === m.tax_id) setSelected(null); await loadMasters(); }
     catch (e) { alert(e instanceof Error ? e.message : "Failed"); } finally { setBusy(null); }
@@ -118,7 +118,7 @@ export function TaxSlabPanel({ adminCardNo }: { adminCardNo: string }) {
           {loading ? <Spinner /> : (
             <div className="overflow-x-auto rounded-xl border border-gray-100">
               <table className="w-full text-sm">
-                <thead className="bg-gray-50 text-gray-500 text-xs uppercase">
+                <thead className="bg-gray-50 text-gray-500 text-xs capitalize">
                   <tr><th className="px-3 py-2 text-left">Description</th><th className="px-3 py-2 text-left">FYear</th><th className="px-3 py-2 text-right">Slabs</th><th className="px-3 py-2 text-left">Status</th><th className="px-3 py-2 text-right">Actions</th></tr>
                 </thead>
                 <tbody className="divide-y divide-gray-100">
@@ -171,7 +171,7 @@ export function TaxSlabPanel({ adminCardNo }: { adminCardNo: string }) {
           ) : dLoading ? <Spinner /> : (
             <div className="overflow-x-auto rounded-xl border border-gray-100">
               <table className="w-full text-sm">
-                <thead className="bg-gray-50 text-gray-500 text-xs uppercase">
+                <thead className="bg-gray-50 text-gray-500 text-xs capitalize">
                   <tr><th className="px-3 py-2 text-left">Sr</th><th className="px-3 py-2 text-right">From</th><th className="px-3 py-2 text-right">To</th><th className="px-3 py-2 text-right">Rate %</th><th className="px-3 py-2 text-right">Fixed tax</th><th className="px-3 py-2 text-right">Deduction</th><th className="px-3 py-2 text-left">Date from</th><th className="px-3 py-2 text-left">Date to</th><th className="px-3 py-2 text-right"></th></tr>
                 </thead>
                 <tbody className="divide-y divide-gray-100">

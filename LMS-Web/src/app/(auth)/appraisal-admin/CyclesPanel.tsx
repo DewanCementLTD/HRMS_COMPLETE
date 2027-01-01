@@ -167,7 +167,7 @@ function CycleDetail({ h, id, onBack, onOpenAppraisals }: { h: Hr; id: number; o
         </div>
         {c.goals.length === 0 ? <p className="text-sm text-gray-400">None — employees set all their goals themselves.</p> : (
           <table className="w-full text-sm">
-            <thead className="text-xs text-gray-500 uppercase"><tr><th className="text-left py-1">Level</th><th className="text-left">Objective</th>{SHOW_KPI && <th className="text-left">KPI</th>}<th className="text-left">Target</th><th className="text-right">Weight</th><th /></tr></thead>
+            <thead className="text-xs text-gray-500 capitalize"><tr><th className="text-left py-1">Level</th><th className="text-left">Objective</th>{SHOW_KPI && <th className="text-left">KPI</th>}<th className="text-left">Target</th><th className="text-right">Weight</th><th /></tr></thead>
             <tbody className="divide-y divide-gray-50">
               {c.goals.map((g) => (
                 <tr key={g.goal_id}>
@@ -356,20 +356,20 @@ function LaunchCard({ h, cycle, lookups, emps, onLaunched }: {
       <ErrorBox error={err} />
       <div className="flex flex-wrap items-center gap-2">
         <Button variant="secondary" onClick={() => run("preview")} loading={busy === "preview"} disabled={!!busy}><Eye className="h-4 w-4 mr-1" />Preview</Button>
-        <Button onClick={() => { if (confirm(`Launch appraisals for ${newCount} employee(s)?`)) run("launch"); }} loading={busy === "launch"}
+        <Button onClick={() => { if (confirm(`Launch appraisals for ${newCount} employees?`)) run("launch"); }} loading={busy === "launch"}
           disabled={!!busy || !preview || newCount === 0}><Rocket className="h-4 w-4 mr-1" />Launch {preview ? `(${newCount})` : ""}</Button>
         {!preview && <span className="text-xs text-gray-400">Preview first to see who will be included.</span>}
       </div>
       {result && (
         <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-100 text-sm text-emerald-800">
-          <p><b>{result.created}</b> appraisal(s) launched.{result.skipped.length ? ` ${result.skipped.length} skipped:` : ""}</p>
+          <p><b>{result.created}</b> appraisals launched.{result.skipped.length ? ` ${result.skipped.length} skipped:` : ""}</p>
           {result.skipped.slice(0, 30).map((s) => <p key={s.empcode} className="text-xs text-emerald-900/70">{s.name} ({s.empcode}) — {s.reason}</p>)}
         </div>
       )}
       {preview && (
         <div className="overflow-x-auto rounded-xl border border-gray-100 max-h-96">
           <table className="w-full text-sm">
-            <thead className="bg-gray-50 text-gray-500 text-xs uppercase sticky top-0"><tr>
+            <thead className="bg-gray-50 text-gray-500 text-xs capitalize sticky top-0"><tr>
               <th className="text-left px-3 py-2">Employee ({preview.total})</th><th className="text-left px-3 py-2">Department</th><th className="text-left px-3 py-2">Designation</th>
               <th className="text-left px-3 py-2">Approvers</th><th className="px-3 py-2" /></tr></thead>
             <tbody className="divide-y divide-gray-50">
@@ -397,8 +397,8 @@ function PhaseCard({ h, cycle, onChanged }: { h: Hr; cycle: Cycle; onChanged: ()
   const cur = order.indexOf(cycle.phase);
   const [busy, setBusy] = useState(false);
   async function go(p: Phase) {
-    const warn = p === "MIDYEAR" && (cycle.objectives_open ?? 0) > 0 ? `\n${cycle.objectives_open} employee(s) still have objectives open — they can finish them and then do the mid-year review.` : "";
-    const warn2 = p === "YEAREND" && (cycle.midyear_open ?? 0) > 0 ? `\n${cycle.midyear_open} employee(s) have not finished the mid-year review yet.` : "";
+    const warn = p === "MIDYEAR" && (cycle.objectives_open ?? 0) > 0 ? `\n${cycle.objectives_open} employees still have objectives open — they can finish them and then do the mid-year review.` : "";
+    const warn2 = p === "YEAREND" && (cycle.midyear_open ?? 0) > 0 ? `\n${cycle.midyear_open} employees have not finished the mid-year review yet.` : "";
     if (!confirm(`Open "${PHASE_LABEL[p]}" for this cycle?${warn}${warn2}`)) return;
     setBusy(true);
     try { await apprHrApi.setCyclePhase(h, cycle.cycle_id, p); onChanged(); } catch (e) { alert(e instanceof Error ? e.message : "Failed"); } finally { setBusy(false); }

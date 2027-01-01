@@ -57,7 +57,7 @@ function ProfilePhoto({ cardNo, fallback }: { cardNo: string; fallback: string }
         type="button"
         onClick={() => fileRef.current?.click()}
         disabled={uploading || !cardNo}
-        title="Change photo"
+        title="Change Photo"
         className="group relative h-16 w-16 rounded-2xl overflow-hidden bg-linear-to-br from-indigo-500 to-purple-500 flex items-center justify-center text-white text-2xl font-bold shrink-0 focus:outline-none focus:ring-2 focus:ring-indigo-400"
       >
         {hasPhoto && cardNo ? (
@@ -116,7 +116,7 @@ export default function ProfilePage() {
 
   const infoFields = [
     { icon: User, label: "Full name", value: profile?.emp_name },
-    { icon: CreditCard, label: "Card no / EMP code", value: profile?.card_no || profile?.emp_code },
+    { icon: CreditCard, label: "Card no / Emp Code", value: profile?.card_no || profile?.emp_code },
     { icon: Building2, label: "Department", value: profile?.department },
     { icon: Briefcase, label: "Designation", value: profile?.designation },
     { icon: Mail, label: "Email", value: profile?.email_address },
@@ -129,7 +129,7 @@ export default function ProfilePage() {
 
   return (
     <div className="animate-fade-in">
-      <PageHeader title="My profile" subtitle="View and manage your profile" />
+      <PageHeader title="My Profile" subtitle="View and manage your profile" />
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Profile Card */}

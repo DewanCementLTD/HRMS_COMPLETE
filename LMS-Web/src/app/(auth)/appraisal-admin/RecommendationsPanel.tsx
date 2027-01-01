@@ -63,7 +63,7 @@ export function RecommendationsPanel({ h }: { h: Hr }) {
           {incTotal > 0 && <p className="text-xs text-gray-500 px-3 pt-2">Increments listed: <b className="text-ink">{money(incTotal)}</b> per month</p>}
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
-              <thead className="text-xs text-gray-500 uppercase"><tr>
+              <thead className="text-xs text-gray-500 capitalize"><tr>
                 <th className="text-left px-3 py-2">Employee</th><th className="text-left px-3 py-2">Type</th><th className="text-left px-3 py-2">Recommendation</th>
                 <th className="text-right px-3 py-2">Score</th><th className="text-left px-3 py-2">Status</th><th /></tr></thead>
               <tbody className="divide-y divide-gray-50">

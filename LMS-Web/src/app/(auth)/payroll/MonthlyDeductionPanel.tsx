@@ -1,5 +1,6 @@
 "use client";
 
+import { initCap } from "@/lib/textCase";
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { Plus, RefreshCw, Trash2, MinusCircle, Loader2, Search, CalendarRange } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/Card";
@@ -152,7 +153,7 @@ export function MonthlyDeductionPanel({ adminCardNo }: { adminCardNo: string }) 
           {loading ? <Spinner /> : (
             <div className="overflow-x-auto rounded-xl border border-gray-100">
               <table className="w-full text-sm">
-                <thead className="bg-gray-50 text-gray-500 text-xs uppercase">
+                <thead className="bg-gray-50 text-gray-500 text-xs capitalize">
                   <tr>
                     <th className="px-3 py-2 text-left">Employee</th><th className="px-3 py-2 text-left">Code</th>
                     <th className="px-3 py-2 text-left">Designation</th><th className="px-3 py-2 text-left">Department</th>
@@ -173,7 +174,7 @@ export function MonthlyDeductionPanel({ adminCardNo }: { adminCardNo: string }) 
                       <td className="px-3 py-2 text-right text-red-500 font-semibold">{money(r.amount)}</td>
                       <td className="px-3 py-2 text-gray-500">{r.remarks || "—"}</td>
                       <td className="px-3 py-2 text-right">
-                        <button onClick={() => remove(r)} disabled={!editable || busy === `${r.old_empcode}-${r.deduction_id}`} title={editable ? "Remove" : "Closed period — read only"} className="text-red-500 hover:text-red-700 disabled:opacity-30 disabled:cursor-not-allowed">
+                        <button onClick={() => remove(r)} disabled={!editable || busy === `${r.old_empcode}-${r.deduction_id}`} title={initCap(editable ? "Remove" : "Closed period — read only")} className="text-red-500 hover:text-red-700 disabled:opacity-30 disabled:cursor-not-allowed">
                           {busy === `${r.old_empcode}-${r.deduction_id}` ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
                         </button>
                       </td>

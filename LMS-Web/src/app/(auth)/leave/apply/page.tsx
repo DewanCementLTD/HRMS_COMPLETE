@@ -77,7 +77,7 @@ export default function ApplyLeavePage() {
   return (
     <div className="animate-fade-in">
       <PageHeader
-        title="Apply for leave"
+        title="Apply For Leave"
         subtitle="Submit a new leave request"
       />
 

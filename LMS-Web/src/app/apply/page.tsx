@@ -3,8 +3,8 @@ import { Suspense } from "react";
 import { ApplyPortal } from "./ApplyPortal";
 
 export const metadata: Metadata = {
-  title: "Careers | apply online",
-  description: "Browse open positions and apply online.",
+  title: "Careers | Apply Online",
+  description: "Browse Open Positions And Apply Online.",
 };
 
 // Public page (outside the (auth) group): external candidates apply here.

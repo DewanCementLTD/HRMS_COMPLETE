@@ -4,6 +4,7 @@ import path from 'path';
 import { execFile } from 'child_process';
 
 import { getDirectConnection } from '../config/database.js';
+import { initCap } from '../utils/initCap.js';
 import { logger } from '../utils/logger.js';
 import { DOCS_BASE, DOCS_ROOT } from './documents.service.js';
 import { auditStandalone } from './rbacAdmin.service.js';
@@ -38,7 +39,7 @@ export const csvCell = (v) => {
   return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 };
 
-export const toCsv = (lines) => `\uFEFF${lines.map((l) => l.map(csvCell).join(',')).join('\r\n')}\r\n`;
+export const toCsv = (lines) => `\uFEFF${initCap(lines.map((l) => l.map(csvCell).join(',')).join('\r\n'))}\r\n`;
 
 /** Same filter as the dialog: everything, one status, or one AI recommendation ("NONE" = not evaluated). */
 export const applyFilter = (applicants, { status = null, recommendation = null } = {}) =>

@@ -150,7 +150,7 @@ function JobDetails({ job }: { job: PublicJob }) {
     <dl className="space-y-4">
       {rows.filter(([, v]) => v).map(([k, v]) => (
         <div key={k}>
-          <dt className="text-xs font-semibold uppercase tracking-wide text-gray-500">{k}</dt>
+          <dt className="text-xs font-semibold capitalize tracking-wide text-gray-500">{k}</dt>
           <dd className="mt-1 whitespace-pre-line text-gray-800">{v}</dd>
         </div>
       ))}
@@ -411,7 +411,7 @@ export function ApplyPortal() {
           been received and will be reviewed by our recruitment team.
         </p>
         <div className="mt-6 inline-block rounded-xl bg-gray-50 px-5 py-3">
-          <p className="text-xs uppercase tracking-wide text-gray-500">Application reference</p>
+          <p className="text-xs capitalize tracking-wide text-gray-500">Application reference</p>
           <p className="text-xl font-mono font-semibold text-ink">{done.reference}</p>
         </div>
         <p className="mt-4 text-sm text-gray-500">Please keep this reference for any follow-up.</p>
@@ -489,7 +489,7 @@ export function ApplyPortal() {
 
       <div className="space-y-5">
         {step === 0 && (
-          <Section title="About this role" icon={<Briefcase className="h-5 w-5 text-brand" />}>
+          <Section title="About This Role" icon={<Briefcase className="h-5 w-5 text-brand" />}>
             <JobDetails job={job} />
             <div className="mt-6 flex flex-wrap gap-3">
               <Button onClick={() => go(1)}>Apply now</Button>
@@ -499,7 +499,7 @@ export function ApplyPortal() {
         )}
 
         {step === 1 && (
-          <Section title="Upload your CV" icon={<FileText className="h-5 w-5 text-brand" />}>
+          <Section title="Upload Your CV" icon={<FileText className="h-5 w-5 text-brand" />}>
             <p className="mb-4 text-sm text-gray-600">
               We&apos;ll read your CV and fill in the application for you. You can review and correct everything before submitting.
             </p>
@@ -544,7 +544,7 @@ export function ApplyPortal() {
                 cv.status === "ok" ? "border-emerald-200 bg-emerald-50 text-emerald-800" : "border-amber-200 bg-amber-50 text-amber-800"}`}>
                 <p className="font-medium flex items-center gap-2">
                   {cv.status === "ok" ? <CheckCircle2 className="h-4 w-4" /> : <AlertTriangle className="h-4 w-4" />}
-                  {cv.file_name}
+                  <span className="normal-case">{cv.file_name}</span>
                 </p>
                 <p className="mt-1">{cv.message}</p>
               </div>
@@ -557,7 +557,7 @@ export function ApplyPortal() {
 
         {step === 2 && (
           <>
-            <Section title="Personal information">
+            <Section title="Personal Information">
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Input label="Full name *" value={form.name} error={fieldErr("name")} onChange={(e) => set("name", e.target.value)} autoComplete="name" />
                 <Input label="Father's / husband's name" value={form.father_name} error={fieldErr("father_name")} onChange={(e) => set("father_name", e.target.value)} />
@@ -580,7 +580,7 @@ export function ApplyPortal() {
                 </div>
               </div>
             </Section>
-            <Section title="Contact details">
+            <Section title="Contact Details">
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Input label="Mobile no. *" value={form.mobile} error={fieldErr("mobile")} onChange={(e) => set("mobile", e.target.value)} inputMode="tel" autoComplete="tel" />
                 <Input label="Landline no." value={form.landline} error={fieldErr("landline")} onChange={(e) => set("landline", e.target.value)} inputMode="tel" />
@@ -597,7 +597,7 @@ export function ApplyPortal() {
 
         {step === 3 && (
           <>
-            <Section title="Professional summary" icon={<Briefcase className="h-5 w-5 text-brand" />}>
+            <Section title="Professional Summary" icon={<Briefcase className="h-5 w-5 text-brand" />}>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Input label="Current / last designation" value={form.current_designation} error={fieldErr("current_designation")} onChange={(e) => set("current_designation", e.target.value)} />
                 <Input label="Current / last company" value={form.current_company} error={fieldErr("current_company")} onChange={(e) => set("current_company", e.target.value)} />
@@ -634,7 +634,7 @@ export function ApplyPortal() {
               </div>
             </Section>
 
-            <Section title="Training(s) completed">
+            <Section title="Training(S) Completed">
               <div className="space-y-3">
                 {form.trainings.map((r, i) => (
                   <div key={i} className="grid grid-cols-2 gap-3 rounded-xl bg-gray-50 p-3 sm:grid-cols-5">
@@ -653,7 +653,7 @@ export function ApplyPortal() {
               </div>
             </Section>
 
-            <Section title="Experience (start with current / last employment)">
+            <Section title="Experience (Start With Current / Last Employment)">
               <div className="space-y-3">
                 {form.experience.map((r, i) => (
                   <div key={i} className="grid grid-cols-2 gap-3 rounded-xl bg-gray-50 p-3 sm:grid-cols-6">
@@ -677,7 +677,7 @@ export function ApplyPortal() {
 
         {step === 4 && (
           <>
-            <Section title="Next of kin">
+            <Section title="Next Of Kin">
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
                 {(["name", "relation", "landline", "mobile"] as const).map((k) => (
                   <Input key={k} label={k[0].toUpperCase() + k.slice(1)} value={form.next_of_kin[k]}
@@ -685,7 +685,7 @@ export function ApplyPortal() {
                 ))}
               </div>
             </Section>
-            <Section title="In case of emergency">
+            <Section title="In Case Of Emergency">
               <div className="space-y-3">
                 {form.emergency_contacts.map((r, i) => (
                   <div key={i} className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -697,7 +697,7 @@ export function ApplyPortal() {
                 ))}
               </div>
             </Section>
-            <Section title="Professional references (other than relatives)">
+            <Section title="Professional References (Other Than Relatives)">
               <div className="space-y-3">
                 {form.references.map((r, i) => (
                   <div key={i} className="grid grid-cols-1 gap-3 sm:grid-cols-4">
@@ -739,7 +739,7 @@ export function ApplyPortal() {
         )}
 
         {step === 5 && (
-          <Section title="Review your application">
+          <Section title="Review Your Application">
             <dl className="grid grid-cols-1 gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
               {([
                 ["Position", job.job_title], ["CV", cv?.file_name], ["Name", form.name], ["Father's / Husband's name", form.father_name],

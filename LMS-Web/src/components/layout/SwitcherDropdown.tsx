@@ -82,7 +82,7 @@ export function SwitcherDropdown<T extends { code: string; name: string }>({
           <Icon className="h-4 w-4 text-brand" />
         </span>
         <span className="min-w-0 flex-1 leading-tight">
-          <span className="block text-[10px] uppercase tracking-wider text-slate-400">{caption}</span>
+          <span className="block text-[10px] capitalize tracking-wider text-slate-400">{caption}</span>
           <span className="block text-[13px] text-ink font-semibold truncate">{selectedName}</span>
         </span>
         {canOpen && (

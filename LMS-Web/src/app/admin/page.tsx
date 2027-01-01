@@ -315,7 +315,7 @@ export default function AdminPage() {
                       <td className="px-4 py-3">
                         <div className="font-medium text-gray-900">{u.name || u.usrid}</div>
                         <div className="text-xs text-gray-400">
-                          {u.usrid}
+                          <span className="normal-case">{u.usrid}</span>
                           {u.ecode && ` · ${u.ecode}`}
                           {u.is_super_admin && (
                             <span className="ml-1.5 text-indigo-600">administrator</span>

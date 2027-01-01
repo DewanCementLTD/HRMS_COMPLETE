@@ -1,5 +1,6 @@
 "use client";
 
+import { nameCase } from "@/lib/textCase";
 import { useState } from "react";
 import { Plus, X, Check, Loader2 } from "lucide-react";
 
@@ -74,7 +75,7 @@ export function DynamicSelect({
         >
           <option value="">— Select —</option>
           {options.map((o) => (
-            <option key={o.value} value={o.value}>{o.label}</option>
+            <option key={o.value} value={o.value}>{nameCase(o.label)}</option>
           ))}
         </select>
 

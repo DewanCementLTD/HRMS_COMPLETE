@@ -396,8 +396,8 @@ function GridSheet({ type, data, companyName, compc }: {
                       <td className={`${PTD} text-center`}>{i + 1}</td>
                       <td className={`${PTD} text-center`}>{r.code}</td>
                       <td className={`${PTD} text-center`}>{r.card_no}</td>
-                      <td className={`${PTD} px-0.5 uppercase`}>{nameOf(r)}</td>
-                      <td className={`${PTD} px-0.5 uppercase`}>{r.designation}</td>
+                      <td className={`${PTD} px-0.5 capitalize`}>{nameOf(r)}</td>
+                      <td className={`${PTD} px-0.5 capitalize`}>{r.designation}</td>
                       {days.map((d) => {
                         const code = cellCode(type, r.days?.[d.date]);
                         return (
@@ -474,8 +474,8 @@ function LateTimesSheet({ data, companyName, compc }: { data: MonthlyAttendanceR
                       <td className={`${PTD} text-center`}>{i + 1}</td>
                       <td className={`${PTD} text-center`}>{r.code}</td>
                       <td className={`${PTD} text-center`}>{r.card_no}</td>
-                      <td className={`${PTD} px-0.5 text-center uppercase`}>{nameOf(r)}</td>
-                      <td className={`${PTD} px-0.5 text-center uppercase`}>{r.designation}</td>
+                      <td className={`${PTD} px-0.5 text-center capitalize`}>{nameOf(r)}</td>
+                      <td className={`${PTD} px-0.5 text-center capitalize`}>{r.designation}</td>
                       {days.map((d) => {
                         const c = r.days?.[d.date];
                         const late = c?.code === "PL";
@@ -509,7 +509,7 @@ function LateArrivalSheet({ data, companyName }: { data: MonthlyAttendanceReport
     <>
       <div className="flex items-start justify-between mb-1">
         <div>
-          <div className="text-[18px] font-bold italic leading-tight uppercase">{companyName}</div>
+          <div className="text-[18px] font-bold italic leading-tight capitalize">{companyName}</div>
           <div className="text-[16px] font-bold italic mt-1">{ATT_TITLES["late-arrival"]}</div>
         </div>
         <div className="text-right text-[11px] pt-6 italic">Report run on: {runOn(data.meta?.generated_at)}</div>
@@ -533,8 +533,8 @@ function LateArrivalSheet({ data, companyName }: { data: MonthlyAttendanceReport
             <tr key={`${r.unit_id ?? ""}-${r.code}-${i}`}>
               <td className={`${PTD} text-center`}>{i + 1}</td>
               <td className={`${PTD} text-center font-bold`}>{r.card_no || r.code}</td>
-              <td className={`${PTD} px-1 font-bold uppercase`}>{nameOf(r)}</td>
-              <td className={`${PTD} px-1 font-bold uppercase text-[7px]`}>{r.department}</td>
+              <td className={`${PTD} px-1 font-bold capitalize`}>{nameOf(r)}</td>
+              <td className={`${PTD} px-1 font-bold capitalize text-[7px]`}>{r.department}</td>
               {cols.map((d) => {
                 const c = r.days?.[d.date];
                 return <td key={d.date} className={`${PTD} text-center`}>{c?.code === "PL" ? c.in_time : ""}</td>;
@@ -559,23 +559,23 @@ function TimeSheetSheet({ data, companyName }: { data: MonthlyAttendanceReport; 
       {rows.map((r, i) => (
         <div key={`${r.unit_id ?? ""}-${r.code}-${i}`} style={i < rows.length - 1 ? { breakAfter: "page" } : undefined}
           className={i < rows.length - 1 ? "mb-10 print:mb-0" : ""}>
-          <div className="text-[18px] font-bold italic uppercase leading-tight">{r.company || companyName}</div>
+          <div className="text-[18px] font-bold italic capitalize leading-tight">{r.company || companyName}</div>
           <div className="flex items-end justify-between">
             <div className="text-[16px] font-bold italic">Time sheet</div>
             <div className="text-[11px] pr-24">Report run on:&nbsp;&nbsp; {runOn(meta?.generated_at)}</div>
           </div>
           <div className="h-[6px] border border-black bg-gray-300 mt-1 mb-3" />
           <div className="border border-black rounded-[18px] px-8 py-2 mb-4 grid grid-cols-2 gap-x-8 text-[11px] font-bold leading-[1.9]">
-            <div>Name :&nbsp; {nameOf(r).toUpperCase()}</div>
+            <div>Name :&nbsp; {nameOf(r)}</div>
             <div>Card no :&nbsp; {r.code}</div>
             <div>EMP # :&nbsp; {r.card_no}</div>
             <div>Cadre :&nbsp; {r.grade}</div>
             <div>Date of join :&nbsp; {dmy(r.doj)}</div>
-            <div>Designation :&nbsp; {r.designation.toUpperCase()}</div>
+            <div>Designation :&nbsp; {r.designation}</div>
             <div>From :&nbsp; {dmy(meta?.filters?.from_date)}&nbsp;&nbsp;&nbsp; to :&nbsp; {dmy(meta?.filters?.to_date)}</div>
-            <div>Department :&nbsp; {r.department.toUpperCase()}</div>
+            <div>Department :&nbsp; {r.department}</div>
             <div>Type : {r.emp_type}</div>
-            <div>Company :&nbsp; {(r.company || companyName).toUpperCase()}</div>
+            <div>Company :&nbsp; {r.company || companyName}</div>
           </div>
           <table className={`w-full border-collapse ${B} text-[9px] leading-tight`}>
             <thead>

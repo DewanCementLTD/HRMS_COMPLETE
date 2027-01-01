@@ -1,18 +1,19 @@
 import PDFDocument from 'pdfkit';
 import fs from 'fs';
 import path from 'path';
+import { initCapDoc } from '../utils/initCap.js';
 import { getAttendanceReportRange, getAttendanceSummary, getPdfEmployeeDetails } from './attendance.service.js';
 
-const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-const fmtDateUpper = (d) => {
+const fmtDate = (d) => {
   if (!d) return '';
   const parts = d.split('-');
-  if (parts.length !== 3) return d.toUpperCase();
+  if (parts.length !== 3) return d;
   const y = parts[0];
   const mVal = parseInt(parts[1], 10);
   const dVal = parseInt(parts[2], 10);
-  if (isNaN(mVal) || isNaN(dVal) || mVal < 1 || mVal > 12) return d.toUpperCase();
+  if (isNaN(mVal) || isNaN(dVal) || mVal < 1 || mVal > 12) return d;
   const dayStr = String(dVal).padStart(2, '0');
   const monStr = MONTHS[mVal - 1];
   return `${dayStr}-${monStr}-${y.substring(2)}`;
@@ -66,12 +67,12 @@ export const buildAttendancePdf = (card_no, from_date, to_date) => {
       
       const compName = empDetails.comp_name || 'Demo Company';
 
-      const doc = new PDFDocument({
+      const doc = initCapDoc(new PDFDocument({
         size: 'A4',
         layout: 'landscape',
         margins: { top: 30, bottom: 30, left: 30, right: 30 },
         info: { Title: `Time Sheet ${card_no}` },
-      });
+      }));
 
       const buffers = [];
       doc.on('data', buffers.push.bind(buffers));
@@ -153,7 +154,7 @@ export const buildAttendancePdf = (card_no, from_date, to_date) => {
         drawCell(c4X, currentY, col4W, rowH, 'Department', empDetails.department);
         
         // Row 2
-        drawCell(c1X, currentY + rowH, col1W, rowH, 'From', `${fmtDateUpper(from_date)}  To : ${fmtDateUpper(to_date)}`);
+        drawCell(c1X, currentY + rowH, col1W, rowH, 'From', `${fmtDate(from_date)}  To : ${fmtDate(to_date)}`);
         drawCell(c2X, currentY + rowH, col2W, rowH, 'Designation', empDetails.designation);
         drawCell(c3X, currentY + rowH, col3W, rowH, 'Status', empDetails.status);
         drawCell(c4X, currentY + rowH, col4W, rowH, 'Mobile', empDetails.mobile_no);
@@ -215,9 +216,9 @@ export const buildAttendancePdf = (card_no, from_date, to_date) => {
         const remarks = (r.remarks || r.leave_remarks || r.roster_remarks || '').slice(0, 60);
         
         const rowData = [
-          fmtDateUpper(r.roster_date),
+          fmtDate(r.roster_date),
           r.roster_shift || '',
-          (r.day_name || '').toUpperCase(),
+          r.day_name || '',
           r.in_time || '',
           r.out_time || '',
           worked,

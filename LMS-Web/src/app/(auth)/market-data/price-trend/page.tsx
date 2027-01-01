@@ -26,7 +26,7 @@ const columns: Col<TrendRow>[] = [
 export default function PriceTrendPage() {
   return (
     <MdGate screen="MD_PRICE_TREND">
-      <SimpleReport screen="MD_PRICE_TREND" title="Price trend" subtitle="Average price of selected brands over time (blanks are not averaged)"
+      <SimpleReport screen="MD_PRICE_TREND" title="Price Trend" subtitle="Average price of selected brands over time (blanks are not averaged)"
         fetch={mdApi.priceTrend} columns={columns} initial={{ period: "week" }}
         show={["compc", "range", "period", "market_id", "retailer_id"]}
         above={(rows) => <TrendChart rows={rows} />} />

@@ -1,5 +1,6 @@
 "use client";
 
+import { initCap } from "@/lib/textCase";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Plus, Pencil, RefreshCw, Users, CalendarCheck, MessageSquare, Flag, UserPlus, UserMinus, RotateCcw,
@@ -142,7 +143,7 @@ export function SessionsPanel({ h, openSessionId, onOpened }: { h: Hr; openSessi
           {loading && !items.length ? <Spinner /> : items.length === 0 ? <Empty>No sessions yet. Schedule one for a course from the catalog.</Empty> : (
             <div className="overflow-x-auto rounded-xl border border-gray-100">
               <table className="w-full text-sm">
-                <thead className="bg-gray-50 text-gray-500 text-xs uppercase">
+                <thead className="bg-gray-50 text-gray-500 text-xs capitalize">
                   <tr>
                     <th className="px-3 py-2 text-left">Session</th>
                     <th className="px-3 py-2 text-left">Dates</th>
@@ -206,7 +207,7 @@ export function SessionsPanel({ h, openSessionId, onOpened }: { h: Hr; openSessi
                       <div className="flex flex-wrap gap-1.5">
                         <span className="text-xs text-gray-500 mr-1">Free slots:</span>
                         {slots.slice(0, 12).map((sl) => (
-                          <button key={sl.slot_id} type="button" title="Use this slot"
+                          <button key={sl.slot_id} type="button" title="Use This Slot"
                             onClick={() => set({ start_date: sl.slot_date, end_date: sl.slot_date, time_from: sl.time_from, time_to: sl.time_to })}
                             className="rounded-md border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-xs text-emerald-800 hover:bg-emerald-100">
                             {sl.slot_date.slice(5)} {sl.time_from}–{sl.time_to}
@@ -400,14 +401,14 @@ function ParticipantsTab({ h, data, reload }: { h: Hr; data: SessionDetail; relo
   return (
     <div className="space-y-3">
       <div className="flex items-center">
-        <p className="text-sm text-gray-500">{data.participants.filter((p) => p.status !== "WITHDRAWN").length} participant(s)</p>
+        <p className="text-sm text-gray-500">{data.participants.filter((p) => p.status !== "WITHDRAWN").length} participants</p>
         {editable && <Button size="sm" className="ml-auto" disabled={s.seats_left <= 0} onClick={() => setAdding(true)}>
           <UserPlus className="h-4 w-4 mr-1" />Assign employees{s.seats_left <= 0 ? " (full)" : ""}</Button>}
       </div>
       {data.participants.length === 0 ? <Empty>Nobody is booked yet. Book approved requests from the requests tab, or assign employees directly.</Empty> : (
         <div className="overflow-x-auto rounded-xl border border-gray-100">
           <table className="w-full text-sm">
-            <thead className="bg-gray-50 text-gray-500 text-xs uppercase">
+            <thead className="bg-gray-50 text-gray-500 text-xs capitalize">
               <tr>
                 <th className="px-3 py-2 text-left">Employee</th>
                 <th className="px-3 py-2 text-center">Source</th>
@@ -432,9 +433,9 @@ function ParticipantsTab({ h, data, reload }: { h: Hr; data: SessionDetail; relo
                   <td className="px-3 py-2">{p.cert_no ? <button onClick={() => cert(p)} className="text-xs text-indigo-600 hover:underline inline-flex items-center gap-1"><Award className="h-3.5 w-3.5 text-amber-600" />{p.cert_no}</button> : <span className="text-gray-400 text-xs">—</span>}</td>
                   <td className="px-3 py-2">
                     <div className="flex justify-end gap-1">
-                      {p.post_attempts > 0 && <button title="Test attempts" onClick={() => showAttempts(p)} className="p-1.5 rounded-lg text-gray-600 hover:bg-gray-100"><Eye className="h-4 w-4" /></button>}
+                      {p.post_attempts > 0 && <button title="Test Attempts" onClick={() => showAttempts(p)} className="p-1.5 rounded-lg text-gray-600 hover:bg-gray-100"><Eye className="h-4 w-4" /></button>}
                       {s.has_post_test && p.status !== "WITHDRAWN" && p.status !== "COMPLETED" && p.post_attempts > 0 && (
-                        <button title={`Allow retest (${p.retest_allowed} granted)`} onClick={() => retest(p)} className="p-1.5 rounded-lg text-amber-600 hover:bg-amber-50"><RotateCcw className="h-4 w-4" /></button>
+                        <button title={initCap(`Allow retest (${p.retest_allowed} granted)`)} onClick={() => retest(p)} className="p-1.5 rounded-lg text-amber-600 hover:bg-amber-50"><RotateCcw className="h-4 w-4" /></button>
                       )}
                       {editable && p.status === "BOOKED" && <button title="Withdraw" onClick={() => withdraw(p)} className="p-1.5 rounded-lg text-red-500 hover:bg-red-50"><UserMinus className="h-4 w-4" /></button>}
                     </div>
@@ -451,7 +452,7 @@ function ParticipantsTab({ h, data, reload }: { h: Hr; data: SessionDetail; relo
         <Modal size="sm" title={`Test attempts — ${attemptsFor.p.name}`} onClose={() => setAttemptsFor(null)}>
           {!attemptsFor.rows ? <Spinner /> : attemptsFor.rows.length === 0 ? <Empty>No attempts.</Empty> : (
             <table className="w-full text-sm">
-              <thead className="text-xs uppercase text-gray-500"><tr><th className="py-1 text-left">Test</th><th className="text-left">Started</th><th className="text-right">Score</th><th className="text-right">Result</th></tr></thead>
+              <thead className="text-xs capitalize text-gray-500"><tr><th className="py-1 text-left">Test</th><th className="text-left">Started</th><th className="text-right">Score</th><th className="text-right">Result</th></tr></thead>
               <tbody className="divide-y divide-gray-50">
                 {attemptsFor.rows.map((a) => (
                   <tr key={a.attempt_id}>
@@ -501,7 +502,7 @@ function AssignModal({ h, session, existing, onClose }: { h: Hr; session: Sessio
   }
 
   return (
-    <Modal title="Assign employees" subtitle={`Direct assignment — no approval needed. ${session.seats_left} seat(s) left.`} onClose={() => onClose(false)}
+    <Modal title="Assign Employees" subtitle={`Direct assignment — no approval needed. ${session.seats_left} seats left.`} onClose={() => onClose(false)}
       footer={<><span className="mr-auto text-sm text-gray-500">{picked.size} selected</span>
         <Button variant="secondary" onClick={() => onClose(false)}>Cancel</Button>
         <Button onClick={save} loading={saving} disabled={!picked.size}>Assign</Button></>}>
@@ -581,7 +582,7 @@ function AttendanceTab({ h, data, reload }: { h: Hr; data: SessionDetail; reload
       <p className="text-xs text-gray-400">Only days you save count towards attendance %. Late counts as present.</p>
       <div className="overflow-x-auto rounded-xl border border-gray-100">
         <table className="w-full text-sm">
-          <thead className="bg-gray-50 text-gray-500 text-xs uppercase">
+          <thead className="bg-gray-50 text-gray-500 text-xs capitalize">
             <tr><th className="px-3 py-2 text-left">Employee</th><th className="px-3 py-2 text-center">Status on {date}</th><th className="px-3 py-2 text-right">Hours</th><th className="px-3 py-2 text-right">Overall</th></tr>
           </thead>
           <tbody className="divide-y divide-gray-50">
@@ -670,7 +671,7 @@ function FeedbackTab({ h, data, reload }: { h: Hr; data: SessionDetail; reload: 
         </ul>
       )}
       {open && (
-        <Modal size="sm" title="Add feedback" onClose={() => setOpen(false)}
+        <Modal size="sm" title="Add Feedback" onClose={() => setOpen(false)}
           footer={<><Button variant="secondary" onClick={() => setOpen(false)}>Cancel</Button><Button onClick={save} loading={saving}>Save</Button></>}>
           <div className="space-y-3">
             <Select label="Feedback from" value={type} onChange={(e) => setType((e.target.value || "HR") as "HR" | "TRAINER" | "MANAGER")}

@@ -47,11 +47,11 @@ export default function TrainerPortalPage() {
   useEffect(loadProfile, [loadProfile]);
 
   if (!user) return null;
-  if (!token) return <div className="animate-fade-in"><PageHeader title="Trainer portal" /><Card><SignInAgain /></Card></div>;
+  if (!token) return <div className="animate-fade-in"><PageHeader title="Trainer Portal" /><Card><SignInAgain /></Card></div>;
 
   return (
     <div className="animate-fade-in">
-      <PageHeader title="Trainer portal" subtitle="Your training sessions, availability, tests and trainer profile" />
+      <PageHeader title="Trainer Portal" subtitle="Your training sessions, availability, tests and trainer profile" />
       <ErrorBox error={error} />
       {!profile && !error ? <Spinner /> : profile && !profile.is_trainer ? (
         <Card><Empty>You are not set up as a trainer. HR can add you as an internal trainer from training → trainers.</Empty></Card>
@@ -124,7 +124,7 @@ function SessionsTab({ card, token }: Auth) {
               <span className="inline-flex items-center gap-1.5"><CalendarDays className="h-4 w-4 text-gray-400" />{s.start_date}{s.end_date !== s.start_date && ` → ${s.end_date}`}</span>
               {(s.time_from || s.time_to) && <span className="inline-flex items-center gap-1.5"><Clock className="h-4 w-4 text-gray-400" />{s.time_from}–{s.time_to}</span>}
               <span className="inline-flex items-center gap-1.5">{s.mode === "ONLINE" ? <Monitor className="h-4 w-4 text-gray-400" /> : <MapPin className="h-4 w-4 text-gray-400" />}{s.mode === "ONLINE" ? "Online" : s.venue || "Physical"}</span>
-              <span className="inline-flex items-center gap-1.5"><Users className="h-4 w-4 text-gray-400" />{s.participants} participant(s)</span>
+              <span className="inline-flex items-center gap-1.5"><Users className="h-4 w-4 text-gray-400" />{s.participants} participants</span>
             </div>
             <div className="mt-3 flex flex-wrap gap-1.5">
               {s.outline_text || s.outline_file_name ? <Pill tone="green">Outline shared</Pill> : !["COMPLETED"].includes(s.status) && <Pill tone="amber">Outline missing</Pill>}
@@ -180,7 +180,7 @@ function SessionModal({ card, token, sessionId, onClose }: Auth & { sessionId: n
           {sub === "people" && (d.participants.length === 0 ? <Empty>Nobody is booked yet.</Empty> : (
             <div className="overflow-x-auto rounded-xl border border-gray-100">
               <table className="w-full text-sm">
-                <thead className="bg-gray-50 text-gray-500 text-xs uppercase"><tr>
+                <thead className="bg-gray-50 text-gray-500 text-xs capitalize"><tr>
                   <th className="px-3 py-2 text-left">Participant</th><th className="px-3 py-2 text-right">Attend.</th>
                   <th className="px-3 py-2 text-right">Pre</th><th className="px-3 py-2 text-right">Post</th><th className="px-3 py-2 text-center">Status</th></tr></thead>
                 <tbody className="divide-y divide-gray-50">
@@ -322,7 +322,7 @@ function SlotsTab({ card, token }: Auth) {
             <ul className="space-y-3">
               {byDate.map(([d, slots]) => (
                 <li key={d}>
-                  <p className="text-xs font-semibold text-gray-500 uppercase mb-1">
+                  <p className="text-xs font-semibold text-gray-500 capitalize mb-1">
                     {new Date(`${d}T00:00:00`).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "short", year: "numeric" })}</p>
                   <div className="flex flex-wrap gap-2">
                     {slots.map((s) => (

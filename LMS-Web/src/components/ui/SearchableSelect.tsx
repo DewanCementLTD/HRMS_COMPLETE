@@ -1,5 +1,6 @@
 "use client";
 
+import { initCap, nameCase } from "@/lib/textCase";
 import { useState, useRef, useEffect, useMemo } from "react";
 import { ChevronDown, Check, X } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -61,7 +62,7 @@ export function SearchableSelect({
           ref={inputRef}
           type="text"
           disabled={disabled}
-          value={open ? query : (selected?.label ?? "")}
+          value={open ? query : initCap(nameCase(selected?.label ?? ""))}
           placeholder={placeholder}
           onChange={(e) => { setQuery(e.target.value); setOpen(true); setActive(0); }}
           onFocus={() => { if (!disabled) { setOpen(true); setQuery(""); } }}
@@ -104,7 +105,7 @@ export function SearchableSelect({
                   String(o.value) === String(value ?? "") && "font-semibold",
                 )}
               >
-                <span className="truncate">{o.label}</span>
+                <span className="truncate">{nameCase(o.label)}</span>
                 {String(o.value) === String(value ?? "") && <Check className="h-4 w-4 shrink-0" />}
               </button>
             ))}

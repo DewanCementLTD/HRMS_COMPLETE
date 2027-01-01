@@ -1,5 +1,6 @@
 import PDFDocument from "pdfkit";
 import path from "path";
+import { initCapDoc } from "../utils/initCap.js";
 
 import { getDirectConnection } from "../config/database.js";
 import { getCompanyLogoAbs } from "./documents.service.js";
@@ -117,7 +118,7 @@ export const buildCertificatePdf = async (cert) => {
   const logo = await loadLogo(cert.compc);
   return new Promise((resolve, reject) => {
     try {
-      const doc = new PDFDocument({ size: "A4", layout: "landscape", margin: 0, info: { Title: `Certificate ${cert.cert_no}` } });
+      const doc = initCapDoc(new PDFDocument({ size: "A4", layout: "landscape", margin: 0, info: { Title: `Certificate ${cert.cert_no}` } }));
       const chunks = [];
       doc.on("data", (b) => chunks.push(b));
       doc.on("end", () => resolve(Buffer.concat(chunks)));

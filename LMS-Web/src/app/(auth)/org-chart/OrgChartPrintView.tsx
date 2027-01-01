@@ -183,7 +183,7 @@ export function OrgChartPrintView({
             <CompanyLogo compc={compc} className="h-10 max-w-[90px]" />
             <div className="min-w-0">
               <div className="text-lg font-bold text-indigo-900 leading-tight truncate">{companyName}</div>
-              <div className="text-xs font-semibold uppercase tracking-wider text-gray-500">
+              <div className="text-xs font-semibold capitalize tracking-wider text-gray-500">
                 Organizational chart{subtitle ? ` · ${subtitle}` : ""}{filterCaption ? ` · ${filterCaption}` : ""}
               </div>
             </div>

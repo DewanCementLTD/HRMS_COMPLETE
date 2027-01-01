@@ -1,5 +1,6 @@
 "use client";
 
+import { initCap } from "@/lib/textCase";
 import { useState } from "react";
 import { Check, Clock, CornerUpLeft, FileText, Paperclip, Pencil, Plus, Trash2, Download, Lock, PenLine } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -48,7 +49,7 @@ export function StageTracker({ a }: { a: Appraisal }) {
         return (
           <li key={st.key} className="flex items-center gap-1.5">
             {i > 0 && <span className="text-gray-300">→</span>}
-            <span title={[st.who, done && st.lock].filter(Boolean).join(" · ") || undefined}
+            <span title={initCap(([st.who, done && st.lock].filter(Boolean).join(" · ") || undefined) ?? "")}
               className={cn("inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 font-medium",
                 done ? "text-emerald-700 bg-emerald-50" : now ? "text-amber-700 bg-amber-50 ring-1 ring-amber-200" : "text-gray-400 bg-gray-50")}>
               {done && st.lock ? <Lock className="h-3 w-3" /> : done ? <Check className="h-3 w-3" /> : now ? <Clock className="h-3 w-3" /> : null}
@@ -75,7 +76,7 @@ export function GradePicker({ value, onChange, disabled }: { value: Grade | null
   return (
     <div className="flex items-center gap-1">
       {GRADES.map((g) => (
-        <button key={g} type="button" disabled={disabled} title={`${g} = ${GRADE_MEANING[g]} (${GRADE_POINTS[g]} points)`}
+        <button key={g} type="button" disabled={disabled} title={initCap(`${g} = ${GRADE_MEANING[g]} (${GRADE_POINTS[g]} points)`)}
           onClick={() => onChange(value === g ? null : g)}
           className={cn("h-7 min-w-8 px-1.5 rounded-lg text-xs font-bold border transition",
             value === g ? "bg-indigo-600 text-white border-indigo-600" : "bg-white text-gray-600 border-gray-200 hover:border-indigo-300",
@@ -142,7 +143,7 @@ export function CompetencyView({ c }: { c: CompetencyAssessment }) {
       <CompGuide />
       <div className="overflow-x-auto rounded-xl border border-gray-100">
         <table className="w-full text-sm">
-          <thead className="bg-gray-50 text-gray-500 text-[11px] uppercase">
+          <thead className="bg-gray-50 text-gray-500 text-[11px] capitalize">
             <tr><th className="px-2 py-2 text-left">S.No</th><th className="px-2 py-2 text-left">Competency</th><th className="px-2 py-2 text-left">Definition</th>
               <th className="px-2 py-2 text-left">Key behaviours</th><th className="px-2 py-2 text-left">Evidence / example (this year)</th>
               <th className="px-2 py-2 text-center">{hod ? "Employee rating" : "Rating"}</th>
@@ -153,7 +154,7 @@ export function CompetencyView({ c }: { c: CompetencyAssessment }) {
             {c.items.map((x, i) => (
               <tr key={x.competency_id}>
                 <td className="px-2 py-2 text-gray-400">{i + 1}</td>
-                <td className="px-2 py-2 font-medium text-gray-900 uppercase text-xs">{x.name}</td>
+                <td className="px-2 py-2 font-medium text-gray-900 capitalize text-xs">{x.name}</td>
                 <td className="px-2 py-2 text-xs text-gray-600">{x.definition}</td>
                 <td className="px-2 py-2"><Behaviours text={x.behaviours} /></td>
                 <td className="px-2 py-2 text-gray-700 whitespace-pre-wrap">{x.evidence || "—"}</td>
@@ -364,7 +365,7 @@ export function SheetTable({ rows, show, actions }: {
   return (
     <div className="overflow-x-auto rounded-xl border border-gray-100">
       <table className="w-full text-sm">
-        <thead className="bg-gray-50 text-gray-500 text-[11px] uppercase">
+        <thead className="bg-gray-50 text-gray-500 text-[11px] capitalize">
           <tr>
             <th className="px-2 py-2 text-left">No</th><th className="px-2 py-2 text-left">Accountability</th><th className="px-2 py-2 text-left">Task for the year</th>
             {SHOW_KPI && <th className="px-2 py-2 text-left">KPI</th>}<th className="px-2 py-2 text-left">Success criteria</th><th className="px-2 py-2 text-left">Interdependencies</th>
@@ -394,7 +395,7 @@ export function SheetTable({ rows, show, actions }: {
               {show.self && <td className="px-2 py-2 text-center"><GradeBadge g={r.self_rating} /></td>}
               {show.agreed && <>
                 <td className="px-2 py-2 text-center"><GradeBadge g={r.agreed_rating} />
-                  {r.reviewer_remarks && <span className="block text-[11px] text-gray-500 mt-0.5" title="HOD remarks at year end">{r.reviewer_remarks}</span>}</td>
+                  {r.reviewer_remarks && <span className="block text-[11px] text-gray-500 mt-0.5" title="HOD Remarks At Year End">{r.reviewer_remarks}</span>}</td>
                 <td className="px-2 py-2 text-right tabular-nums">{r.score == null ? "—" : r.score.toFixed(2)}</td>
               </>}
               {actions && <td className="px-2 py-2 text-right whitespace-nowrap">{actions(r)}</td>}
@@ -476,7 +477,7 @@ export function EvidenceList({ files, pathOf, token, onDelete, onUpload }: {
             <li key={f.att_id} className="flex items-center gap-2 text-sm">
               <FileText className="h-4 w-4 text-gray-400 shrink-0" />
               <button className="text-indigo-600 hover:underline truncate text-left"
-                onClick={() => downloadFile(pathOf(f.att_id), f.file_name, token).catch((e) => alert(e.message))}>{f.file_name}</button>
+                onClick={() => downloadFile(pathOf(f.att_id), f.file_name, token).catch((e) => alert(e.message))}><span className="normal-case">{f.file_name}</span></button>
               <span className="text-xs text-gray-400 whitespace-nowrap">{f.uploaded_at}</span>
               <Download className="h-3.5 w-3.5 text-gray-300" />
               {onDelete && <button className="ml-auto p-1 text-gray-400 hover:text-red-600" title="Remove"
@@ -542,7 +543,7 @@ export function BellCurveChart({ bc }: { bc: BellCurve }) {
       </div>
       {bc.bands.map((b) => (
         <div key={b.label} className="grid grid-cols-[3rem_1fr_9rem] items-center gap-2 text-xs group"
-          title={`${b.label} ${b.description}: ${b.count} employee(s), ${b.actual_pct}% — standard ${b.target_pct ?? "—"}% (${b.standard_count ?? "—"}) · HODs gave ${b.hod_count}`}>
+          title={initCap(`${b.label} ${b.description}: ${b.count} employees, ${b.actual_pct}% — standard ${b.target_pct ?? "—"}% (${b.standard_count ?? "—"}) · HODs gave ${b.hod_count}`)}>
           <GradeBadge g={b.label} />
           <div className="relative h-5 rounded bg-gray-50">
             <div className="absolute inset-y-0.5 left-0 rounded-r-[4px] bg-indigo-500 group-hover:bg-indigo-600 transition-colors"
@@ -652,7 +653,7 @@ function competencyTable(a: Appraisal, companyName?: string): TableExport {
       { header: hod ? "Employee rating" : "Rating", align: "center" },
       ...(hod ? [{ header: "HOD rating", align: "center" as const }, "HOD remarks"] : [])],
     rows: [
-      ...c.items.map((x, i) => [i + 1, x.name.toUpperCase(), x.definition, x.behaviours.split("\n").filter(Boolean).join(" · "), x.evidence, x.rating ?? "",
+      ...c.items.map((x, i) => [i + 1, x.name, x.definition, x.behaviours.split("\n").filter(Boolean).join(" · "), x.evidence, x.rating ?? "",
         ...(hod ? [x.hod_rating ?? "", x.hod_remarks] : [])]),
       note("Employee comments / self-reflection", c.comments),
       note("Technical trainings requested", c.tech_trainings),
