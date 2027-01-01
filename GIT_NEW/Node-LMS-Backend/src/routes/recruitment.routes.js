@@ -6,6 +6,7 @@ import { uploadCvArray, uploadSingleFile } from "../middlewares/upload.middlewar
 import * as schemas from "../models/recruitment.schema.js";
 import * as careers from "../controllers/careers.controller.js";
 import * as careersSchemas from "../models/careers.schema.js";
+import * as exportController from "../controllers/recruitmentExport.controller.js";
 
 const router = express.Router();
 
@@ -23,6 +24,13 @@ router.post("/jobs/:job_id/match", validate(schemas.matchQuerySchema), recruitme
 router.get("/jobs/:job_id/top-candidates", validate(schemas.topCandidatesQuerySchema), recruitmentController.topCandidates);
 // Evaluate this job's applications that have no AI score yet (e.g. Gemini 503/429 at the time).
 router.post("/jobs/:job_id/re-evaluate-missing", recruitmentController.reEvaluateMissing);
+
+// ===================================
+// DOWNLOAD ALL (personal data: needs the export right, see the controller)
+// ===================================
+router.post("/jobs/:job_id/export", exportController.requireExportRight, validate(schemas.exportStartSchema), exportController.start);
+router.get("/exports/:export_id", exportController.requireExportRight, exportController.status);
+router.get("/exports/:export_id/file", exportController.requireExportRight, exportController.file);
 
 // ===================================
 // APPLICATIONS

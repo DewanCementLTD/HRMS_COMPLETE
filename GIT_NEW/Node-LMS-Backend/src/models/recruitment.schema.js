@@ -193,6 +193,14 @@ export const matchQuerySchema = z.object({
   }).loose(),
 });
 
+export const exportStartSchema = z.object({
+  params: z.object({ job_id: z.coerce.number().int().positive() }),
+  body: z.object({
+    status: z.string().trim().toUpperCase().max(20).optional().nullable(),
+    recommendation: z.enum(["Hire", "Interview", "Consider", "Reject", "NONE"]).optional().nullable(), // NONE = not evaluated
+  }).default({}),
+});
+
 export const topCandidatesQuerySchema = z.object({
   query: z.object({
     top_k: z.coerce.number().int().min(0).optional(), // 0 = every applicant

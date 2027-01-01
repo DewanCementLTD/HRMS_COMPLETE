@@ -23,14 +23,14 @@ const fail = (message, code = 400) => ({ status: 'error', code, message });
 
 // ── History ──────────────────────────────────────────────────────────
 
-/** One SEC_UPD_DEL_LOG row. Not committed here: it rides the caller's transaction. */
-export const writeAudit = (connection, { actor, target, type, oldValue = null, newValue = null, ip = null }) =>
+/** One SEC_UPD_DEL_LOG row (an access change unless `table` says otherwise). Not committed here: it rides the caller's transaction. */
+export const writeAudit = (connection, { table = 'RBAC', actor, target, type, oldValue = null, newValue = null, ip = null }) =>
   connection.execute(
     `INSERT INTO SEC_UPD_DEL_LOG (TABLE_NAME, PRIMARY_KEY_VALUE, USRID, FROM_TOOL, USER_IP, TRAN_TIME, TRAN_TYPE, OLD_VALUE, NEW_VALUE)
-     VALUES ('RBAC', :target, :actor, 'HRMS_WEB_ADMIN', :ip, SYSDATE, :type, :oldv, :newv)`,
+     VALUES (:tbl, :target, :actor, 'HRMS_WEB_ADMIN', :ip, SYSDATE, :type, :oldv, :newv)`,
     {
-      target: norm(target).slice(0, 100), actor: up(actor).slice(0, 30), ip: ip ? norm(ip).slice(0, 30) : null,
-      type: `RBAC_${type}`.slice(0, 100),
+      tbl: table, target: norm(target).slice(0, 100), actor: up(actor).slice(0, 30), ip: ip ? norm(ip).slice(0, 30) : null,
+      type: (table === 'RBAC' ? `RBAC_${type}` : type).slice(0, 100),
       oldv: oldValue == null ? null : JSON.stringify(oldValue).slice(0, 4000),
       newv: newValue == null ? null : JSON.stringify(newValue).slice(0, 4000),
     },

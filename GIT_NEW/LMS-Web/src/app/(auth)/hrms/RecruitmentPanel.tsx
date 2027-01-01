@@ -76,6 +76,8 @@ import {
   setJobPortal,
 } from "@/services/recruitmentService";
 import { CareersPortalSettings, PortalFormModal } from "./CareersPortalAdmin";
+import { JobExportDialog } from "./JobExportDialog";
+import { useAccess } from "@/components/layout/access-context";
 import type {
   Job, Application, Interview, Offer, RecruitmentAnalytics,
   CandidateListItem, CandidateDetail, RankedApplicant, TopCandidatesResponse,
@@ -300,6 +302,8 @@ function AiRankingTab({
   const [notifyCtx, setNotifyCtx] = useState<NotifyContext | null>(null);
   const [rerunning, setRerunning] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const [exporting, setExporting] = useState(false);
+  const canExport = useAccess().can("HW", "HW_HR_ADMIN", "export");
 
   // Load the job list (for the selector) once per scope; default to the first.
   useEffect(() => {
@@ -439,6 +443,17 @@ function AiRankingTab({
         />
       )}
 
+      {exporting && jobId != null && data && (
+        <JobExportDialog
+          adminCardNo={adminCardNo}
+          jobId={jobId}
+          jobTitle={data.job_title}
+          applicants={all}
+          scope={scope}
+          onClose={() => setExporting(false)}
+        />
+      )}
+
       {/* Controls */}
       <div className="flex flex-col xl:flex-row gap-3 mb-4">
         <div className="relative flex-1 min-w-[240px] self-start w-full">
@@ -459,6 +474,11 @@ function AiRankingTab({
           <Select options={TOP_K_OPTS} value={String(topK)} onChange={(e) => setTopK(Number(e.target.value))} />
           <Select options={REC_OPTS} value={rec} onChange={(e) => setRec(e.target.value || "all")} />
           <Select options={RANK_SORT_OPTS} value={sort} onChange={(e) => setSort(e.target.value as "score" | "name")} />
+          {canExport && (
+            <Button variant="secondary" disabled={loading || !all.length} onClick={() => setExporting(true)}>
+              <Download className="h-4 w-4 mr-1.5" />Download all
+            </Button>
+          )}
         </div>
       </div>
 
