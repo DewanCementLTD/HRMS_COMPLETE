@@ -1,23 +1,25 @@
-/* Carbon sign-in screen. Light values first, dark overrides the variables. */
+/* Carbon sign-in screen: the group's navy, with one coral accent, behind a card
+   that follows the light / dark mode. */
 .page {
-  --bg:radial-gradient(ellipse at 18% 20%,#fffdf8 0%,transparent 52%),linear-gradient(125deg,#f6f2eb,#f0ede7 55%,#e9e3d9);
-  --ring:#cbb798; --ring-1:rgba(179,143,88,.045); --ring-2:rgba(179,143,88,.04); --ring-3:rgba(179,143,88,.035);
-  --beam:rgba(172,123,64,.1);
-  --title:#302921; --title-accent:#8b5a2e; --system:#56504a; --body:#645b50; --rule:#cdbb9b; --rule-soft:#d9cbb6;
-  --card:#fffdf9; --card-line:#d5c8b5; --card-shadow:0 20px 58px rgba(72,51,25,.15),0 0 0 7px rgba(180,143,91,.07);
-  --label:#4c4035; --field:#fff; --field-line:#d7cbbb; --field-text:#352c24; --placeholder:#7f7265; --focus:#a97842;
-  --action:#835628; --action-hover:#956633; --action-text:#fff;
+  --bg:radial-gradient(ellipse at 14% 12%,#234a78 0%,transparent 55%),linear-gradient(125deg,#183250,#13263e 55%,#0d1b2d);
+  --ring:rgba(173,205,240,.24); --ring-1:rgba(173,205,240,.05); --ring-2:rgba(173,205,240,.035); --ring-3:rgba(173,205,240,.02);
+  --beam:rgba(255,134,106,.13);
+  --title:#fff; --title-accent:#ff9d85; --system:#dbe6f1; --body:#c4d3e3; --rule:rgba(196,213,230,.34); --rule-soft:rgba(196,213,230,.22);
   position:relative; isolation:isolate; overflow:hidden; min-height:100dvh; display:flex; flex-direction:column;
   background:var(--bg); color:var(--body); line-height:1.5;
 }
 :global(html[data-mode="dark"]) .page {
-  --bg:radial-gradient(ellipse at 22% 24%,#252535 0%,transparent 45%),linear-gradient(125deg,#101014,#17171c 55%,#0b0b0e);
-  --ring:rgba(213,189,144,.14); --ring-1:rgba(220,193,140,.035); --ring-2:rgba(210,184,133,.026); --ring-3:rgba(220,193,140,.018);
-  --beam:rgba(202,178,134,.105);
-  --title:#fbf8f2; --title-accent:#e3c695; --system:#e4e0da; --body:#c5c3c2; --rule:rgba(221,195,153,.31); --rule-soft:#45413a;
-  --card:#232329; --card-line:#4a4641; --card-shadow:0 22px 78px rgba(0,0,0,.4),0 0 0 7px rgba(204,181,135,.035);
-  --label:#e0dad0; --field:#19191d; --field-line:#53504b; --field-text:#fff; --placeholder:#a8a6a3; --focus:#d4b57f;
-  --action:linear-gradient(105deg,#e5c99c,#f3e5cd); --action-hover:#f5e7d0; --action-text:#211b12;
+  --bg:radial-gradient(ellipse at 14% 12%,#1a3352 0%,transparent 52%),linear-gradient(125deg,#101d2e,#0c1522 55%,#080f19);
+}
+.card {
+  --card:#fff; --card-line:#d8e1e9; --title:#13263e; --title-accent:#154f8b; --body:#536272;
+  --label:#22354e; --field:#fff; --field-line:#8293a5; --field-text:#13263e; --placeholder:#5d6c7b; --focus:#2f6fb3;
+  --action:#154f8b; --action-hover:#0f3f71; --action-text:#fff;
+}
+:global(html[data-mode="dark"]) .card {
+  --card:#182536; --card-line:#31435a; --title:#f2f6fa; --title-accent:#96c5fb; --body:#a9b9ca;
+  --label:#d3dde8; --field:#101d2e; --field-line:#6d8199; --field-text:#f2f6fa; --placeholder:#a9b9ca; --focus:#96c5fb;
+  --action:#96c5fb; --action-hover:#b4d6fd; --action-text:#101d2e;
 }
 
 .art { position:absolute; inset:0; z-index:-1; overflow:hidden; pointer-events:none; }
@@ -34,8 +36,7 @@
 .masthead { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:19px clamp(20px,5vw,70px) 0; }
 .company { position:relative; width:275px; height:76px; margin-left:-36px; }
 /* The logo file is light artwork on black: blending drops the black. */
-.company img { object-fit:cover; filter:grayscale(1) contrast(1.65) invert(1); mix-blend-mode:multiply; }
-:global(html[data-mode="dark"]) .company img { filter:grayscale(1) contrast(1.65); mix-blend-mode:screen; }
+.company img { object-fit:cover; filter:grayscale(1) contrast(1.65); mix-blend-mode:screen; }
 
 .main {
   width:100%; max-width:1450px; margin:auto; padding:20px clamp(20px,5vw,70px) 32px;
@@ -43,9 +44,7 @@
 }
 .system { display:flex; align-items:center; gap:15px; margin-bottom:32px; }
 .system h1 { font-size:clamp(16px,2.1vw,23px); line-height:1.28; font-weight:500; color:var(--system); }
-/* White lettering in the mark needs a dark plate in light mode. */
-.mark { flex:none; padding:5px; border-radius:12px; background:#26323d; }
-:global(html[data-mode="dark"]) .mark { background:none; }
+.mark { flex:none; }
 .headline { font-size:clamp(29px,4.25vw,52px); font-weight:600; line-height:1.1; letter-spacing:-.035em; color:var(--title); }
 .headline span { display:block; color:var(--title-accent); }
 .description { max-width:550px; margin-top:21px; font-size:clamp(14px,1.7vw,17px); line-height:1.7; }
@@ -57,7 +56,7 @@
 
 .card {
   width:100%; max-width:446px; margin-inline:auto; padding:clamp(24px,3.55vw,40px);
-  border:1px solid var(--card-line); border-radius:12px; background:var(--card); box-shadow:var(--card-shadow);
+  border:1px solid var(--card-line); border-radius:12px; background:var(--card); color:var(--body); box-shadow:0 24px 70px rgba(4,12,24,.45);
 }
 .card h2 { font-size:clamp(23px,2.6vw,28px); font-weight:700; line-height:1.2; letter-spacing:-.02em; color:var(--title); }
 .subtitle { margin:5px 0 28px; font-size:14px; }
