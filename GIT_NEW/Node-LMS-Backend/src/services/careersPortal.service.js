@@ -312,8 +312,8 @@ export const extractCv = async (absPath) => {
 // Submission
 // ------------------------------------------------------------------
 
-// Serialises submissions per company+email in this process, so a double click
-// cannot create two candidate profiles. (Applications are also unique in the DB.)
+// Serialises submissions per company+email, and per job+CNIC and job+mobile, in this
+// process, so a double click cannot create two candidate profiles or applications. (Applications are also unique in the DB.)
 // shortcut: in-process only; if the API ever runs as several processes, move this to a DB lock.
 const locks = new Map();
 const withLock = async (key, fn) => {
@@ -328,6 +328,50 @@ const withLock = async (key, fn) => {
   } finally {
     release();
     if (locks.get(key) === tail) locks.delete(key);
+  }
+};
+
+// ── One application per person per job ──
+
+/** What identifies a person: CNIC (exactly 13 digits), mobile (last 10 digits), email. Unusable values are null. */
+export const identityKeys = ({ cnic, mobile, email }) => {
+  const c = rec.digitsOnly(cnic);
+  return {
+    cnic: c.length === 13 ? c : null,
+    mobile: rec.mobileKey(mobile),
+    email: String(email ?? '').trim().toLowerCase() || null,
+  };
+};
+
+/** Which key ('cnic' | 'mobile' | 'email') the person shares with one of these people, or null. */
+export const matchedIdentity = (person, others) => {
+  const mine = identityKeys(person);
+  const theirs = others.map(identityKeys);
+  return ['cnic', 'mobile', 'email'].find((k) => mine[k] && theirs.some((t) => t[k] === mine[k])) ?? null;
+};
+
+/** Everyone who already applied to the job: as on the application, on the form and on the candidate profile now. */
+const jobApplicants = async (jobId) => {
+  let c;
+  try {
+    c = await getDirectConnection();
+    const r = await c.execute(
+      `SELECT a.EMAIL, a.MOBILE, d.EMAIL AS CAND_EMAIL, d.MOBILE AS CAND_MOBILE,
+              JSON_VALUE(f.FORM_DATA, '$.cnic') AS CNIC,
+              JSON_VALUE(f.FORM_DATA, '$.email') AS FORM_EMAIL,
+              JSON_VALUE(f.FORM_DATA, '$.mobile') AS FORM_MOBILE
+       FROM RECRUITMENT_APPLICATIONS a
+       LEFT JOIN RECRUITMENT_CANDIDATES d ON d.CANDIDATE_ID = a.CANDIDATE_ID
+       LEFT JOIN RECRUITMENT_APP_FORMS f ON f.APP_ID = a.APP_ID
+       WHERE a.JOB_ID = :j`,
+      { j: jobId }, { ...OUT, fetchArraySize: 1000 });
+    return (r.rows || []).flatMap((x) => [
+      { cnic: x.CNIC, mobile: x.FORM_MOBILE, email: x.FORM_EMAIL },
+      { mobile: x.MOBILE, email: x.EMAIL },
+      { mobile: x.CAND_MOBILE, email: x.CAND_EMAIL },
+    ]);
+  } finally {
+    await c?.close();
   }
 };
 
@@ -387,7 +431,17 @@ export const submitApplication = async ({ portal, jobId, uploadToken, cvFileName
   const cvPath = await findUpload(portal.compc, uploadToken);
   if (!cvPath) return err(400, 'Your CV upload has expired or was not found. Please upload your CV again.');
 
-  return withLock(`${portal.compc}|${form.email.toLowerCase()}`, async () => {
+  const keys = identityKeys(form);
+  const jobLock = (key, fn) => (keys[key] ? withLock(`${portal.compc}|${job.job_id}|${key}|${keys[key]}`, fn) : fn());
+
+  // Always taken in this order (email, CNIC, mobile), so two submits can never wait on each other.
+  return withLock(`${portal.compc}|${keys.email}`, () => jobLock('cnic', () => jobLock('mobile', async () => {
+    const matched = matchedIdentity(form, await jobApplicants(job.job_id));
+    if (matched) {
+      logger.warn({ job_id: job.job_id, matched }, '[CAREERS] duplicate application blocked (409)');
+      return err(409, 'You have already applied for this position.');
+    }
+
     const data = candidateData(form, job);
 
     const created = await rec.createCandidate(data, portal.compc, brnch);
@@ -457,7 +511,7 @@ export const submitApplication = async ({ portal, jobId, uploadToken, cvFileName
       job_title: job.job_title,
       company: portal.display_name,
     };
-  });
+  })));
 };
 
 // ------------------------------------------------------------------

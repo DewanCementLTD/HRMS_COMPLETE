@@ -769,6 +769,14 @@ const _insertCandidateChildren = async (connection, candidateId, data) => {
   }
 };
 
+export const digitsOnly = (v) => String(v ?? "").replace(/\D/g, "");
+
+/** Last 10 digits, so +92300…, 92300…, 0300… and 0300-… are one number. Null below 10 digits. */
+export const mobileKey = (v) => {
+  const d = digitsOnly(v);
+  return d.length >= 10 ? d.slice(-10) : null;
+};
+
 const findDuplicateCandidate = async (connection, email, mobile, excludeId = null, compc = null) => {
   const conds = [];
   const params = {};
@@ -777,8 +785,11 @@ const findDuplicateCandidate = async (connection, email, mobile, excludeId = nul
     params.em = email.trim().toLowerCase();
   }
   if (mobile && mobile.trim()) {
-    conds.push("TRIM(MOBILE) = :mb");
-    params.mb = mobile.trim();
+    // Edits (excludeId) keep the exact match: otherwise HR could no longer save
+    // the existing duplicates that differ only in how the mobile is written.
+    const key = excludeId === null ? mobileKey(mobile) : null;
+    conds.push(key ? "SUBSTR(REGEXP_REPLACE(MOBILE, '[^0-9]', ''), -10) = :mb" : "TRIM(MOBILE) = :mb");
+    params.mb = key ?? mobile.trim();
   }
   if (conds.length === 0) return null;
 
