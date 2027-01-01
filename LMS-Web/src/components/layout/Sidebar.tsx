@@ -217,7 +217,7 @@ export function Sidebar() {
 
       <aside
         className={cn(
-          "fixed left-0 top-0 h-full bg-white border-r border-line z-50 transition-all duration-300 flex flex-col",
+          "app-sidebar fixed left-0 top-0 h-full bg-white border-r border-line z-50 transition-all duration-300 flex flex-col",
           collapsed ? "w-20" : "w-64",
           "max-lg:w-64 max-lg:-translate-x-full max-lg:data-[open=true]:translate-x-0 max-lg:shadow-xl"
         )}
@@ -226,7 +226,7 @@ export function Sidebar() {
         {/* Brand */}
         <div className={cn("h-20 flex items-center gap-3 px-5 shrink-0", collapsed && "lg:px-3 lg:justify-center")}>
           {/* Company logo once uploaded, otherwise the default LMS mark. */}
-          <div className="h-11 w-11 shrink-0 rounded-xl bg-brand-soft flex items-center justify-center overflow-hidden">
+          <div className="theme-light h-11 w-11 shrink-0 rounded-xl bg-brand-soft flex items-center justify-center overflow-hidden">
             <CompanyLogo
               compc={companyCompc}
               className="h-9 w-9"
@@ -297,6 +297,7 @@ export function Sidebar() {
                         key={item.href}
                         href={item.href}
                         title={collapsed ? item.label : undefined}
+                        aria-current={isActive ? "page" : undefined}
                         onClick={() => {
                           closeOnMobile();
                           // Already inside this section: send it back to its home view.
@@ -312,7 +313,7 @@ export function Sidebar() {
                         )}
                       >
                         {isActive && (
-                          <span className="absolute -left-3 top-1.5 bottom-1.5 w-1 rounded-r-full bg-brand" />
+                          <span className="absolute -left-3 top-1.5 bottom-1.5 w-1 rounded-r-full bg-[var(--coral,var(--brand))]" />
                         )}
                         <Icon className={cn("h-5 w-5 shrink-0", isActive ? "text-brand" : "text-slate-400", dropdown && "hidden", dropdown && collapsed && "lg:block")} />
                         <span className={cn("flex-1", collapsed && "lg:hidden")}>{item.label}</span>

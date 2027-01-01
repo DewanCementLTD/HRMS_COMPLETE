@@ -8,7 +8,7 @@ import type { OrgTreeNode } from "./buildOrgTree";
 import type { DeptColor } from "./deptColors";
 
 // One colour per hierarchy level, like the reference chart (head → managers → staff).
-const LEVEL_COLORS = ["#b83280", "#f28c28", "#7cb342", "#0891b2", "#6d4ed8"];
+const LEVEL_COLORS = ["var(--level-1, #b83280)", "var(--level-2, #f28c28)", "var(--level-3, #7cb342)", "var(--level-4, #0891b2)", "var(--level-5, #6d4ed8)"];
 export const levelColor = (depth: number) => LEVEL_COLORS[depth % LEVEL_COLORS.length];
 
 export const CARD_W = 264;
