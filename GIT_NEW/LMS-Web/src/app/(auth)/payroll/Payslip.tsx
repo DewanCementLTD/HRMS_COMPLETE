@@ -53,7 +53,7 @@ export function Payslip({ data, onClose }: { data: PayslipData; onClose: () => v
   const EG = "bg-blue-50 font-bold";
 
   const sheet = (
-    <div className="fixed inset-0 z-[1000] bg-slate-900/70 overflow-auto payslip-modal" onClick={onClose}>
+    <div className="fixed inset-0 z-[1000] bg-slate-900/70 overflow-auto payslip-modal theme-light" onClick={onClose}>
       <div className="payslip-toolbar sticky top-0 z-10 flex items-center gap-3 px-4 py-3 bg-white shadow">
         <Printer className="h-5 w-5 text-indigo-600" />
         <span className="font-semibold text-gray-900">Pay slip — {h.name}</span>

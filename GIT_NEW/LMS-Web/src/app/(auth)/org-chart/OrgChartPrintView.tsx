@@ -137,7 +137,7 @@ export function OrgChartPrintView({
   }
 
   const sheet = (
-    <div className="org-chart-print-modal fixed inset-0 z-[1000] bg-slate-900/80 overflow-auto">
+    <div className="org-chart-print-modal theme-light fixed inset-0 z-[1000] bg-slate-900/80 overflow-auto">
       <div className="ocp-toolbar sticky top-0 z-10 flex flex-wrap items-center gap-3 px-4 py-3 bg-white shadow">
         <Printer className="h-5 w-5 text-indigo-600" />
         <span className="font-semibold text-gray-900">Print organogram</span>

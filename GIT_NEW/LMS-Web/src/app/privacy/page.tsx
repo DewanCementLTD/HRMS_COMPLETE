@@ -98,7 +98,7 @@ export default function PrivacyPolicyPage() {
       </header>
 
       {/* Hero */}
-      <div className="bg-gradient-to-br from-[#0f1e46] via-[#1e3a8a] to-brand">
+      <div className="theme-light bg-gradient-to-br from-[var(--hero-from,#0f1e46)] via-[var(--hero-via,#1e3a8a)] to-brand">
         <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
           <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-blue-100 ring-1 ring-white/20">
             <Lock className="h-3.5 w-3.5" />
@@ -264,7 +264,7 @@ export default function PrivacyPolicyPage() {
 
           <section
             id="contact"
-            className="scroll-mt-24 rounded-2xl bg-gradient-to-br from-[#0f1e46] to-brand p-6 text-white shadow-sm sm:p-8"
+            className="scroll-mt-24 rounded-2xl theme-light bg-gradient-to-br from-[var(--hero-from,#0f1e46)] to-brand p-6 text-white shadow-sm sm:p-8"
           >
             <div className="flex items-center gap-3">
               <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/15">

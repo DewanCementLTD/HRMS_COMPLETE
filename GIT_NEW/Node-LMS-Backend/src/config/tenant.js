@@ -51,7 +51,12 @@ export const RBAC_ENABLED = flag('RBAC_ENABLED', false);
 // Off (default) = every /market route is a plain 404.
 export const MARKET_DATA_ENABLED = flag('MARKET_DATA_ENABLED', false);
 
+// Web portal design: 'carbon' (YDC, LMS-Web/src/app/carbon.css) or the original.
+export const UI_THEME =
+  String(process.env.UI_THEME ?? '').trim().toLowerCase() === 'carbon' ? 'carbon' : 'default';
+
 export const uiConfig = () => ({
+  ui_theme: UI_THEME,
   rbac_enabled: RBAC_ENABLED,
   market_data_enabled: MARKET_DATA_ENABLED,
   hod1_required: HOD1_REQUIRED,

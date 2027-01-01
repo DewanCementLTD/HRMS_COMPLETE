@@ -162,7 +162,7 @@ export function ReportPrintSheet({
   const recordCount = countRecords(reportType, data);
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-black/70 flex flex-col items-center p-4 print:p-0 print:bg-white print:static print:overflow-visible">
+    <div className="theme-light fixed inset-0 z-50 overflow-y-auto bg-black/70 flex flex-col items-center p-4 print:p-0 print:bg-white print:static print:overflow-visible">
       {/* Toolbar — never printed */}
       <div className="w-full max-w-6xl bg-gray-900 text-white px-6 py-3 rounded-t-xl flex items-center justify-between shadow-lg print:hidden mb-2">
         <div className="flex items-center gap-3">

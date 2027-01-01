@@ -31,7 +31,7 @@ export function BulkCardSheet({
   if (!mounted) return null;
 
   const sheet = (
-    <div className="fixed inset-0 z-[1000] bg-slate-900/70 overflow-auto bulk-card-modal">
+    <div className="fixed inset-0 z-[1000] bg-slate-900/70 overflow-auto bulk-card-modal theme-light">
       <div className="bulk-card-toolbar sticky top-0 z-10 flex items-center gap-3 px-4 py-3 bg-white shadow">
         <Printer className="h-5 w-5 text-indigo-600" />
         <span className="font-semibold text-gray-900">{cards.length} card{cards.length > 1 ? "s" : ""} ready to print</span>

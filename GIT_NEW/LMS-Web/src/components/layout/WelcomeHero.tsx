@@ -1,6 +1,8 @@
 "use client";
 
 import { ReactNode, useState } from "react";
+import { CarbonSky } from "./CarbonSky";
+import { useTheme } from "./theme";
 
 function greetingFor(hour: number) {
   if (hour < 12) return "Good Morning";
@@ -21,20 +23,25 @@ export function WelcomeHero({
 }) {
   // Signed-in pages only render on the client (after auth loads), so the
   // local clock is safe to read here.
+  const { carbon } = useTheme();
   const [greeting] = useState(() => greetingFor(new Date().getHours()));
 
   return (
     <section className="relative overflow-hidden rounded-3xl border border-white shadow-[0_10px_30px_-12px_rgba(37,99,235,0.35)] px-5 sm:px-8 py-7 sm:py-9 mb-5">
-      {/* Sky backdrop (the app's cloud image) with a white wash on the left so
-          the heading stays readable over the clouds. */}
-      <div
-        className="pointer-events-none absolute inset-0 bg-cover"
-        // The cloud image has faint text around its middle; anchoring near the
-        // top keeps it out of this short strip.
-        style={{ backgroundImage: "url('/background.png')", backgroundPosition: "center 12%" }}
-      />
-      <div className="pointer-events-none absolute inset-0 bg-linear-to-r from-white/95 via-white/70 to-white/0 sm:via-white/55" />
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-linear-to-t from-white/40 to-transparent" />
+      {carbon ? <CarbonSky /> : (
+        <>
+          {/* Sky backdrop (the app's cloud image) with a white wash on the left so
+              the heading stays readable over the clouds. */}
+          <div
+            className="pointer-events-none absolute inset-0 bg-cover"
+            // The cloud image has faint text around its middle; anchoring near the
+            // top keeps it out of this short strip.
+            style={{ backgroundImage: "url('/background.png')", backgroundPosition: "center 12%" }}
+          />
+          <div className="pointer-events-none absolute inset-0 bg-linear-to-r from-white/95 via-white/70 to-white/0 sm:via-white/55" />
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-linear-to-t from-white/40 to-transparent" />
+        </>
+      )}
 
       <div className="relative flex flex-col md:flex-row md:items-center md:justify-between gap-5">
         <div className="min-w-0">

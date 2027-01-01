@@ -9,6 +9,8 @@ import { Input } from "@/components/ui/Input";
 import { Alert } from "@/components/ui/Alert";
 import Image from "next/image";
 import { Lock, User, X } from "lucide-react";
+import { useTheme } from "@/components/layout/theme";
+import { CarbonLogin } from "./CarbonLogin";
 
 const REMEMBER_KEY = "lms_remember";
 
@@ -20,6 +22,7 @@ export default function LoginPage() {
   const { handleLogin, loading, error } = useAuthController();
   const { user, isLoading } = useAuth();
   const router = useRouter();
+  const { carbon } = useTheme();
 
   // Restore saved credentials on mount
   useEffect(() => {
@@ -55,8 +58,68 @@ export default function LoginPage() {
     }
   }
 
+  function changeRememberMe(on: boolean) {
+    setRememberMe(on);
+    if (!on) localStorage.removeItem(REMEMBER_KEY);
+  }
+
   if (isLoading) return null;
   if (user) return null;
+
+  const forgotPopup = showForgot && (
+    <div
+      className="fixed inset-0 z-[1000] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
+      onClick={() => setShowForgot(false)}
+    >
+      <div
+        className="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-start justify-between gap-4 mb-3">
+          <h2 className="text-lg font-semibold text-gray-900">Forgot your password?</h2>
+          <button
+            onClick={() => setShowForgot(false)}
+            aria-label="Close"
+            className="text-gray-400 hover:text-gray-600 rounded-lg p-1 hover:bg-gray-100"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+        <p className="text-sm text-gray-600 leading-relaxed">
+          Ask your HR department to reset it for you. They can restore your
+          original password from the HRMS employee record, and you can change
+          it again from your profile once you are signed in.
+        </p>
+        <p className="text-sm text-gray-600 leading-relaxed mt-3">
+          Have your <span className="font-medium text-gray-800">card number</span> ready
+          so HR can find your record.
+        </p>
+        <div className="flex justify-end mt-5">
+          <Button onClick={() => setShowForgot(false)}>Got it</Button>
+        </div>
+      </div>
+    </div>
+  );
+
+  if (carbon) {
+    return (
+      <>
+        <CarbonLogin
+          username={username}
+          onUsername={setUsername}
+          password={password}
+          onPassword={setPassword}
+          rememberMe={rememberMe}
+          onRememberMe={changeRememberMe}
+          onForgot={() => setShowForgot(true)}
+          onSubmit={onSubmit}
+          loading={loading}
+          error={error}
+        />
+        {forgotPopup}
+      </>
+    );
+  }
 
   return (
     <div className="min-h-screen flex relative">
@@ -150,12 +213,7 @@ export default function LoginPage() {
                 <input
                   type="checkbox"
                   checked={rememberMe}
-                  onChange={(e) => {
-                    setRememberMe(e.target.checked);
-                    if (!e.target.checked) {
-                      localStorage.removeItem(REMEMBER_KEY);
-                    }
-                  }}
+                  onChange={(e) => changeRememberMe(e.target.checked)}
                   className="h-4 w-4 rounded border-white/30 bg-white/10 text-indigo-500 focus:ring-indigo-500"
                 />
                 <span className="text-sm text-gray-300">Remember me</span>
@@ -188,40 +246,7 @@ export default function LoginPage() {
         </div>
       </div>
 
-      {showForgot && (
-        <div
-          className="fixed inset-0 z-[1000] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
-          onClick={() => setShowForgot(false)}
-        >
-          <div
-            className="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-start justify-between gap-4 mb-3">
-              <h2 className="text-lg font-semibold text-gray-900">Forgot your password?</h2>
-              <button
-                onClick={() => setShowForgot(false)}
-                aria-label="Close"
-                className="text-gray-400 hover:text-gray-600 rounded-lg p-1 hover:bg-gray-100"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-            <p className="text-sm text-gray-600 leading-relaxed">
-              Ask your HR department to reset it for you. They can restore your
-              original password from the HRMS employee record, and you can change
-              it again from your profile once you are signed in.
-            </p>
-            <p className="text-sm text-gray-600 leading-relaxed mt-3">
-              Have your <span className="font-medium text-gray-800">card number</span> ready
-              so HR can find your record.
-            </p>
-            <div className="flex justify-end mt-5">
-              <Button onClick={() => setShowForgot(false)}>Got it</Button>
-            </div>
-          </div>
-        </div>
-      )}
+      {forgotPopup}
     </div>
   );
 }

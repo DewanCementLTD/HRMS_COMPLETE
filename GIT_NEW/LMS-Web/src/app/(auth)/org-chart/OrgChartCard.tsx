@@ -30,6 +30,8 @@ export function EmployeeCard({
   // dashed with a badge saying where they sit; they are not counted.
   const guest = Boolean(node.external);
   const c = guest ? "#64748b" : levelColor(depth);
+  // Level colour as text: lightened on the dark panel (Carbon), as is elsewhere.
+  const ct = `color-mix(in srgb, ${c} var(--level-mix, 100%), white)`;
   const reports = node.children.length;
 
   return (
@@ -38,13 +40,13 @@ export function EmployeeCard({
       style={{ width: CARD_W, height: CARD_H, ...EXACT }}
     >
       <div className={`absolute top-2 bottom-2 left-10 right-0 rounded-l-md rounded-r-2xl shadow-sm overflow-hidden ${guest ? "bg-slate-50 border-[1.5px] border-dashed border-slate-400" : "bg-white border border-gray-200"}`}>
-        <div className="h-[26px] flex items-center pl-12 pr-9 text-white" style={{ background: c }}>
+        <div className="theme-light h-[26px] flex items-center pl-12 pr-9 text-white" style={{ background: c }}>
           <span className="truncate text-[12px] font-bold uppercase tracking-wide" title={node.name}>
             {node.name || "—"}
           </span>
         </div>
         <div className="pl-12 pr-3 pt-1.5 leading-tight">
-          <div className="truncate text-[10.5px] font-bold uppercase tracking-wide" style={{ color: c }} title={node.designation ?? ""}>
+          <div className="truncate text-[10.5px] font-bold uppercase tracking-wide" style={{ color: ct }} title={node.designation ?? ""}>
             {node.designation || "—"}
           </div>
           {guest ? (
@@ -69,7 +71,7 @@ export function EmployeeCard({
       {reports > 0 && (
         <span
           className="absolute right-1.5 top-[11px] h-5 min-w-5 px-1 rounded-full bg-white text-[10px] font-bold flex items-center justify-center"
-          style={{ color: c }}
+          style={{ color: ct }}
           title={`${reports} direct report${reports > 1 ? "s" : ""}`}
         >
           {reports}
@@ -89,7 +91,7 @@ export function EmployeeCard({
         <button
           type="button"
           onClick={onToggle}
-          className="absolute left-1/2 -translate-x-1/2 -bottom-1 z-20 h-5 w-5 rounded-full border-2 border-white shadow flex items-center justify-center text-white hover:scale-110 transition-transform"
+          className="theme-light absolute left-1/2 -translate-x-1/2 -bottom-1 z-20 h-5 w-5 rounded-full border-2 border-white shadow flex items-center justify-center text-white hover:scale-110 transition-transform"
           style={{ background: c }}
           title={isExpanded ? "Collapse team" : `Show team (${reports})`}
         >

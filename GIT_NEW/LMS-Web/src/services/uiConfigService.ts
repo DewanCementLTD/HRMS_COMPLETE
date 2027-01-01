@@ -10,6 +10,8 @@ export interface UiConfig {
   emp_code_style: "text" | "numeric";
   /** YDC Market Data module (menu + screens). */
   market_data_enabled?: boolean;
+  /** "carbon" = the YDC design (app/carbon.css). Absent when the config could not be read. */
+  ui_theme?: "default" | "carbon";
 }
 
 // Original behaviour; used until the config arrives and if it cannot be read.

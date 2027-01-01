@@ -1,0 +1,93 @@
+/* Carbon sign-in screen. Light values first, dark overrides the variables. */
+.page {
+  --bg:radial-gradient(ellipse at 18% 20%,#fffdf8 0%,transparent 52%),linear-gradient(125deg,#f6f2eb,#f0ede7 55%,#e9e3d9);
+  --ring:#cbb798; --ring-1:rgba(179,143,88,.045); --ring-2:rgba(179,143,88,.04); --ring-3:rgba(179,143,88,.035);
+  --beam:rgba(172,123,64,.1);
+  --title:#302921; --title-accent:#8b5a2e; --system:#56504a; --body:#645b50; --rule:#cdbb9b; --rule-soft:#d9cbb6;
+  --card:#fffdf9; --card-line:#d5c8b5; --card-shadow:0 20px 58px rgba(72,51,25,.15),0 0 0 7px rgba(180,143,91,.07);
+  --label:#4c4035; --field:#fff; --field-line:#d7cbbb; --field-text:#352c24; --placeholder:#7f7265; --focus:#a97842;
+  --action:#835628; --action-hover:#956633; --action-text:#fff;
+  position:relative; isolation:isolate; overflow:hidden; min-height:100dvh; display:flex; flex-direction:column;
+  background:var(--bg); color:var(--body); line-height:1.5;
+}
+:global(html[data-mode="dark"]) .page {
+  --bg:radial-gradient(ellipse at 22% 24%,#252535 0%,transparent 45%),linear-gradient(125deg,#101014,#17171c 55%,#0b0b0e);
+  --ring:rgba(213,189,144,.14); --ring-1:rgba(220,193,140,.035); --ring-2:rgba(210,184,133,.026); --ring-3:rgba(220,193,140,.018);
+  --beam:rgba(202,178,134,.105);
+  --title:#fbf8f2; --title-accent:#e3c695; --system:#e4e0da; --body:#c5c3c2; --rule:rgba(221,195,153,.31); --rule-soft:#45413a;
+  --card:#232329; --card-line:#4a4641; --card-shadow:0 22px 78px rgba(0,0,0,.4),0 0 0 7px rgba(204,181,135,.035);
+  --label:#e0dad0; --field:#19191d; --field-line:#53504b; --field-text:#fff; --placeholder:#a8a6a3; --focus:#d4b57f;
+  --action:linear-gradient(105deg,#e5c99c,#f3e5cd); --action-hover:#f5e7d0; --action-text:#211b12;
+}
+
+.art { position:absolute; inset:0; z-index:-1; overflow:hidden; pointer-events:none; }
+.art::before {
+  content:""; position:absolute; right:-140px; top:-235px; width:900px; height:900px; border-radius:50%;
+  border:1px solid var(--ring); transform:rotate(-35deg) scaleY(.65);
+  box-shadow:0 0 0 34px var(--ring-1),0 0 0 72px var(--ring-2),0 0 0 114px var(--ring-3);
+}
+.art::after {
+  content:""; position:absolute; left:-12%; bottom:-35%; width:105%; height:75%; transform:rotate(-18deg);
+  background:linear-gradient(132deg,transparent 30%,var(--beam),transparent 60%);
+}
+
+.masthead { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:19px clamp(20px,5vw,70px) 0; }
+.company { position:relative; width:275px; height:76px; margin-left:-36px; }
+/* The logo file is light artwork on black: blending drops the black. */
+.company img { object-fit:cover; filter:grayscale(1) contrast(1.65) invert(1); mix-blend-mode:multiply; }
+:global(html[data-mode="dark"]) .company img { filter:grayscale(1) contrast(1.65); mix-blend-mode:screen; }
+
+.main {
+  width:100%; max-width:1450px; margin:auto; padding:20px clamp(20px,5vw,70px) 32px;
+  display:grid; grid-template-columns:minmax(0,1.14fr) minmax(0,.9fr); gap:clamp(26px,7vw,100px); align-items:center;
+}
+.system { display:flex; align-items:center; gap:15px; margin-bottom:32px; }
+.system h1 { font-size:clamp(16px,2.1vw,23px); line-height:1.28; font-weight:500; color:var(--system); }
+/* White lettering in the mark needs a dark plate in light mode. */
+.mark { flex:none; padding:5px; border-radius:12px; background:#26323d; }
+:global(html[data-mode="dark"]) .mark { background:none; }
+.headline { font-size:clamp(29px,4.25vw,52px); font-weight:600; line-height:1.1; letter-spacing:-.035em; color:var(--title); }
+.headline span { display:block; color:var(--title-accent); }
+.description { max-width:550px; margin-top:21px; font-size:clamp(14px,1.7vw,17px); line-height:1.7; }
+.stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin-top:36px; padding-top:16px; border-top:1px solid var(--rule); }
+.stats div { padding:8px 10px 5px 0; }
+.stats div + div { border-left:1px solid var(--rule-soft); padding-left:17px; }
+.stats strong { display:block; font-size:clamp(17px,2.35vw,26px); line-height:1.15; color:var(--title); }
+.stats span { font-size:12px; }
+
+.card {
+  width:100%; max-width:446px; margin-inline:auto; padding:clamp(24px,3.55vw,40px);
+  border:1px solid var(--card-line); border-radius:12px; background:var(--card); box-shadow:var(--card-shadow);
+}
+.card h2 { font-size:clamp(23px,2.6vw,28px); font-weight:700; line-height:1.2; letter-spacing:-.02em; color:var(--title); }
+.subtitle { margin:5px 0 28px; font-size:14px; }
+.label { display:block; margin-bottom:7px; font-size:13px; font-weight:600; color:var(--label); }
+.input {
+  display:block; width:100%; min-height:50px; margin-bottom:19px; padding:13px; font-size:16px;
+  border:1px solid var(--field-line); border-radius:8px; background:var(--field); color:var(--field-text);
+}
+.input::placeholder { color:var(--placeholder); }
+.input:focus, .page button:focus-visible, .page a:focus-visible { outline:2px solid var(--focus); outline-offset:2px; }
+.password { position:relative; }
+.password input { padding-right:64px; }
+.password button { position:absolute; right:5px; top:5px; width:54px; height:40px; border-radius:5px; font-size:12px; font-weight:600; color:var(--title-accent); cursor:pointer; }
+.options { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 12px; margin-bottom:22px; font-size:13px; }
+.options label { display:flex; align-items:center; gap:8px; cursor:pointer; }
+.options input { width:16px; height:16px; accent-color:var(--title-accent); }
+.link { font-weight:600; color:var(--title-accent); cursor:pointer; }
+.link:hover, .privacy a:hover { text-decoration:underline; }
+.submit { width:100%; min-height:52px; border-radius:8px; background:var(--action); color:var(--action-text); font-size:14px; font-weight:600; cursor:pointer; }
+.submit:hover { background:var(--action-hover); }
+.submit:disabled { opacity:.6; cursor:not-allowed; }
+.privacy { margin-top:25px; padding-top:17px; border-top:1px solid var(--card-line); text-align:center; font-size:12px; }
+.footer { margin:0 clamp(20px,5vw,70px); padding:17px 0 20px; border-top:1px solid var(--rule-soft); font-size:12px; }
+
+@media (max-width:740px) {
+  .main { grid-template-columns:minmax(0,1fr); gap:30px; }
+  .company { width:220px; height:60px; margin-left:-28px; }
+  .system { margin-bottom:20px; }
+  .headline span { display:inline; }
+  .stats { margin-top:24px; }
+  .stats div + div { padding-left:10px; }
+  .card { max-width:none; }
+}
