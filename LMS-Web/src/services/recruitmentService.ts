@@ -45,6 +45,29 @@ export const reEvaluateMissing = (adminCardNo: string, jobId: number, scope?: Re
     `/recruitment/jobs/${jobId}/re-evaluate-missing?${q(adminCardNo, scopeQS(scope))}`, { method: "POST" }
   );
 
+// "Download all": a background export of a job's applicants as one ZIP.
+export interface JobExportFilter { status?: string; recommendation?: string }
+export interface JobExport {
+  export_id: string;
+  job_id: number;
+  status: "running" | "ready" | "failed";
+  done: number;
+  total: number;
+  size: number | null;
+  file_name: string;
+  can_download: boolean;
+}
+
+/** Starts an export, or returns the one already running for this job. */
+export const startJobExport = (adminCardNo: string, jobId: number, filter: JobExportFilter, scope?: RecruitmentScope) =>
+  apiRequest<JobExport>(`/recruitment/jobs/${jobId}/export?${q(adminCardNo, scopeQS(scope))}`, { method: "POST", body: filter });
+
+export const getJobExport = (adminCardNo: string, exportId: string) =>
+  apiRequest<JobExport>(`/recruitment/exports/${exportId}?${q(adminCardNo)}`, { raw: true });
+
+export const jobExportFileUrl = (adminCardNo: string, exportId: string) =>
+  withSession(`/api/recruitment/exports/${exportId}/file?${q(adminCardNo)}`);
+
 // "Add candidates to a job" — queue multiple CV PDFs for AI processing.
 // jobId optional: with a job → application + AI ranking; without → talent pool only.
 export async function uploadCvsBulk(
